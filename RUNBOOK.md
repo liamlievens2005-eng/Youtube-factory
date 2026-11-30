@@ -112,25 +112,32 @@ python3 pipeline/finish.py $WORK $WORK/final.mp4      # ≈8 min: 1080p60 + capt
 ```
 Grab 4 frames (`ffmpeg -ss T -i $WORK/final.mp4 -frames:v 1 …`) and look at them once.
 
-## 5. Host the file (public raw link) — orphan branch `media`, force-pushed, so the repo stays small
+## 5. Host the file (public raw link) — one orphan branch per video: `media-<SLUG>`
+Never touch other `media*` branches except to delete ones older than 3 days (their posts are already published).
+GitHub rejects files over 100 MB — finish.py caps the bitrate so a 2-min video is ~70 MB; check with `ls -la`.
 ```
-cd /home/claude && rm -rf media && git clone --depth 1 --branch media https://github.com/liamlievens2005-eng/youtube-factory media 2>/dev/null \
-  || (mkdir media && cd media && git init -q && git checkout -q --orphan media && git remote add origin https://github.com/liamlievens2005-eng/youtube-factory)
-cd /home/claude/media && git rm -rq --cached . 2>/dev/null; rm -rf videos; mkdir -p videos
-cp $WORK/final.mp4 videos/$SLUG.mp4 && git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "video $SLUG" && git push -f origin HEAD:media
-URL=https://raw.githubusercontent.com/liamlievens2005-eng/youtube-factory/media/videos/$SLUG.mp4
+cd /home/claude && rm -rf media && mkdir media && cd media && git init -q && git checkout -q --orphan media-$SLUG \
+  && git remote add origin https://github.com/liamlievens2005-eng/youtube-factory
+mkdir videos && cp $WORK/final.mp4 videos/$SLUG.mp4 && git add -A \
+  && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "video $SLUG" && git push -f origin HEAD:media-$SLUG
+URL=https://raw.githubusercontent.com/liamlievens2005-eng/youtube-factory/media-$SLUG/videos/$SLUG.mp4
 curl -sI $URL | grep -iE "^HTTP/2|content-length"     # must be 200 and the right size
+# clean up: list remote media-* branches and delete the ones whose story date (stories.log) is more than 3 days old:
+git ls-remote --heads origin 'media-*'      # then: git push origin --delete media-<old-slug>
 ```
 
-## 6. Post (Buffer)
+## 6. Post (Buffer) — YouTube allows only 2 posts per day through Buffer
 `mcp__Buffer__create_post` with channelId `6b0d20a28541f09ecbf233e0` (GalaPuschini, YouTube), `schedulingType: automatic`,
-`mode: shareNow`, `text`: description, `assets: [{"video": {"url": URL, "metadata": {"title": title}}}]`,
+`text`: description, `assets: [{"video": {"url": URL, "metadata": {"title": title}}}]`,
 `metadata.youtube`: `{"type":"short","title":title,"categoryId":"1","privacy":"public","madeForKids":false,"isAiGenerated":true}`.
-If list_channels shows a different id for the YouTube channel, use that. Result must have `"status":"sent"` (or scheduled) and the
-right `durationMs`.
+First try `mode: shareNow`. If it fails with "Limit reached … maximum number of posts YouTube allows in a day", call
+`mcp__Buffer__list_posts` for the channel (scheduled posts), then use `mode: customScheduled` with `dueAt` = the first free slot
+among 12:00 and 19:30 Europe/Brussels (UTC+01:00 in winter, +02:00 in summer) on the following days where fewer than 2 posts are
+already scheduled. Result must have `"status":"sent"` or `"scheduled"` and the right `durationMs`.
+If list_channels shows a different id for the YouTube channel, use that.
 
 ## 7. Log and notify
 Append one line to `stories.log` on `main`: `YYYY-MM-DD | title | premise in 8 words`, commit, push (`git -c push.negotiate=true push`).
-Then `PushNotification`: "New Short posted: <title>". Also try `mcp__Speko__credits_balance_get`; if under $2, add "Speko credit low: $X".
+Then `PushNotification`: "New video posted: <title>" (or "New video scheduled for <day time>: <title>"). Also try `mcp__Speko__credits_balance_get`; if under $2, add "Speko credit low: $X".
 
 Save each run's story.json to stories/<date>-<slug>.json too (small, useful as examples).
