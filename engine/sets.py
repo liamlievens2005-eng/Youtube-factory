@@ -249,13 +249,14 @@ def void(time, seed, nf, variant=None):
 
 # ---------------- interiors ----------------
 def _room_shell(wall, floor, w=22, d=16, h=12, window=True, night=False, seed=0):
+    cy, L = (d - 24) / 2, d + 20   # room runs from y=-24 (behind camera) to the back wall at y=d-4
     box((0, d - 4, h / 2), (w, 0.5, h), wall, 0)
-    box((-w / 2, d / 2 - 4, h / 2), (0.5, d + 8, h), mul(wall, 0.95), 0)
-    box((w / 2, d / 2 - 4, h / 2), (0.5, d + 8, h), mul(wall, 0.95), 0)
-    box((0, d / 2 - 4, -0.25), (w, d + 8, 0.5), floor, 0)
+    box((-w / 2, cy, h / 2), (0.5, L, h), mul(wall, 0.95), 0)
+    box((w / 2, cy, h / 2), (0.5, L, h), mul(wall, 0.95), 0)
+    box((0, cy, -0.25), (w, L, 0.5), floor, 0)
     for x in range(-int(w / 2), int(w / 2) + 1, 2):
-        box((x, d / 2 - 4, 0.01), (0.06, d + 8, 0.02), mul(floor, 0.8), 0)
-    box((0, d / 2 - 4, h + 0.25), (w, d + 8, 0.5), "f4f1ea", 0)
+        box((x, cy, 0.01), (0.06, L, 0.02), mul(floor, 0.8), 0)
+    box((0, cy, h + 0.25), (w, L, 0.5), "f4f1ea", 0)
     box((0, d - 4.3, 0.3), (w, 0.15, 0.6), "ffffff", 0)  # skirting
     if window:
         wx = -5
@@ -304,7 +305,8 @@ def school(time, seed, nf, variant="hallway"):
     r = random.Random(seed); night = time == "night"
     world("e8ecf2" if not night else "080a14", 0.5 if not night else 0.2)
     if variant == "classroom":
-        _room_shell("e9eef5", "c8b48a", w=26, d=18, night=night, seed=seed)
+        _room_shell("e9eef5", "c8b48a", w=26, d=18, window=False, night=night, seed=seed)
+        if not night: sun((0.9, 0.0, 2.6), 2.5, "fff1d6")
         box((0, 13.6, 6.5), (14, 0.2, 5), "1f4a32", 0.05)
         text("2 + 2 = ?", (0, 13.4, 6.8), 1.1, "ffffff")
         for row in range(3):
@@ -333,8 +335,8 @@ def school(time, seed, nf, variant="hallway"):
 
 def store(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
-    world("f4f4f4", 0.6)
-    _room_shell("f2f2f2", "d9dcd9", w=30, d=26, h=12, window=False, seed=seed)
+    world("f4f4f4" if not night else "0a0d1a", 0.35 if not night else 0.15)
+    _room_shell("e8e8e8" if not night else "c8ccd8", "c9ccc9", w=30, d=26, h=12, window=False, seed=seed)
     for i, x in enumerate((-9, -3, 3, 9)):
         shelf_unit(x, 12, math.pi / 2, seed + i, w=10)
     box((-9, 1, 1.4), (6, 2, 2.8), "c0392b", 0.08)       # checkout counter
@@ -343,9 +345,12 @@ def store(time, seed, nf, variant=None):
     for i in range(4):
         box((-12 + i * 1.3, 4, 0.9), (1.1, 1.6, 1.8), "c8c8c8", 0.05, metal=0.6)  # carts
     for y in (2, 10, 18):
-        box((0, y, 11.8), (14, 1, 0.2), "ffffff", 0.02, emit=6)
-    text("OPEN 24/7", (0, 21.6, 9), 1.4, "ff3355", emit=4)
-    point((0, 4, 10), 2000, "ffffff", 5); point((0, 14, 10), 1500, "ffffff", 5, shadow=False)
+        box((0, y, 11.8), (14, 1, 0.2), "ffffff", 0.02, emit=2.5 if not night else 1.2)
+    text("OPEN", (0, 21.6, 9), 1.6, "ff3355", emit=4)
+    if night:
+        point((0, 4, 10), 700, "c8d4ff", 5); point((0, 14, 10), 500, "ffd9a0", 5, shadow=False)
+    else:
+        point((0, 4, 10), 1100, "ffffff", 5); point((0, 14, 10), 800, "ffffff", 5, shadow=False)
 
 def mansion(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"

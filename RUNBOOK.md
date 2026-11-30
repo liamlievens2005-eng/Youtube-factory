@@ -89,17 +89,19 @@ bash pipeline/preview.sh $WORK      # then Read $WORK/preview.jpg
 Look at every thumbnail: characters visible and framed, faces readable, not too dark, no camera inside walls.
 Fix story.json (camera shot/angle/focus, positions, time) and re-preview only if something is clearly wrong.
 
-## 4. Render (≈1.5–2.5 h total). Run in the FOREGROUND, 2–3 shots per Bash call, timeout 600000:
+## 4. Render (≈60–80 min for 90 s)
+Start ALL shots in one background Bash call (`run_in_background: true`, `timeout: 7200000`):
 ```
-bash pipeline/render.sh $WORK 0 1 2
-python3 pipeline/compose.py $WORK 0 1 2
-… continue until every shot printed SHOT_OK and SEG_OK
+bash pipeline/render.sh $WORK $(seq 0 $((N-1))) > $WORK/render.log 2>&1; echo RENDER_DONE >> $WORK/render.log
 ```
-Re-run any SHOT_FAIL once.
+Then poll in the foreground: `sleep 540; cat $WORK/render.log` (timeout 600000). After each poll, caption the shots that
+finished since last time: `python3 pipeline/compose.py $WORK <ids>` (prints SEG_OK). Never end your turn while it runs.
+If the background job dies or a SHOT_FAIL appears, re-run `bash pipeline/render.sh $WORK <missing ids>` (foreground, ≤3 shots per call).
+When every shot has SEG_OK:
 ```
 python3 pipeline/finish.py $WORK $WORK/final.mp4      # prints FINISH_OK
 ```
-Grab 4 frames (ffmpeg -ss …) and look at them once.
+Grab 4 frames (`ffmpeg -ss T -i $WORK/final.mp4 -frames:v 1 …`) and look at them once.
 
 ## 5. Host the file (public raw link) — orphan branch `media`, force-pushed, so the repo stays small
 ```

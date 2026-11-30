@@ -13,13 +13,13 @@ def reset(fps=30, res=(540, 960)):
     sc.render.resolution_x, sc.render.resolution_y = res
     sc.render.fps = fps
     e = sc.eevee
-    e.taa_render_samples = 6
+    e.taa_render_samples = int(os.environ.get("YF_SAMPLES", "3"))
     e.use_soft_shadows = False
-    e.shadow_cascade_size = "2048"
-    e.shadow_cube_size = "1024"
+    e.shadow_cascade_size = os.environ.get("YF_CASCADE", "1024")
+    e.shadow_cube_size = os.environ.get("YF_CUBE", "512")
     e.use_bloom = True
     e.bloom_intensity = 0.06
-    e.use_gtao = True
+    e.use_gtao = os.environ.get("YF_AO", "1") == "1"
     e.gtao_distance = 1.5
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "Medium High Contrast"
@@ -74,7 +74,7 @@ def box(loc, size, c, bevel=0.06, parent=None, rot=(0, 0, 0), **mk):
     o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
     bpy.ops.object.transform_apply(scale=True)
     if bevel:
-        md = o.modifiers.new("b", "BEVEL"); md.width = min(bevel, min(size) * 0.45); md.segments = 2
+        md = o.modifiers.new("b", "BEVEL"); md.width = min(bevel, min(size) * 0.45); md.segments = 1 if min(size) < 0.6 else 2
     o.data.materials.append(mat(c, **mk))
     _parent(o, parent)
     return o

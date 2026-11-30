@@ -25,6 +25,9 @@ def setup_camera(spec, nf, chars, shot):
         o = chars[focus_char]
         fx, fy = o.root.location.x, o.root.location.y
         tz = tz * o.root.scale.x if kind in ("closeup", "extreme_closeup") else tz
+    if spec.get("set") in ("room", "school", "store", "mansion"):
+        if kind == "wide": dist, h, lens = 13, 7, 20
+        dist = min(dist, 13); h = min(h, 9)
     yaw = c.get("angle", 0)
     move = c.get("move", "push")
     d0 = d1 = dist; y0 = y1 = yaw; h0 = h1 = h; f0 = [fx, fy]; f1 = [fx, fy]
@@ -121,6 +124,7 @@ def fx(spec, nf):
                 kf(o, "energy", 1, e, data=True); kf(o, "energy", nf, e * 0.15, data=True)
 
 def main():
+    import time; T0 = time.time()
     argv = sys.argv[sys.argv.index("--") + 1:]
     story = json.load(open(argv[0])); i = int(argv[1]); nf = int(argv[2]); out = argv[3]
     frames = argv[4] if len(argv) > 4 else None
@@ -132,11 +136,14 @@ def main():
     fx(shot, nf)
     setup_camera(shot, nf, chars, shot)
     sc.frame_start, sc.frame_end = 1, nf
+    print(f"BUILD {time.time()-T0:.1f}s objects={len(bpy.data.objects)} lights={sum(1 for o in bpy.data.objects if o.type=='LIGHT')}")
     os.makedirs(out, exist_ok=True)
     if frames:
         for f in [int(x) for x in frames.split(",")]:
+            t = time.time()
             sc.frame_set(f); sc.render.filepath = f"{out}/{f:04d}.jpg"
             bpy.ops.render.render(write_still=True)
+            print(f"FRAME {f} {time.time()-t:.2f}s")
     else:
         sc.render.filepath = f"{out}/"
         bpy.ops.render.render(animation=True)
