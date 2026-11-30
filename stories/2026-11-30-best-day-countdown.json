@@ -1,0 +1,1140 @@
+{
+ "title": "My Forehead Note Said My Best Day Was 4,000 Days Away\u2026 #shorts",
+ "slug": "best-day-countdown",
+ "description": "Everyone in my town has a note counting down to the best day of their life. Mine said 4,000 days. Then I met Grandpa Walt. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "wholesome"
+ ],
+ "mood": "wonder",
+ "cast": {
+  "me": {
+   "shirt": "ffffff",
+   "top": "hoodie",
+   "jacket": "2f9e5a",
+   "pants": "2b3a5a",
+   "hair": "2b1d14",
+   "hair_style": "spiky",
+   "shoes": "f2f2f2",
+   "sign": "4,000 days"
+  },
+  "zoe": {
+   "shirt": "f2c230",
+   "pattern": "stripes",
+   "pattern_color": "ffffff",
+   "pants": "7b3fb5",
+   "hair": "7a3b17",
+   "hair_style": "ponytail",
+   "skin": "d19a6e",
+   "glasses": true,
+   "sign": "3 days",
+   "voice": "B4wUDSZmHFnxqY60nxXm"
+  },
+  "brock": {
+   "shirt": "d64545",
+   "top": "jacket",
+   "jacket": "1d1d26",
+   "pants": "3a3a44",
+   "hair": "e8c070",
+   "hair_style": "buzz",
+   "hat": "cap",
+   "hat_color": "1d1d26",
+   "sign": "1 day",
+   "voice": "B6uUx2p7cRgxseOUyP6P"
+  },
+  "mom": {
+   "shirt": "c7417b",
+   "top": "long",
+   "pants": "2b3a5a",
+   "hair": "3b2414",
+   "hair_style": "bun",
+   "necklace": true,
+   "sign": "142 days",
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "walt": {
+   "shirt": "e8e0d0",
+   "top": "jacket",
+   "jacket": "8a6a4a",
+   "pants": "5a5a64",
+   "hair": "d8d8d8",
+   "hair_style": "short",
+   "glasses": true,
+   "skin": "e3b48c",
+   "sign": "NEVER",
+   "voice": "gfRt6Z3Z8aTbpLfexQ7N"
+  },
+  "n1": {
+   "shirt": "4aa3a8",
+   "top": "overalls",
+   "pants": "3a78c8",
+   "hair": "d06a2a",
+   "hair_style": "curly",
+   "sign": "57 days"
+  },
+  "n2": {
+   "shirt": "8e44ad",
+   "pattern": "dots",
+   "pattern_color": "f2c230",
+   "pants": "2b2b38",
+   "hair": "1d1410",
+   "hair_style": "long",
+   "skin": "7d4f33",
+   "sign": "9 days"
+  }
+ },
+ "shots": [
+  {
+   "text": "Everyone in my town wakes up with a yellow note stuck to their forehead.",
+   "mood": "wonder",
+   "set": "town",
+   "time": "day",
+   "seed": 21,
+   "chars": [
+    {
+     "id": "n1",
+     "x": -4.5,
+     "y": 1.5,
+     "face": "smile",
+     "action": "wave",
+     "turn": 15
+    },
+    {
+     "id": "mom",
+     "x": -1.5,
+     "y": 1,
+     "face": "happy"
+    },
+    {
+     "id": "me",
+     "x": 1.5,
+     "y": 0,
+     "face": "smile",
+     "action": "look"
+    },
+    {
+     "id": "n2",
+     "x": 4.5,
+     "y": 1.5,
+     "face": "grin",
+     "action": "arms_up",
+     "turn": -15
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -8
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "It counts down the days until the best day of your life.",
+   "set": "town",
+   "time": "day",
+   "seed": 21,
+   "chars": [
+    {
+     "id": "n2",
+     "x": 0,
+     "y": 0,
+     "face": "smile",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "n2",
+    "angle": 12
+   }
+  },
+  {
+   "text": "Mom's said a hundred and forty-two days. She thinks it's a beach vacation.",
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 22,
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 0,
+     "face": "happy",
+     "action": "laugh",
+     "turn": 10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "orbit",
+    "on": "mom",
+    "angle": -10
+   }
+  },
+  {
+   "text": "[excited] Mine says three days! Three!",
+   "speaker": "zoe",
+   "mood": "happy",
+   "set": "town",
+   "time": "day",
+   "seed": 23,
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 0,
+     "face": "grin",
+     "action": [
+      "jump",
+      "cheer@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "snap",
+    "on": "zoe",
+    "angle": 10
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "[laughs] One day, baby. Tomorrow's my birthday party.",
+   "speaker": "brock",
+   "set": "town",
+   "time": "day",
+   "seed": 23,
+   "chars": [
+    {
+     "id": "brock",
+     "x": 0,
+     "y": 0,
+     "face": "cool",
+     "action": "arms_up",
+     "turn": -10
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "on": "brock",
+    "angle": -12
+   }
+  },
+  {
+   "text": "Then everyone turned to look at my note.",
+   "mood": "tense",
+   "set": "town",
+   "time": "day",
+   "seed": 24,
+   "chars": [
+    {
+     "id": "zoe",
+     "x": -3,
+     "y": 2,
+     "look_at": "me",
+     "face": "smile",
+     "face_to": "surprised",
+     "face_at": 0.6
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "neutral",
+     "face_to": "scared",
+     "face_at": 0.6,
+     "action": [
+      "idle",
+      "nervous@0.5"
+     ]
+    },
+    {
+     "id": "brock",
+     "x": 3,
+     "y": 2,
+     "look_at": "me",
+     "face": "smirk"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0
+   }
+  },
+  {
+   "text": "[gasps] Four thousand days. That's eleven years!",
+   "set": "town",
+   "time": "day",
+   "seed": 24,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "scared",
+     "face_at": 0.5,
+     "action": "shocked"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "snap",
+    "on": "me",
+    "dutch": 12
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "[laughing] Ha! Your best day is when you're old and wrinkly!",
+   "speaker": "brock",
+   "mood": "funny",
+   "set": "town",
+   "time": "day",
+   "seed": 25,
+   "chars": [
+    {
+     "id": "brock",
+     "x": 0,
+     "y": 0,
+     "face": "grin",
+     "action": [
+      "laugh",
+      "point@0.4"
+     ],
+     "turn": 10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "brock",
+    "angle": -15
+   }
+  },
+  {
+   "text": "Everybody laughed. My face burned.",
+   "set": "town",
+   "time": "day",
+   "seed": 25,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "annoyed",
+     "face_to": "sad",
+     "face_at": 0.5,
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "me",
+    "angle": -12
+   }
+  },
+  {
+   "text": "[nervous laugh] Maybe yours is just... broken?",
+   "speaker": "zoe",
+   "set": "town",
+   "time": "day",
+   "seed": 26,
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 0,
+     "face": "sad",
+     "action": "shrug",
+     "turn": -12
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "zoe",
+    "angle": 12
+   }
+  },
+  {
+   "text": "So I tried everything to make my number go down.",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "day",
+   "seed": 27,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "neutral",
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -15
+   }
+  },
+  {
+   "text": "I ate ice cream for breakfast. Still four thousand.",
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 28,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "grin",
+     "face_to": "annoyed",
+     "face_at": 0.6,
+     "action": [
+      "idle",
+      "facepalm@0.6"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "table",
+     "x": 0,
+     "y": -1,
+     "w": 3,
+     "d": 1.8,
+     "h": 2.0
+    }
+   ]
+  },
+  {
+   "text": "I got a perfect score on my spelling test. Still four thousand.",
+   "set": "school",
+   "variant": "classroom",
+   "time": "day",
+   "seed": 29,
+   "chars": [
+    {
+     "id": "n1",
+     "x": -3.5,
+     "y": 5,
+     "face": "surprised",
+     "turn": 20
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": 2,
+     "face": "happy",
+     "face_to": "annoyed",
+     "face_at": 0.6,
+     "action": [
+      "cheer",
+      "shrug@0.6"
+     ]
+    },
+    {
+     "id": "n2",
+     "x": 3.5,
+     "y": 5,
+     "face": "surprised",
+     "turn": -20
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0,
+    "focus": [
+     0,
+     3
+    ]
+   }
+  },
+  {
+   "text": "Then I walked past Grandpa Walt's house next door.",
+   "mood": "calm",
+   "set": "town",
+   "time": "sunset",
+   "seed": 30,
+   "chars": [
+    {
+     "id": "me",
+     "x": -6,
+     "y": 1,
+     "face": "neutral",
+     "action": "walk",
+     "to": [
+      -1,
+      -1
+     ]
+    },
+    {
+     "id": "walt",
+     "x": 3,
+     "y": 2,
+     "face": "sad",
+     "action": "sit",
+     "turn": -20
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pan",
+    "angle": -15
+   },
+   "props": [
+    {
+     "type": "bench",
+     "x": 3,
+     "y": 2.4
+    }
+   ]
+  },
+  {
+   "text": "His note didn't have a number. It just said: never.",
+   "mood": "sad",
+   "set": "town",
+   "time": "sunset",
+   "seed": 30,
+   "chars": [
+    {
+     "id": "walt",
+     "x": 0,
+     "y": 0,
+     "face": "sad",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "walt",
+    "angle": 10
+   }
+  },
+  {
+   "text": "My stomach dropped.",
+   "set": "town",
+   "time": "sunset",
+   "seed": 30,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "sad",
+     "face_at": 0.4
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "snap",
+    "on": "me",
+    "dutch": 8
+   }
+  },
+  {
+   "text": "[sighs] Nobody visits an old man anymore, kiddo.",
+   "speaker": "walt",
+   "set": "town",
+   "time": "sunset",
+   "seed": 31,
+   "chars": [
+    {
+     "id": "walt",
+     "x": 0,
+     "y": 0,
+     "face": "sad",
+     "action": "sad",
+     "turn": 10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "walt",
+    "angle": -8
+   }
+  },
+  {
+   "text": "His wife used to bake lemon cake for the whole street. Now nobody even knocks.",
+   "set": "town",
+   "time": "sunset",
+   "seed": 31,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 0,
+     "look_at": "walt",
+     "face": "sad"
+    },
+    {
+     "id": "walt",
+     "x": 1.6,
+     "y": 0.3,
+     "face": "crying",
+     "action": "cry"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0
+   }
+  },
+  {
+   "text": "And right then, I forgot all about my own note.",
+   "mood": "wonder",
+   "set": "town",
+   "time": "sunset",
+   "seed": 31,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "sad",
+     "face_to": "smile",
+     "face_at": 0.6,
+     "action": [
+      "idle",
+      "think@0.3"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "me",
+    "angle": 12
+   }
+  },
+  {
+   "text": "[surprised] You're skipping Brock's party? For Grandpa Walt?",
+   "speaker": "mom",
+   "set": "room",
+   "variant": "kitchen",
+   "time": "night",
+   "seed": 32,
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "smile",
+     "face_at": 0.7,
+     "action": "talk"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "mom",
+    "angle": 10
+   }
+  },
+  {
+   "text": "The next morning, Grandpa and I baked his wife's famous lemon cake.",
+   "mood": "happy",
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 33,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.8,
+     "y": 0.5,
+     "look_at": "walt",
+     "face": "happy",
+     "action": "laugh"
+    },
+    {
+     "id": "walt",
+     "x": 1.8,
+     "y": 0.5,
+     "look_at": "me",
+     "face": "smile"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "table",
+     "x": 0,
+     "y": -1,
+     "w": 3.5,
+     "d": 2,
+     "h": 2.2
+    },
+    {
+     "type": "cake",
+     "x": 0,
+     "y": -1,
+     "z": 2.3,
+     "s": 0.8
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "Then I knocked on every single door on our street.",
+   "set": "town",
+   "time": "day",
+   "seed": 34,
+   "chars": [
+    {
+     "id": "me",
+     "x": -6,
+     "y": 1.5,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      3,
+      -1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": -25
+   }
+  },
+  {
+   "text": "Nobody answered. Everyone was at Brock's party.",
+   "mood": "sad",
+   "set": "town",
+   "time": "day",
+   "seed": 34,
+   "chars": [
+    {
+     "id": "me",
+     "x": 3,
+     "y": 5,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      -1,
+      -2
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": -10
+   }
+  },
+  {
+   "text": "So it was just me, Grandpa, and one lonely cake.",
+   "set": "park",
+   "time": "day",
+   "seed": 35,
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": 0.5,
+     "face": "sad",
+     "action": "sit"
+    },
+    {
+     "id": "walt",
+     "x": 2,
+     "y": 0.5,
+     "face": "smile",
+     "face_to": "sad",
+     "face_at": 0.6,
+     "action": "sit"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "table",
+     "x": 0,
+     "y": -1,
+     "w": 3,
+     "d": 1.8,
+     "h": 2.0
+    },
+    {
+     "type": "cake",
+     "x": 0,
+     "y": -1,
+     "z": 2.1,
+     "s": 0.7
+    }
+   ]
+  },
+  {
+   "text": "[sighs] My party was boring. Is that lemon cake?",
+   "speaker": "brock",
+   "mood": "funny",
+   "set": "park",
+   "time": "day",
+   "seed": 35,
+   "chars": [
+    {
+     "id": "brock",
+     "x": 0,
+     "y": 0,
+     "face": "annoyed",
+     "face_to": "smile",
+     "face_at": 0.6,
+     "action": [
+      "shrug",
+      "point@0.6"
+     ],
+     "outfit": {
+      "sign": "TODAY"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "snap",
+    "on": "brock",
+    "angle": 15
+   }
+  },
+  {
+   "text": "Behind him came Zoe, Mom, and the whole entire street.",
+   "mood": "happy",
+   "set": "park",
+   "time": "day",
+   "seed": 36,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -5,
+     "y": 5,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      -4,
+      2
+     ],
+     "outfit": {
+      "sign": "141 days"
+     }
+    },
+    {
+     "id": "zoe",
+     "x": -2,
+     "y": 5.5,
+     "face": "grin",
+     "action": "walk",
+     "to": [
+      -1.5,
+      1.5
+     ],
+     "outfit": {
+      "sign": "2 days"
+     }
+    },
+    {
+     "id": "n1",
+     "x": 1.5,
+     "y": 5.5,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      1.5,
+      1.5
+     ],
+     "outfit": {
+      "sign": "56 days"
+     }
+    },
+    {
+     "id": "n2",
+     "x": 5,
+     "y": 5,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      4.5,
+      2
+     ],
+     "outfit": {
+      "sign": "8 days"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 5
+   },
+   "props": [
+    {
+     "type": "balloons",
+     "x": -7,
+     "y": 5,
+     "n": 6,
+     "seed": 1
+    },
+    {
+     "type": "balloons",
+     "x": 7,
+     "y": 5,
+     "n": 6,
+     "seed": 2
+    }
+   ]
+  },
+  {
+   "text": "[laughs] Grandpa Walt laughed so hard he cried.",
+   "set": "park",
+   "time": "day",
+   "seed": 36,
+   "chars": [
+    {
+     "id": "walt",
+     "x": 0,
+     "y": 0,
+     "face": "crying",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "action": "laugh"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "orbit",
+    "on": "walt",
+    "angle": -10
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "And right then... his note flickered, and changed.",
+   "mood": "wonder",
+   "set": "park",
+   "time": "day",
+   "seed": 36,
+   "chars": [
+    {
+     "id": "walt",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "happy",
+     "face_at": 0.6,
+     "outfit": {
+      "sign": "TODAY"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "snap",
+    "on": "walt"
+   },
+   "fx": [
+    "flash",
+    "sparkles"
+   ]
+  },
+  {
+   "text": "[gasps] Wait! Yours says today too!",
+   "speaker": "zoe",
+   "set": "park",
+   "time": "day",
+   "seed": 37,
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "action": [
+      "shocked",
+      "point@0.4"
+     ],
+     "outfit": {
+      "sign": "2 days"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "zoe",
+    "angle": 10
+   }
+  },
+  {
+   "text": "I touched my forehead. Four thousand days had turned into today.",
+   "set": "park",
+   "time": "day",
+   "seed": 37,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "action": [
+      "shocked",
+      "cheer@0.6"
+     ],
+     "outfit": {
+      "sign": "TODAY"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "push",
+    "on": "me",
+    "angle": -8
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "Turns out the fastest way to your best day... is giving someone else theirs.",
+   "set": "park",
+   "time": "sunset",
+   "seed": 38,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -5.5,
+     "y": 3,
+     "face": "happy",
+     "action": "cheer",
+     "outfit": {
+      "sign": "TODAY"
+     }
+    },
+    {
+     "id": "zoe",
+     "x": -3,
+     "y": 1.5,
+     "face": "happy",
+     "action": "jump",
+     "outfit": {
+      "sign": "TODAY"
+     }
+    },
+    {
+     "id": "walt",
+     "x": -0.8,
+     "y": 0.5,
+     "face": "happy",
+     "action": "hug",
+     "look_at": "me",
+     "outfit": {
+      "sign": "TODAY"
+     }
+    },
+    {
+     "id": "me",
+     "x": 0.8,
+     "y": 0.5,
+     "face": "happy",
+     "action": "hug",
+     "look_at": "walt",
+     "outfit": {
+      "sign": "TODAY"
+     }
+    },
+    {
+     "id": "brock",
+     "x": 3,
+     "y": 1.5,
+     "face": "grin",
+     "action": "arms_up",
+     "outfit": {
+      "sign": "TODAY"
+     }
+    },
+    {
+     "id": "n2",
+     "x": 5.5,
+     "y": 3,
+     "face": "happy",
+     "action": "wave",
+     "outfit": {
+      "sign": "TODAY"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 5
+   },
+   "props": [
+    {
+     "type": "balloons",
+     "x": -8,
+     "y": 5,
+     "n": 7,
+     "seed": 4
+    },
+    {
+     "type": "balloons",
+     "x": 8,
+     "y": 5,
+     "n": 7,
+     "seed": 5
+    }
+   ],
+   "fx": [
+    "confetti"
+   ]
+  }
+ ],
+ "tempo": 0.94,
+ "gap": 0.45
+}
