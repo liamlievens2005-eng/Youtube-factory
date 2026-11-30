@@ -1,0 +1,17 @@
+{"title":"test","slug":"emo-test","mood":"happy","tempo":0.94,"gap":0.45,
+ "cast":{"me":{"shirt":"ff8c1a","pants":"2f4b8f","hair":"a0522d","hair_style":"spiky"},
+         "mom":{"shirt":"c7417b","pants":"333344","hair":"3b2414","hair_style":"bun","voice":"mtV3PLomLvma8XKmZIju"}},
+ "shots":[
+  {"text":"I ran home to show Mom my perfect test.","mood":"happy","set":"room","variant":"kitchen","time":"day","seed":3,
+   "chars":[{"id":"me","x":-1.6,"y":0,"look_at":"mom","face":"grin","action":["run","cheer@0.5"]},{"id":"mom","x":1.6,"y":0.4,"look_at":"me","face":"smile"}],
+   "camera":{"shot":"medium","move":"push"}},
+  {"text":"[sighs] Honey... we need to talk. We're moving.","speaker":"mom","mood":"sad","set":"room","variant":"kitchen","time":"day","seed":3,
+   "chars":[{"id":"mom","x":0,"y":0,"face":"sad","action":["idle","sad@0.5"]}],
+   "camera":{"shot":"closeup","on":"mom","move":"push"}},
+  {"text":"[gasps] My whole world just... stopped.","set":"room","variant":"kitchen","time":"day","seed":3,
+   "chars":[{"id":"me","x":0,"y":0,"face":"surprised","face_to":"crying","face_at":0.45,"action":["shocked","cry@0.5"]}],
+   "camera":{"shot":"extreme_closeup","on":"me","move":"snap","dutch":12},"fx":["shake"]},
+  {"text":"[laughs] But then she hugged me, and somehow it was okay.","mood":"wonder","set":"room","variant":"kitchen","time":"day","seed":3,
+   "chars":[{"id":"me","x":-0.9,"y":0,"look_at":"mom","face":"crying","face_to":"happy","face_at":0.5,"action":"hug"},{"id":"mom","x":0.9,"y":0,"look_at":"me","face":"happy","action":"hug"}],
+   "camera":{"shot":"medium","move":"orbit"},"fx":["sparkles"]}
+ ]}

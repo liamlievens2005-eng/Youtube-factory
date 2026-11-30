@@ -40,7 +40,7 @@ def setup_camera(spec, nf, chars, shot):
     elif move == "snap": d0 = dist * 1.6
     else: d1 = dist * 0.96
     cam, tgt = camera(cam_pos(f0, d0, h0, y0), (f0[0], f0[1], tz), lens)
-    fstop = {"extreme_closeup": 0.12, "closeup": 0.2, "medium": 0.6, "low": 0.8}.get(kind)
+    fstop = {"extreme_closeup": 0.4, "closeup": 0.45, "medium": 0.7, "low": 0.9}.get(kind)   # wide enough that a face leaning/shaking stays sharp
     if fstop and c.get("dof", True):
         cam.data.dof.use_dof = True; cam.data.dof.focus_object = tgt; cam.data.dof.aperture_fstop = fstop
     # soft key/fill light from the camera side so faces read clearly (machinima look)
