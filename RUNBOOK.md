@@ -68,26 +68,28 @@ Format:
   Edit like the reference: about half the shots `closeup`/`extreme_closeup` with `on` set to the character the line is about
   (background blurs automatically), the rest `medium`, `low` or `wide`. Never two identical framings in a row.
   `town` (suburban street with big detailed houses) is the best-looking set — use it as home base.
-- **props** (extra, optional): tree, bush, rock, car, lamppost, bench, hydrant, mailbox, sign(text=...), crystal, mushroom, crate, barrel,
-  table, chair, sofa, bed, tv, bookshelf, lamp, plant, desk, console, pod, portal, flowers, cloud. Args are the function args
+- **props** (extra, optional): tree, bush, rock, car, lamppost, bench, hydrant, mailbox, sign(txt=...), crystal, mushroom, crate, barrel,
+  table, chair, sofa, bed, tv, bookshelf, lamp, plant, desk, console, pod, portal, flowers, cloud,
+  ufo (x,y,z,s), cake (x,y,z,s,candles), balloons (x,y,n,seed), gift (x,y,c,ribbon), glowbox (x,y,z,s). Args are the function args
   in `engine/props.py` (always x, y). Use them to add story-specific detail.
-- **fx**: fireflies, dust, snow, embers, sparkles, dark, red_alert, flash (lightning), shake, fade_dark.
+- **fx**: fireflies, dust, snow, embers, sparkles, confetti, dark, red_alert, flash (lightning), shake, fade_dark.
 
 Change set/time/camera often (every 1–3 shots) so the video never feels static. Re-use the same cast look throughout.
 
-## 2. Voice (Speko)
+## 2. Voice (Speko) — narrator "Brady J" (ElevenLabs library voice chosen by the channel owner)
 For every shot, in order, call `mcp__Speko__audio_synthesize` with:
 ```
-{"text": <shot text>, "intent": {"language": "en-US", "optimizeFor": "accuracy"}, "voice": "fable",
- "constraints": {"allowedProviders": {"tts": ["openai:gpt-4o-mini-tts"]}},
- "instructions": "Narrate like a gripping storytelling YouTube Short. Clear, slightly fast, expressive, suspenseful."}
+{"text": <shot text>, "intent": {"language": "en-US", "optimizeFor": "accuracy"},
+ "voice": "eVbXsk380msCd98VvvmQ", "model": "eleven_multilingual_v2",
+ "constraints": {"allowedProviders": {"tts": ["elevenlabs:eleven_multilingual_v2"]}}}
 ```
-(Last shot: add "Slow down slightly for the final twist.") Each result says `saved to <path>.wav` — note the paths **in shot order**. Then:
+Put quotes around spoken dialogue inside the text so he reads it as speech. Each result says `saved to <path>.wav` — note the
+paths **in shot order**. Then:
 ```
 python3 pipeline/collect_audio.py $WORK <path0> <path1> ...    # must print COLLECT_OK (fix any CHECK lines)
-python3 pipeline/audio.py $WORK                                 # prints AUDIO_OK total=…  (aim 80–100 s)
+python3 pipeline/audio.py $WORK                                 # prints AUDIO_OK total=…  (aim 110–130 s)
 ```
-If total > 105 s or < 75 s, edit the story (trim/add shots), re-voice only the changed shots, re-run.
+If total > 135 s or < 105 s, adjust `tempo`/`gap` (0.9–1.0 / 0.3–0.6) or trim/add shots, re-voice only changed shots, re-run.
 
 ## 3. Preview and fix (≈3 min)
 ```
@@ -96,20 +98,17 @@ bash pipeline/preview.sh $WORK      # then Read $WORK/preview.jpg
 Look at every thumbnail: characters visible and framed, faces readable, not too dark, no camera inside walls.
 Fix story.json (camera shot/angle/focus, positions, time) and re-preview only if something is clearly wrong.
 
-## 4. Render (≈1.5–2 h for 90 s at 720×1280). Background commands are limited to 2 h, so render in TWO halves.
-First half in one background Bash call (`run_in_background: true`, `timeout: 7200000`):
+## 4. Render (≈2 h for 2 min; rendered at 720×1280/30fps, upscaled to 1080×1920 and interpolated to 60 fps at the end).
+Background commands are limited to 2 h, so render in THREE parts of about N/3 shots. Part 1 (`run_in_background: true`, `timeout: 7200000`):
 ```
-H=$((N/2)); bash pipeline/render.sh $WORK $(seq 0 $((H-1))) > $WORK/render1.log 2>&1; echo RENDER_DONE >> $WORK/render1.log
+bash pipeline/render.sh $WORK $(seq 0 10) > $WORK/render1.log 2>&1; echo RENDER_DONE >> $WORK/render1.log
 ```
-Poll in the foreground: `sleep 540; cat $WORK/render1.log` (timeout 600000), and after each poll caption finished shots with
-`python3 pipeline/compose.py $WORK <ids>` (prints SEG_OK). When render1.log says RENDER_DONE, start the second half the same way:
+Poll in the foreground: `sleep 540; tail -3 $WORK/render1.log` (timeout 600000); after each poll encode finished shots with
+`python3 pipeline/compose.py $WORK <ids>` (prints SEG_OK). When a part prints RENDER_DONE start the next part
+(render2.log: shots 11–21, render3.log: 22–end; adjust to N). Never end your turn while a render runs. If a job dies or
+SHOT_FAIL appears, re-run `bash pipeline/render.sh $WORK <missing ids>` (foreground, ≤2 shots per call). When all shots have SEG_OK:
 ```
-bash pipeline/render.sh $WORK $(seq $H $((N-1))) > $WORK/render2.log 2>&1; echo RENDER_DONE >> $WORK/render2.log
-```
-Never end your turn while a render runs. If a background job dies or SHOT_FAIL appears, re-run
-`bash pipeline/render.sh $WORK <missing ids>` (foreground, ≤2 shots per call). When every shot has SEG_OK:
-```
-python3 pipeline/finish.py $WORK $WORK/final.mp4      # prints FINISH_OK
+python3 pipeline/finish.py $WORK $WORK/final.mp4      # ≈8 min: 1080p60 + captions + audio; prints FINISH_OK
 ```
 Grab 4 frames (`ffmpeg -ss T -i $WORK/final.mp4 -frames:v 1 …`) and look at them once.
 

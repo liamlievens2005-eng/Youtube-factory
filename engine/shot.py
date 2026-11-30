@@ -112,7 +112,7 @@ def extra_props(spec):
 
 def fx(spec, nf):
     f = spec.get("fx", [])
-    for kind in ("fireflies", "dust", "snow", "embers", "sparkles"):
+    for kind in ("fireflies", "dust", "snow", "embers", "sparkles", "confetti"):
         if kind in f:
             P.particles(nf, kind, 60, (-12, 12, 1.5, 14), (0.5, 9), 7)   # only behind the stage: never in front of the lens
     if "dark" in f:

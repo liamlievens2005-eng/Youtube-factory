@@ -292,11 +292,21 @@ def particles(nf, kind="fireflies", n=40, area=(-15, 15, -8, 15), zr=(0.5, 8), s
         c, emit, size = "ffffff", 0.5, 0.12
     elif kind == "embers":
         c, emit, size = "ff7a1f", 10, 0.1
+    elif kind == "confetti":
+        c, emit, size = None, 2, 0.22
     else:  # sparkles
         c, emit, size = "8ffcff", 10, 0.1
-    base = box((0, 0, -100), (size, size, size), c, 0, emit=emit)
+    bases = [box((0, 0, -100), (size, size * 0.3 if kind == "confetti" else size, size), cc, 0, emit=emit)
+             for cc in (["ff4d6d", "ffd23f", "4dc3ff", "7aff5a", "b36bff"] if kind == "confetti" else [c])]
+    base = bases[0]
     for i in range(n):
-        o = base.copy(); bpy.context.collection.objects.link(o)
+        o = bases[i % len(bases)].copy(); bpy.context.collection.objects.link(o)
+        if kind == "confetti":
+            o.location = (r.uniform(area[0], area[1]), r.uniform(area[2], area[3]), zr[1] + r.uniform(0, 4)); o.keyframe_insert("location", frame=1)
+            o.rotation_euler = (r.uniform(0, 3), r.uniform(0, 3), 0); o.keyframe_insert("rotation_euler", frame=1)
+            o.location = (o.location.x + r.uniform(-1, 1), o.location.y, zr[0]); o.keyframe_insert("location", frame=nf)
+            o.rotation_euler = (r.uniform(6, 12), r.uniform(6, 12), 0); o.keyframe_insert("rotation_euler", frame=nf)
+            continue
         x, y, z = r.uniform(area[0], area[1]), r.uniform(area[2], area[3]), r.uniform(*zr)
         if kind == "snow":
             o.location = (x, y, zr[1]); o.keyframe_insert("location", frame=1)
@@ -305,4 +315,46 @@ def particles(nf, kind="fireflies", n=40, area=(-15, 15, -8, 15), zr=(0.5, 8), s
             for f in range(1, nf + 1, 30):
                 o.location = (x + r.uniform(-0.8, 0.8), y + r.uniform(-0.8, 0.8), z + r.uniform(-0.6, 0.6) + (0.02 * f if kind == "embers" else 0))
                 o.keyframe_insert("location", frame=f)
-    bpy.data.objects.remove(base)
+    for b in bases: bpy.data.objects.remove(b)
+
+def ufo(x, y, z=14, s=1.0, c="b8c4d0"):
+    g = _grp(x, y, z)
+    sphere((x, y, z), 5.5 * s, c, g, seg=32, scale=(1, 1, 0.22), metal=0.8, rough=0.25)
+    sphere((x, y, z + 0.9 * s), 2.4 * s, "8ff3ff", g, seg=24, scale=(1, 1, 0.7), alpha=0.5, emit=1.5, rough=0.05)
+    for k in range(12):
+        a = k * math.pi / 6
+        sphere((x + math.cos(a) * 4.9 * s, y + math.sin(a) * 4.9 * s, z - 0.2 * s), 0.3 * s, ["ff4d6d", "ffd23f", "7aff5a", "4dc3ff"][k % 4], g, seg=8, emit=10)
+    cone((x, y, z - 6 * s), 5.0 * s, 1.2 * s, 11 * s, "c8f8ff", g, verts=32, alpha=0.12, emit=0.8)
+    point((x, y, z - 2 * s), 3000 * s, "a8f0ff", 4 * s, shadow=False)
+    return g
+
+def cake(x, y, z=2.6, s=1.0, candles=12):
+    g = _grp(x, y, z)
+    cyl((x, y, z + 0.45 * s), 1.2 * s, 0.9 * s, "f7e1c4", g, verts=32)
+    cyl((x, y, z + 0.92 * s), 1.22 * s, 0.12 * s, "ff8ac8", g, verts=32)
+    cyl((x, y, z + 1.3 * s), 0.85 * s, 0.7 * s, "f7e1c4", g, verts=32)
+    cyl((x, y, z + 1.67 * s), 0.87 * s, 0.1 * s, "ff8ac8", g, verts=32)
+    for k in range(min(candles, 12)):
+        a = k * 2 * math.pi / min(candles, 12)
+        cx, cy = x + math.cos(a) * 0.55 * s, y + math.sin(a) * 0.55 * s
+        cyl((cx, cy, z + 1.95 * s), 0.05 * s, 0.45 * s, ["4dc3ff", "ffd23f", "ff4d6d"][k % 3], g, verts=8)
+        sphere((cx, cy, z + 2.25 * s), 0.07 * s, "ffcf5a", g, seg=8, scale=(1, 1, 1.6), emit=4)
+    point((x, y, z + 2.6 * s), 25, "ffb347", 0.5, shadow=False)
+    return g
+
+def balloons(x, y, n=5, seed=0, z=6):
+    r = random.Random(seed)
+    for k in range(n):
+        bx, by, bz = x + r.uniform(-1.6, 1.6), y + r.uniform(-0.6, 0.6), z + r.uniform(0, 2.2)
+        sphere((bx, by, bz), 0.75, r.choice(["ff4d6d", "ffd23f", "4dc3ff", "7aff5a", "b36bff", "ff8ac8"]), seg=16, scale=(1, 1, 1.18), rough=0.2)
+        cyl((bx, by, (bz + z - 4) / 2), 0.015, bz - (z - 4), "eeeeee", verts=6)
+
+def gift(x, y, z=0, s=1.0, c="4dc3ff", ribbon="ff4d6d"):
+    box((x, y, z + 0.6 * s), (1.2 * s, 1.2 * s, 1.2 * s), c, 0.05)
+    box((x, y, z + 0.6 * s), (0.25 * s, 1.24 * s, 1.24 * s), ribbon, 0.02)
+    box((x, y, z + 0.6 * s), (1.24 * s, 0.25 * s, 1.24 * s), ribbon, 0.02)
+
+def glowbox(x, y, z=2.2, s=1.0, c="8ffcff"):
+    box((x, y, z), (1.4 * s, 1.4 * s, 1.4 * s), "2b2f3a", 0.1, metal=0.7, rough=0.3)
+    box((x, y, z), (1.45 * s, 1.0 * s, 1.0 * s), c, 0.05, emit=8)
+    point((x, y, z + 1), 600, c, 1.0, shadow=False)

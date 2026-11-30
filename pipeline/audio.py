@@ -4,11 +4,11 @@ import subprocess, json, wave, re, sys, os
 from common import load
 work = sys.argv[1]
 story, _ = load(work)
-GAP = 0.25; t = 0.15; words = []; scenes = []; parts = []
+GAP = float(story.get("gap", 0.3)); t = 0.15; tempo = float(story.get("tempo", 1.0)); words = []; scenes = []; parts = []
 for i, sh in enumerate(story["shots"]):
     raw = f"{work}/audio/r{i}.wav"; out = f"{work}/audio/s{i}.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af",
-                    "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo=1.06,aresample=44100",
+                    f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tempo},aresample=44100",
                     "-ac", "1", out], check=True)
     with wave.open(out) as w: d = w.getnframes() / w.getframerate()
     ws = sh["text"].split()
