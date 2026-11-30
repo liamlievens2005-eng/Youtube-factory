@@ -123,3 +123,5 @@ right `durationMs`.
 ## 7. Log and notify
 Append one line to `stories.log` on `main`: `YYYY-MM-DD | title | premise in 8 words`, commit, push (`git -c push.negotiate=true push`).
 Then `PushNotification`: "New Short posted: <title>". Also try `mcp__Speko__credits_balance_get`; if under $2, add "Speko credit low: $X".
+
+Save each run's story.json to stories/<date>-<slug>.json too (small, useful as examples).

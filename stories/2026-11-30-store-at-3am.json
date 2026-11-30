@@ -1,0 +1,927 @@
+{
+ "title": "This Store Only Opens at 3 A.M.\u2026 #shorts",
+ "slug": "store-at-3am",
+ "description": "A store that sells luck, time and friends, and you pay later. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "creepy story"
+ ],
+ "mood": "mysterious",
+ "cast": {
+  "me": {
+   "shirt": "ff8c1a",
+   "pants": "2f4b8f",
+   "hair": "a0522d",
+   "hood": true,
+   "backpack": "3a78c8"
+  },
+  "maya": {
+   "shirt": "8e44ad",
+   "pants": "2b2b38",
+   "hair": "1d1410",
+   "hair_style": "long",
+   "skin": "c68642"
+  },
+  "keeper": {
+   "shirt": "1d1d26",
+   "pants": "17171e",
+   "hair": null,
+   "hat": "crown",
+   "sash": true,
+   "skin": "f5cd30"
+  },
+  "p1": {
+   "shirt": "35b34a",
+   "pants": "3a3a44",
+   "hair": "2b1d14",
+   "hat": "cap",
+   "hat_color": "d64545"
+  },
+  "p2": {
+   "shirt": "e8578c",
+   "pants": "5b3f7a",
+   "hair": "7a3b17",
+   "hair_style": "long"
+  },
+  "p3": {
+   "shirt": "f2f2f2",
+   "pants": "3a3a44",
+   "hair": "222222",
+   "glasses": true,
+   "tie": "c0392b"
+  },
+  "p4": {
+   "shirt": "f2c230",
+   "pants": "2f4b8f",
+   "hair": "e8c070",
+   "hat": "beanie",
+   "hat_color": "3a78c8"
+  }
+ },
+ "shots": [
+  {
+   "text": "There's a store in my city that only opens at three A.M.",
+   "set": "city",
+   "time": "night",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1,
+     "y": -1,
+     "face": "surprised",
+     "action": "look"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 12
+   }
+  },
+  {
+   "text": "My best friend Maya dared me to go inside.",
+   "set": "city",
+   "time": "night",
+   "seed": 10,
+   "chars": [
+    {
+     "id": "maya",
+     "x": 1.8,
+     "y": 0,
+     "face": "smile",
+     "action": "point",
+     "turn": -35
+    },
+    {
+     "id": "me",
+     "x": -1.8,
+     "y": 0,
+     "face": "scared",
+     "turn": 30
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   }
+  },
+  {
+   "text": "The sign on the door said: anything you want. Pay later.",
+   "set": "store",
+   "time": "night",
+   "seed": 17,
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": -1,
+     "face": "surprised",
+     "turn": 160
+    },
+    {
+     "id": "maya",
+     "x": 2,
+     "y": -1,
+     "face": "smile",
+     "turn": 200
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -10
+   },
+   "props": [
+    {
+     "type": "sign",
+     "x": 0,
+     "y": 6,
+     "txt": "PAY LATER",
+     "c": "c0392b",
+     "w": 5,
+     "z": 4.5
+    }
+   ]
+  },
+  {
+   "text": "Inside, the shelves were full of things you can't buy anywhere.",
+   "set": "store",
+   "time": "night",
+   "seed": 24,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1,
+     "y": 2,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      1,
+      4
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "rise",
+    "angle": 0
+   }
+  },
+  {
+   "text": "A jar of extra time. A bottle of good luck. A box of new friends.",
+   "set": "store",
+   "time": "night",
+   "seed": 31,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 3,
+     "face": "happy",
+     "turn": 170,
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pan",
+    "angle": -25,
+    "focus": [
+     0,
+     6
+    ]
+   },
+   "props": [
+    {
+     "type": "crystal",
+     "x": -2,
+     "y": 6,
+     "z": 2.6,
+     "s": 0.5,
+     "c": "ffd23f"
+    },
+    {
+     "type": "crystal",
+     "x": 2,
+     "y": 6,
+     "z": 2.6,
+     "s": 0.5,
+     "c": "7aff5a"
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "Behind the counter stood a man with a crown and a smile way too wide.",
+   "set": "store",
+   "time": "night",
+   "seed": 40,
+   "chars": [
+    {
+     "id": "keeper",
+     "x": -9,
+     "y": 2.6,
+     "face": "creepy",
+     "turn": 10,
+     "scale": 1.15
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "on": "keeper",
+    "angle": 15
+   }
+  },
+  {
+   "text": "Take anything, he whispered. You can pay me later.",
+   "set": "store",
+   "time": "night",
+   "seed": 40,
+   "chars": [
+    {
+     "id": "keeper",
+     "x": -9,
+     "y": 2.6,
+     "face": "creepy",
+     "turn": 10,
+     "scale": 1.15,
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "keeper",
+    "angle": 8
+   }
+  },
+  {
+   "text": "I grabbed the bottle of luck. Maya grabbed the extra time.",
+   "set": "store",
+   "time": "night",
+   "seed": 52,
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": 1,
+     "face": "happy",
+     "action": "arms_up"
+    },
+    {
+     "id": "maya",
+     "x": 2,
+     "y": 1,
+     "face": "happy",
+     "action": "jump"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "crystal",
+     "x": 0,
+     "y": 3,
+     "s": 0.4,
+     "c": "ffd23f"
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "For a whole week, everything was perfect.",
+   "set": "park",
+   "time": "day",
+   "seed": 59,
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": 0,
+     "face": "happy",
+     "action": "jump"
+    },
+    {
+     "id": "maya",
+     "x": 2,
+     "y": 0.5,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -10
+   }
+  },
+  {
+   "text": "I won every game. I aced every single test.",
+   "set": "school",
+   "time": "day",
+   "seed": 66,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 3,
+     "face": "happy",
+     "action": "arms_up"
+    },
+    {
+     "id": "p3",
+     "x": -4,
+     "y": 6,
+     "face": "surprised",
+     "turn": 30
+    },
+    {
+     "id": "p1",
+     "x": 4,
+     "y": 6,
+     "face": "surprised",
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0
+   },
+   "variant": "classroom"
+  },
+  {
+   "text": "Maya finished all her homework before lunch. Every day.",
+   "set": "school",
+   "time": "day",
+   "seed": 73,
+   "chars": [
+    {
+     "id": "maya",
+     "x": 0,
+     "y": 2,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      0,
+      -1
+     ]
+    },
+    {
+     "id": "p2",
+     "x": -3,
+     "y": 6,
+     "face": "surprised",
+     "turn": 20
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pull",
+    "angle": 10
+   },
+   "variant": "hallway"
+  },
+  {
+   "text": "Then the letters started coming.",
+   "set": "room",
+   "time": "night",
+   "seed": 80,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 2,
+     "face": "surprised",
+     "action": "look"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -15
+   },
+   "variant": "bedroom",
+   "props": [
+    {
+     "type": "crate",
+     "x": 1.5,
+     "y": 0,
+     "s": 0.4
+    }
+   ]
+  },
+  {
+   "text": "Payment due. Three A.M. Bring what you owe.",
+   "set": "void",
+   "time": "night",
+   "seed": 87,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "scared",
+     "action": "scared"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "me"
+   },
+   "variant": "red",
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "We didn't even know what we owed.",
+   "set": "room",
+   "time": "night",
+   "seed": 94,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.8,
+     "y": 1,
+     "face": "scared",
+     "turn": 25
+    },
+    {
+     "id": "maya",
+     "x": 1.8,
+     "y": 1,
+     "face": "sad",
+     "turn": -25
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   },
+   "variant": "bedroom"
+  },
+  {
+   "text": "So at three A.M., we went back.",
+   "set": "city",
+   "time": "night",
+   "seed": 101,
+   "chars": [
+    {
+     "id": "me",
+     "x": -5,
+     "y": 0,
+     "face": "scared",
+     "action": "walk",
+     "to": [
+      3,
+      1
+     ]
+    },
+    {
+     "id": "maya",
+     "x": -7,
+     "y": 0.5,
+     "face": "scared",
+     "action": "walk",
+     "to": [
+      1,
+      1.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": -20
+   },
+   "fx": [
+    "dust"
+   ]
+  },
+  {
+   "text": "The man was waiting. And he wasn't smiling anymore.",
+   "set": "store",
+   "time": "night",
+   "seed": 108,
+   "chars": [
+    {
+     "id": "keeper",
+     "x": 0,
+     "y": 3,
+     "face": "angry_glow",
+     "glow": "ff3344",
+     "scale": 1.3
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": 0
+   },
+   "fx": [
+    "dark",
+    "red_alert"
+   ]
+  },
+  {
+   "text": "Luck isn't free, he said. You pay with someone else's.",
+   "set": "store",
+   "time": "night",
+   "seed": 115,
+   "chars": [
+    {
+     "id": "keeper",
+     "x": 0,
+     "y": 3,
+     "face": "angry_glow",
+     "glow": "ff3344",
+     "scale": 1.3,
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "keeper"
+   },
+   "fx": [
+    "dark"
+   ]
+  },
+  {
+   "text": "Behind him, people stood frozen, like statues.",
+   "set": "store",
+   "time": "night",
+   "seed": 12,
+   "chars": [
+    {
+     "id": "me",
+     "x": -5,
+     "y": -1.5,
+     "face": "scared",
+     "turn": 150
+    },
+    {
+     "id": "maya",
+     "x": 5,
+     "y": -1.5,
+     "face": "scared",
+     "turn": 210
+    },
+    {
+     "id": "p1",
+     "x": -6,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    },
+    {
+     "id": "p2",
+     "x": -2,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    },
+    {
+     "id": "p3",
+     "x": 2,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    },
+    {
+     "id": "p4",
+     "x": 6,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0,
+    "focus": [
+     0,
+     3
+    ]
+   },
+   "fx": [
+    "dark"
+   ]
+  },
+  {
+   "text": "Every one of them had bought something here.",
+   "set": "store",
+   "time": "night",
+   "seed": 12,
+   "chars": [
+    {
+     "id": "p1",
+     "x": -6,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    },
+    {
+     "id": "p2",
+     "x": -2,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    },
+    {
+     "id": "p3",
+     "x": 2,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    },
+    {
+     "id": "p4",
+     "x": 6,
+     "y": 6,
+     "face": "blank",
+     "turn": 0,
+     "scale": 0.85
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pan",
+    "focus": [
+     0,
+     6
+    ],
+    "angle": 0
+   },
+   "fx": [
+    "dark"
+   ]
+  },
+  {
+   "text": "Maya looked at her jar of extra time and smiled.",
+   "set": "store",
+   "time": "night",
+   "seed": 136,
+   "chars": [
+    {
+     "id": "maya",
+     "x": 0,
+     "y": 0,
+     "face": "smile",
+     "turn": -10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "maya",
+    "angle": -10
+   },
+   "props": [
+    {
+     "type": "crystal",
+     "x": 1.6,
+     "y": -0.4,
+     "z": 2.0,
+     "s": 0.35,
+     "c": "7aff5a"
+    }
+   ]
+  },
+  {
+   "text": "Then I'll pay with mine, she said, and opened it.",
+   "set": "store",
+   "time": "night",
+   "seed": 143,
+   "chars": [
+    {
+     "id": "maya",
+     "x": 0,
+     "y": 0,
+     "face": "happy",
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "on": "maya"
+   },
+   "fx": [
+    "sparkles",
+    "flash"
+   ]
+  },
+  {
+   "text": "Time stopped. For everyone except the two of us.",
+   "set": "void",
+   "time": "night",
+   "seed": 150,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.8,
+     "y": 0,
+     "face": "surprised",
+     "turn": 25
+    },
+    {
+     "id": "maya",
+     "x": 1.8,
+     "y": 0,
+     "face": "smile",
+     "turn": -25
+    },
+    {
+     "id": "keeper",
+     "x": 0,
+     "y": 4,
+     "face": "closed",
+     "scale": 1.3
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit"
+   },
+   "fx": [
+    "dust"
+   ]
+  },
+  {
+   "text": "We grabbed every frozen person and ran.",
+   "set": "city",
+   "time": "night",
+   "seed": 157,
+   "chars": [
+    {
+     "id": "me",
+     "x": -6,
+     "y": 0,
+     "face": "scared",
+     "action": "run",
+     "to": [
+      5,
+      0
+     ]
+    },
+    {
+     "id": "maya",
+     "x": -8,
+     "y": 1,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      3,
+      1
+     ]
+    },
+    {
+     "id": "p1",
+     "x": -10,
+     "y": 0.5,
+     "face": "surprised",
+     "action": "run",
+     "to": [
+      1,
+      0.5
+     ]
+    },
+    {
+     "id": "p4",
+     "x": -12,
+     "y": 1.5,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      -1,
+      1.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pan",
+    "angle": -10
+   }
+  },
+  {
+   "text": "When the clocks started again, the store was gone.",
+   "set": "city",
+   "time": "night",
+   "seed": 164,
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": 0,
+     "face": "surprised",
+     "turn": 180
+    },
+    {
+     "id": "maya",
+     "x": 2,
+     "y": 0,
+     "face": "surprised",
+     "turn": 180
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 15
+   },
+   "fx": [
+    "dust"
+   ]
+  },
+  {
+   "text": "So were the letters. And so was my good luck.",
+   "set": "room",
+   "time": "day",
+   "seed": 171,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "sad",
+     "action": "sit"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push"
+   },
+   "variant": "bedroom"
+  },
+  {
+   "text": "Now I lose every game. And honestly? I've never been happier.",
+   "set": "park",
+   "time": "sunset",
+   "seed": 178,
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": 0,
+     "face": "happy",
+     "action": "jump"
+    },
+    {
+     "id": "maya",
+     "x": 1.5,
+     "y": 0.5,
+     "face": "happy",
+     "action": "wave"
+    },
+    {
+     "id": "p1",
+     "x": 4.5,
+     "y": 2,
+     "face": "happy",
+     "action": "arms_up"
+    },
+    {
+     "id": "p4",
+     "x": -5,
+     "y": 2,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": -10
+   }
+  }
+ ]
+}
