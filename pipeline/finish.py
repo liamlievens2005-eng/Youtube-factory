@@ -15,8 +15,8 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i
 # audio: narration + mood score (ducked under the voices) + sound effects
 subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sound.py"), work], check=True)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/voice.wav", "-i", f"{work}/music.wav", "-i", f"{work}/sfx.wav", "-filter_complex",
-                "[0]aresample=44100,volume=2.0,asplit=2[v][key];[1]volume=1.4[m];"
-                "[m][key]sidechaincompress=threshold=0.1:ratio=2.5:attack=30:release=400[md];"
+                "[0]aresample=44100,volume=2.0,asplit=2[v][key];[1]volume=0.5[m];"
+                "[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[md];"
                 "[2]volume=0.8[fx];[v][md][fx]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]",
                 "-map", "[a]", "-ar", "44100", f"{work}/mix.wav"], check=True)
 # video: 1080p60 + captions
