@@ -1,12 +1,12 @@
 """Low-level Blender helpers: materials, primitives, lights, camera, Roblox-style characters."""
-import bpy, math, random, os
-from mathutils import Vector
+import bpy, bmesh, math, random, os
+from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "fonts", "ArchivoBlack-Regular.ttf")
 _mats = {}
 
-def reset(fps=30, res=(540, 960)):
+def reset(fps=30, res=(int(os.environ.get("YF_W", "720")), int(os.environ.get("YF_H", "1280")))):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
@@ -20,9 +20,9 @@ def reset(fps=30, res=(540, 960)):
     e.use_bloom = True
     e.bloom_intensity = 0.06
     e.use_gtao = os.environ.get("YF_AO", "1") == "1"
-    e.gtao_distance = 1.5
+    e.gtao_distance = 0.5
     sc.view_settings.view_transform = "Standard"
-    sc.view_settings.look = "Medium High Contrast"
+    sc.view_settings.look = "Medium Contrast"
     sc.render.image_settings.file_format = "JPEG"
     sc.render.image_settings.quality = 92
     _mats.clear()
@@ -37,10 +37,14 @@ def col(c):
     return hexc(c) if isinstance(c, str) else c
 
 def mul(c, f):
+    if isinstance(c, bpy.types.Material):
+        c = tuple(c.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3])
     c = col(c)
     return tuple(min(1, v * f) for v in c)
 
 def mat(c, rough=0.55, emit=0.0, alpha=1.0, metal=0.0):
+    if isinstance(c, bpy.types.Material):
+        return c
     c = col(c)
     key = (tuple(round(x, 4) for x in c), rough, emit, alpha, metal)
     if key in _mats:
@@ -64,15 +68,27 @@ def mat(c, rough=0.55, emit=0.0, alpha=1.0, metal=0.0):
 
 def _parent(o, parent):
     if parent:
-        bpy.context.view_layer.update()
         o.parent = parent
-        o.matrix_parent_inverse = parent.matrix_world.inverted()
+        if "wl" in parent:   # empties remember their world position at creation (unrotated) -> no costly depsgraph update
+            from mathutils import Matrix
+            o.matrix_parent_inverse = Matrix.Translation(Vector(parent["wl"])).inverted()
+        else:
+            bpy.context.view_layer.update()
+            o.matrix_parent_inverse = parent.matrix_world.inverted()
+
+def _obj(bm, name, loc, rot=(0, 0, 0), smooth=False):
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    if smooth:
+        for p in me.polygons: p.use_smooth = True
+        if hasattr(me, "use_auto_smooth"): me.use_auto_smooth = True; me.auto_smooth_angle = 0.8
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot
+    return o
 
 def box(loc, size, c, bevel=0.06, parent=None, rot=(0, 0, 0), **mk):
-    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot)
-    o = bpy.context.object
-    o.scale = (size[0] / 2, size[1] / 2, size[2] / 2)
-    bpy.ops.object.transform_apply(scale=True)
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=Vector(size), verts=bm.verts)
+    o = _obj(bm, "box", loc, rot)
     if bevel:
         md = o.modifiers.new("b", "BEVEL"); md.width = min(bevel, min(size) * 0.45); md.segments = 1 if min(size) < 0.6 else 2
     o.data.materials.append(mat(c, **mk))
@@ -80,28 +96,30 @@ def box(loc, size, c, bevel=0.06, parent=None, rot=(0, 0, 0), **mk):
     return o
 
 def cyl(loc, r, h, c, parent=None, rot=(0, 0, 0), verts=24, smooth=True, **mk):
-    bpy.ops.mesh.primitive_cylinder_add(location=loc, radius=r, depth=h, rotation=rot, vertices=verts)
-    o = bpy.context.object
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r, depth=h)
+    o = _obj(bm, "cyl", loc, rot, smooth)
     o.data.materials.append(mat(c, **mk))
-    if smooth:
-        bpy.ops.object.shade_smooth()
     _parent(o, parent)
     return o
 
 def cone(loc, r1, r2, h, c, parent=None, verts=8, **mk):
-    bpy.ops.mesh.primitive_cone_add(location=loc, radius1=r1, radius2=r2, depth=h, vertices=verts)
-    o = bpy.context.object
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r1, radius2=max(r2, 0.0001), depth=h)
+    o = _obj(bm, "cone", loc)
     o.data.materials.append(mat(c, **mk))
     _parent(o, parent)
     return o
 
 def sphere(loc, r, c, parent=None, seg=16, smooth=True, scale=(1, 1, 1), **mk):
-    bpy.ops.mesh.primitive_uv_sphere_add(location=loc, radius=r, segments=seg, ring_count=max(8, seg // 2))
-    o = bpy.context.object
-    o.scale = scale
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(8, seg // 2), radius=r)
+    o = _obj(bm, "sph", loc, (0, 0, 0), smooth); o.scale = scale
     o.data.materials.append(mat(c, **mk))
-    if smooth:
-        bpy.ops.object.shade_smooth()
+    _parent(o, parent)
+    return o
+
+def ico(loc, r, c, parent=None, sub=2, scale=(1, 1, 1), **mk):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r)
+    o = _obj(bm, "ico", loc, (0, 0, 0), True); o.scale = scale
+    o.data.materials.append(mat(c, **mk))
     _parent(o, parent)
     return o
 
@@ -109,14 +127,15 @@ def torus(loc, r1, r2, c, rot=(0, 0, 0), parent=None, **mk):
     bpy.ops.mesh.primitive_torus_add(location=loc, major_radius=r1, minor_radius=r2, rotation=rot)
     o = bpy.context.object
     o.data.materials.append(mat(c, **mk))
-    bpy.ops.object.shade_smooth()
+    for p in o.data.polygons: p.use_smooth = True
     _parent(o, parent)
     return o
 
 def empty(loc, parent=None):
-    bpy.ops.object.empty_add(location=loc)
-    o = bpy.context.object
+    o = bpy.data.objects.new("e", None); bpy.context.collection.objects.link(o)
+    o.location = loc
     _parent(o, parent)
+    o["wl"] = tuple(loc)
     return o
 
 def prism(loc, w, d, h, c, rotz=0, parent=None):
@@ -130,15 +149,15 @@ def prism(loc, w, d, h, c, rotz=0, parent=None):
     _parent(o, parent)
     return o
 
-def text(s, loc, size, c, rot=(math.pi / 2, 0, 0), extrude=0.05, emit=0, parent=None):
-    bpy.ops.object.text_add(location=loc, rotation=rot)
-    o = bpy.context.object
-    o.data.body = s; o.data.size = size; o.data.extrude = extrude
-    o.data.align_x = "CENTER"; o.data.align_y = "CENTER"
+def text(s, loc, size, c, rot=(math.pi / 2, 0, 0), extrude=0.05, emit=0, parent=None, font=None):
+    cu = bpy.data.curves.new("txt", "FONT"); cu.body = s; cu.size = size; cu.extrude = extrude
+    cu.align_x = "CENTER"; cu.align_y = "CENTER"
     try:
-        o.data.font = bpy.data.fonts.load(FONT, check_existing=True)
+        cu.font = bpy.data.fonts.load(font or FONT, check_existing=True)
     except Exception:
         pass
+    o = bpy.data.objects.new("txt", cu); bpy.context.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = rot
     o.data.materials.append(mat(c, emit=emit))
     _parent(o, parent)
     return o
@@ -199,8 +218,7 @@ def instances(base, locs, scales=None, rots=None):
 
 def stars(n=250, r=120, seed=1):
     rnd = random.Random(seed)
-    bpy.ops.mesh.primitive_cube_add(size=0.35)
-    base = bpy.context.object; base.data.materials.append(mat("fffdf2", emit=6))
+    base = box((0, 0, -100), (0.35, 0.35, 0.35), "fffdf2", 0, emit=6)
     locs, sc = [], []
     for i in range(n):
         th = rnd.uniform(0, 2 * math.pi); ph = rnd.uniform(0.15, 1.3)
@@ -223,134 +241,252 @@ def kf(o, attr, frame, val, data=False):
     setattr(target, attr, val)
     target.keyframe_insert(attr, frame=frame)
 
-# ---------------- characters (Roblox R6 style) ----------------
-SKIN_TONES = ["f5cd30", "f5cd30", "f5cd30", "e8b98a", "c68642", "8d5524", "ffdbac"]
+# ---------------- characters (Roblox style) ----------------
+SKIN_TONES = ["efc7a0", "efc7a0", "e3b48c", "d19a6e", "b27a52", "7d4f33", "f5cd30"]
+FACE_DIR = os.path.join(HERE, "faces")
+SIGN_FONT = os.path.join(HERE, "fonts", "ComicRelief-Bold.ttf")
+_imgmats = {}
+
+def mat_image(path, clip=True):
+    if path in _imgmats: return _imgmats[path]
+    m = bpy.data.materials.new("img%d" % len(_imgmats)); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = bpy.data.images.load(path, check_existing=True)
+    tex.interpolation = "Cubic"
+    nt.links.new(tex.outputs["Color"], b.inputs["Base Color"]); nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
+    b.inputs["Roughness"].default_value = 0.6
+    m.blend_method = "CLIP" if clip else "BLEND"; m.alpha_threshold = 0.5; m.shadow_method = "NONE"
+    _imgmats[path] = m
+    return m
+
+def mat_pattern(base, pc, kind, scale=6.0):
+    """Procedural clothing pattern: stripes | hstripes | plaid | dots | flowers."""
+    key = ("pat", base, pc, kind, scale)
+    if key in _mats: return _mats[key]
+    m = bpy.data.materials.new("pat%d" % len(_mats)); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.7
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mix = nt.nodes.new("ShaderNodeMixRGB")
+    mix.inputs[1].default_value = (*col(base), 1); mix.inputs[2].default_value = (*col(pc), 1)
+    if kind in ("stripes", "hstripes"):
+        t = nt.nodes.new("ShaderNodeTexWave"); t.wave_type = "BANDS"; t.bands_direction = "Z" if kind == "hstripes" else "X"
+        t.inputs["Scale"].default_value = scale * 0.5
+        ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation = "CONSTANT"; ramp.color_ramp.elements[1].position = 0.5
+        nt.links.new(tc.outputs["Object"], t.inputs["Vector"]); nt.links.new(t.outputs["Fac"], ramp.inputs["Fac"]); nt.links.new(ramp.outputs["Color"], mix.inputs["Fac"])
+    elif kind == "plaid":
+        t = nt.nodes.new("ShaderNodeTexChecker"); t.inputs["Scale"].default_value = scale
+        t.inputs["Color1"].default_value = (1, 1, 1, 1); t.inputs["Color2"].default_value = (0, 0, 0, 1)
+        nt.links.new(tc.outputs["Object"], t.inputs["Vector"]); nt.links.new(t.outputs["Fac"], mix.inputs["Fac"])
+    else:  # dots / flowers
+        t = nt.nodes.new("ShaderNodeTexVoronoi"); t.inputs["Scale"].default_value = scale * (1.2 if kind == "dots" else 0.8)
+        ramp = nt.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation = "CONSTANT"
+        ramp.color_ramp.elements[0].color = (1, 1, 1, 1); ramp.color_ramp.elements[1].color = (0, 0, 0, 1)
+        ramp.color_ramp.elements[1].position = 0.22 if kind == "dots" else 0.3
+        nt.links.new(tc.outputs["Object"], t.inputs["Vector"]); nt.links.new(t.outputs["Distance"], ramp.inputs["Fac"]); nt.links.new(ramp.outputs["Color"], mix.inputs["Fac"])
+    nt.links.new(mix.outputs[0], b.inputs["Base Color"])
+    _mats[key] = m
+    return m
+
+def arc_mesh(name, r, a0, a1, z0, z1, seg=16):
+    """Partial cylinder (facing -Y at angle 0) with UVs: u along the arc, v along height."""
+    verts, faces, uvs = [], [], []
+    for i in range(seg + 1):
+        a = math.radians(a0 + (a1 - a0) * i / seg)
+        x, y = math.sin(a) * r, -math.cos(a) * r
+        verts += [(x, y, z0), (x, y, z1)]
+    for i in range(seg):
+        faces.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
+    me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces)
+    uv = me.uv_layers.new()
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            uv.data[li].uv = ((vi // 2) / seg, vi % 2)
+    o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o)
+    for p in me.polygons: p.use_smooth = True
+    return o
+
+def rbox(loc, size, c, parent=None, r=0.1, rot=(0, 0, 0), **mk):
+    """Rounded Roblox part. c = hex colour or a material."""
+    is_mat = isinstance(c, bpy.types.Material)
+    o = box(loc, size, "ffffff" if is_mat else c, 0, parent, rot, **({} if is_mat else mk))
+    if is_mat: o.data.materials[0] = c
+    md = o.modifiers.new("b", "BEVEL"); md.width = min(r, min(size) * 0.45); md.segments = 3; md.harden_normals = True
+    for p in o.data.polygons: p.use_smooth = True
+    if hasattr(o.data, "use_auto_smooth"): o.data.use_auto_smooth = True
+    return o
 
 class Char:
-    """Blocky character. Faces -Y in local space. (loc) = feet centre.
-    outfit keys: shirt, pants, hair, skin, hair_style(short|long|spiky|bald), hat(None|cap|beanie|tophat|crown|helmet),
-                 hood(bool), backpack(colour|None), glasses(bool), sash(bool), tie(colour|None), shoes(colour)"""
+    """Roblox-style character. Faces -Y in local space. (loc) = feet centre.
+    outfit keys: shirt, pants, hair (hex|None), skin, hair_style (short|long|bun|curly|ponytail|spiky|buzz|bald),
+      top (tshirt|long|jacket|hoodie|overalls|suit|dress), jacket (hex, for jacket/suit/hoodie overlay),
+      pattern (stripes|hstripes|plaid|dots|flowers) + pattern_color, pants_pattern + pants_pattern_color,
+      hat (cap|beanie|tophat|crown|helmet|bow), hat_color, hood (bool), backpack (hex), glasses (bool), sash (bool),
+      tie (hex), necklace (bool), shoes (hex), sign (text shown on a paper note stuck to the forehead), sign_color"""
     def __init__(self, loc, rotz=0, outfit=None, face="smile", scale=1.0, glow="7ffcff"):
-        o = dict(shirt="ff8c1a", pants="2f4b8f", hair="a0522d", skin="f5cd30", hair_style="short", hat=None,
-                 hood=False, backpack=None, glasses=False, sash=False, tie=None, shoes="2b2b2b", hat_color=None)
+        o = dict(shirt="ff8c1a", pants="2f4b8f", hair="5a3825", skin="f2c49a", hair_style="short", hat=None, top="tshirt",
+                 jacket=None, pattern=None, pattern_color="ffffff", pants_pattern=None, pants_pattern_color="ffffff",
+                 hood=False, backpack=None, glasses=False, sash=False, tie=None, necklace=False, shoes="2b2b2b",
+                 hat_color=None, sign=None, sign_color="ffd93b")
         o.update(outfit or {})
+        if o["skin"] in ("f1d2b6", "efc7a0"): o["skin"] = "f2c49a"
         self.o = o
         self.root = empty(loc)
         R = self.root
         x, y, z = loc
-        S, P, K = col(o["shirt"]), col(o["pants"]), col(o["skin"])
-        self.legL = empty((x - 0.5, y, z + 2), R); box((x - 0.5, y, z + 1.1), (0.98, 1, 1.8), P, 0.05, self.legL)
-        box((x - 0.5, y - 0.05, z + 0.12), (1.0, 1.1, 0.25), o["shoes"], 0.05, self.legL)
-        self.legR = empty((x + 0.5, y, z + 2), R); box((x + 0.5, y, z + 1.1), (0.98, 1, 1.8), P, 0.05, self.legR)
-        box((x + 0.5, y - 0.05, z + 0.12), (1.0, 1.1, 0.25), o["shoes"], 0.05, self.legR)
-        self.body = empty((x, y, z + 2), R)
-        B = self.body
+        K = col(o["skin"])
+        shirt_m = mat_pattern(o["shirt"], o["pattern_color"], o["pattern"]) if o["pattern"] else mat(o["shirt"], rough=0.7)
+        pants_m = mat_pattern(o["pants"], o["pants_pattern_color"], o["pants_pattern"], 4) if o["pants_pattern"] else mat(o["pants"], rough=0.7)
+        top = o["top"]
+        # legs
+        self.legL = empty((x - 0.5, y, z + 2), R); self.legR = empty((x + 0.5, y, z + 2), R)
+        for L, lx in ((self.legL, x - 0.5), (self.legR, x + 0.5)):
+            rbox((lx, y, z + 1.15), (0.98, 1, 1.9), pants_m, L, 0.08)
+            rbox((lx, y - 0.04, z + 0.14), (1.0, 1.08, 0.28), o["shoes"], L, 0.08)
+            if top == "dress":
+                rbox((lx, y, z + 0.9), (0.9, 0.9, 1.4), K, L, 0.08)
+        self.body = empty((x, y, z + 2), R); B = self.body
         self.body_base = self.body.location.copy()
-        box((x, y, z + 3), (2, 1, 2), S, 0.06, B)
-        box((x, y, z + 2.1), (2.02, 1.02, 0.2), mul(P, 0.8), 0.03, B)  # belt
+        rbox((x, y, z + 3), (2, 1, 2), shirt_m, B, 0.1)
+        if top == "dress":
+            rbox((x, y, z + 1.6), (2.15, 1.15, 1.2), shirt_m, B, 0.12)
+        jc = o["jacket"]
+        if top in ("jacket", "suit", "hoodie") and jc:
+            for sx in (-1, 1):
+                rbox((x + sx * 0.62, y - 0.02, z + 3), (0.78, 1.06, 2.02), jc, B, 0.1)
+            if top == "suit":
+                for sx in (-1, 1):
+                    box((x + sx * 0.25, y - 0.53, z + 3.75), (0.32, 0.06, 0.45), jc, 0.02, B, rot=(0, sx * 0.5, 0))
+            if top == "hoodie":
+                rbox((x, y + 0.45, z + 4.15), (1.7, 0.4, 0.5), jc, B, 0.15)
+                for sx in (-0.25, 0.25): cyl((x + sx, y - 0.56, z + 3.55), 0.04, 0.6, "eeeeee", B)
+        if top == "overalls":
+            rbox((x, y - 0.03, z + 2.6), (1.5, 1.04, 1.2), pants_m, B, 0.06)
+            for sx in (-0.55, 0.55): box((x + sx, y - 0.52, z + 3.45), (0.28, 0.05, 1.1), pants_m, 0.02, B)
+            for sx in (-0.55, 0.55): cyl((x + sx, y - 0.56, z + 3.1), 0.09, 0.05, "e8c040", B, rot=(math.pi / 2, 0, 0), metal=1)
+            rbox((x, y - 0.53, z + 2.75), (0.7, 0.05, 0.5), mul(o["pants"], 1.15), B, 0.03)
+        if top in ("tshirt", "long", "suit", "jacket"):
+            for sx in (-1, 1):   # collar
+                box((x + sx * 0.28, y - 0.52, z + 3.88), (0.5, 0.06, 0.28), mul(o["shirt"] if top != "suit" else "ffffff", 1.08), 0.02, B, rot=(0, sx * 0.45, 0))
+        if top in ("jacket", "long") and not o["tie"]:
+            for k in range(3): cyl((x, y - 0.53, z + 3.5 - k * 0.45), 0.08, 0.05, "2b4fa8" if top == "jacket" else mul(o["shirt"], 0.7), B, rot=(math.pi / 2, 0, 0))
+        if top in ("jacket", "overalls"):
+            for sx in (-0.55, 0.55): rbox((x + sx, y - 0.53, z + 2.45), (0.6, 0.05, 0.45), mul(jc or o["shirt"], 0.92), B, 0.03)
         if o["sash"]:
             box((x, y - 0.52, z + 3), (0.45, 0.06, 2.6), "c0262d", 0.02, B, rot=(0, 0.75, 0))
             box((x - 0.35, y - 0.53, z + 3.6), (0.18, 0.05, 0.18), "f5c542", 0, B, metal=1, rough=0.3)
         if o["tie"]:
-            box((x, y - 0.52, z + 3.2), (0.25, 0.05, 1.3), o["tie"], 0.02, B)
+            box((x, y - 0.53, z + 3.2), (0.25, 0.05, 1.3), o["tie"], 0.02, B)
+        if o["necklace"]:
+            for k in range(11):
+                a = math.radians(-60 + k * 12)
+                sphere((x + math.sin(a) * 0.55, y - 0.53, z + 3.95 - math.cos(a) * 0.35 + 0.1), 0.07, "f8f4ec", B, seg=8, rough=0.2)
         if o["backpack"]:
-            box((x, y + 0.75, z + 3.1), (1.5, 0.55, 1.6), o["backpack"], 0.12, B)
-        self.armL = empty((x - 1.5, y, z + 3.9), B); box((x - 1.5, y, z + 3.2), (0.98, 1, 1.5), S, 0.05, self.armL)
-        box((x - 1.5, y, z + 2.25), (0.98, 1, 0.5), K, 0.05, self.armL)
-        self.armR = empty((x + 1.5, y, z + 3.9), B); box((x + 1.5, y, z + 3.2), (0.98, 1, 1.5), S, 0.05, self.armR)
-        box((x + 1.5, y, z + 2.25), (0.98, 1, 0.5), K, 0.05, self.armR)
-        self.head = empty((x, y, z + 4.6), B)
-        H = self.head; hz = z + 4.6
-        box((x, y, hz), (1.2, 1.2, 1.2), K, 0.22, H)
-        hc = col(o["hair"]) if o["hair"] else None
-        st = o["hair_style"]
-        if hc and st != "bald":
-            box((x, y + 0.05, hz + 0.55), (1.32, 1.32, 0.35), hc, 0.08, H)
-            box((x, y + 0.45, hz + 0.1), (1.32, 0.45, 0.9), hc, 0.08, H)
-            if st == "long":
-                box((x, y + 0.45, hz - 0.35), (1.4, 0.5, 1.4), hc, 0.1, H)
-                box((x - 0.62, y, hz - 0.1), (0.15, 1.1, 1.0), hc, 0.04, H)
-                box((x + 0.62, y, hz - 0.1), (0.15, 1.1, 1.0), hc, 0.04, H)
-            if st == "spiky":
-                for k in range(-2, 3):
-                    cone((x + k * 0.25, y + 0.1, hz + 0.85), 0.18, 0, 0.45, hc, H, verts=4)
-        if o["hood"]:
-            box((x, y + 0.55, hz - 0.1), (1.5, 0.5, 1.4), S, 0.12, H)
-        hat = o["hat"]; hatc = o["hat_color"] or ("15151b" if hat == "tophat" else o["shirt"])
-        if hat == "tophat":
-            box((x, y, hz + 0.65), (1.8, 1.8, 0.12), hatc, 0.03, H)
-            box((x, y, hz + 1.25), (1.15, 1.15, 1.2), hatc, 0.05, H)
-            box((x, y - 0.03, hz + 0.8), (1.18, 1.18, 0.18), "c0262d", 0.02, H)
-        elif hat == "cap":
-            box((x, y + 0.05, hz + 0.68), (1.36, 1.36, 0.4), hatc, 0.12, H)
-            box((x, y - 0.85, hz + 0.52), (1.1, 0.7, 0.1), hatc, 0.03, H)
-        elif hat == "beanie":
-            box((x, y + 0.05, hz + 0.65), (1.4, 1.4, 0.55), hatc, 0.2, H)
-            sphere((x, y + 0.05, hz + 1.05), 0.2, "ffffff", H)
-        elif hat == "crown":
-            box((x, y, hz + 0.75), (1.3, 1.3, 0.3), "f2c230", 0.03, H, metal=1, rough=0.25)
-            for dx in (-0.5, 0, 0.5):
-                cone((x + dx, y - 0.6, hz + 1.05), 0.16, 0, 0.4, "f2c230", H, verts=4, metal=1, rough=0.25)
-        elif hat == "helmet":
-            sphere((x, y, hz + 0.25), 0.95, hatc, H, scale=(1, 1, 0.9))
+            rbox((x, y + 0.78, z + 3.1), (1.5, 0.55, 1.6), o["backpack"], B, 0.18)
+        # arms (pivot at shoulder)
+        sleeve = {"tshirt": 0.75, "overalls": 0.75, "dress": 0.6}.get(top, 1.55)
+        arm_m = mat(jc, rough=0.7) if (jc and top in ("jacket", "suit", "hoodie")) else shirt_m
+        self.armL = empty((x - 1.5, y, z + 3.9), B); self.armR = empty((x + 1.5, y, z + 3.9), B)
+        for A, ax in ((self.armL, x - 1.5), (self.armR, x + 1.5)):
+            rbox((ax, y, z + 3.0), (0.96, 0.98, 1.95), K, A, 0.08)
+            rbox((ax, y, z + 3.97 - sleeve / 2), (1.0, 1.02, sleeve), arm_m, A, 0.08)
+        # head
+        self.head = empty((x, y, z + 4.62), B); H = self.head; hz = z + 4.62
+        hd = cyl((x, y, hz), 0.62, 1.18, K, H, verts=32)
+        md = hd.modifiers.new("b", "BEVEL"); md.width = 0.22; md.segments = 4; md.limit_method = "ANGLE"
+        self.face_obj = arc_mesh("face", 0.64, -72, 72, hz - 0.58, hz + 0.58)
+        self.face_obj.location = (x, y, 0)
+        _parent(self.face_obj, H)
+        self.face_obj.data.materials.append(mat_image(os.path.join(FACE_DIR, "smile.png")))
+        self.glow_objs = []
+        self._hair(x, y, hz, o, H)
         if o["glasses"]:
-            fy = y - 0.62
-            box((x - 0.25, fy, hz + 0.14), (0.38, 0.05, 0.3), "1a1a1a", 0.02, H)
-            box((x + 0.25, fy, hz + 0.14), (0.38, 0.05, 0.3), "1a1a1a", 0.02, H)
-            box((x, fy, hz + 0.2), (0.2, 0.05, 0.06), "1a1a1a", 0, H)
-        self.face_objs = []
+            for sx in (-0.24, 0.24):
+                torus((x + sx, y - 0.66, hz + 0.08), 0.15, 0.025, "1a1a1a", parent=H, rot=(math.pi / 2, 0, 0))
+            box((x, y - 0.66, hz + 0.1), (0.18, 0.03, 0.03), "1a1a1a", 0, H)
+        if o["sign"]:
+            self._sign(x, y, hz, o["sign"], o["sign_color"], H)
         self.set_face(face, glow)
         self.root.rotation_euler = (0, 0, rotz); self.root.scale = (scale,) * 3
 
+    def _hair(self, x, y, hz, o, H):
+        st, hc = o["hair_style"], o["hair"]
+        hat = o["hat"]; hatc = o["hat_color"] or ("15151b" if hat == "tophat" else o["shirt"])
+        if hc and st not in ("bald",):
+            hcm = mat(hc, rough=0.75)
+            if st == "buzz":
+                c = cyl((x, y + 0.04, hz + 0.42), 0.645, 0.4, hcm, H, verts=32)
+            elif st == "curly":
+                r = random.Random(int(x * 10 + y))
+                for k in range(26):
+                    a = r.uniform(0, 2 * math.pi); h = r.uniform(0.25, 0.75)
+                    if math.sin(a) < -0.2: continue  # keep face and sign clear
+                    sphere((x + math.cos(a) * 0.62, y + math.sin(a) * 0.62, hz + h - 0.1), 0.24, hcm, H, seg=10)
+                sphere((x, y + 0.05, hz + 0.55), 0.58, hcm, H, seg=16, scale=(1.1, 1.1, 0.55))
+            else:
+                cap = cyl((x, y + 0.03, hz + 0.5), 0.67, 0.45, hcm, H, verts=32)
+                m2 = cap.modifiers.new("b", "BEVEL"); m2.width = 0.2; m2.segments = 3
+                rbox((x, y + 0.38, hz + 0.05), (1.32, 0.6, 1.0), hcm, H, 0.25)        # back
+                rbox((x - 0.1, y - 0.52, hz + 0.55), (1.0, 0.3, 0.32), hcm, H, 0.14, rot=(0, -0.15, 0))  # fringe
+                if st == "long":
+                    rbox((x, y + 0.4, hz - 0.55), (1.45, 0.55, 1.6), hcm, H, 0.25)
+                    for sx in (-0.66, 0.66): rbox((x + sx, y - 0.05, hz - 0.15), (0.2, 1.05, 1.25), hcm, H, 0.08)
+                elif st == "bun":
+                    sphere((x, y + 0.2, hz + 0.95), 0.38, hcm, H, seg=16)
+                elif st == "ponytail":
+                    rbox((x, y + 0.75, hz - 0.1), (0.4, 0.45, 1.3), hcm, H, 0.18, rot=(0.3, 0, 0))
+                elif st == "spiky":
+                    for k in range(-2, 3):
+                        cone((x + k * 0.26, y + 0.05, hz + 0.95), 0.2, 0, 0.55, hcm, H, verts=6)
+        if o["hood"]:
+            rbox((x, y + 0.5, hz - 0.05), (1.55, 0.55, 1.45), o["shirt"], H, 0.25)
+        if hat == "tophat":
+            cyl((x, y, hz + 0.65), 0.95, 0.1, hatc, H); cyl((x, y, hz + 1.25), 0.6, 1.15, hatc, H)
+            cyl((x, y, hz + 0.82), 0.62, 0.18, "c0262d", H)
+        elif hat == "cap":
+            sphere((x, y + 0.04, hz + 0.5), 0.68, hatc, H, seg=20, scale=(1, 1, 0.62))
+            rbox((x, y - 0.8, hz + 0.47), (1.0, 0.75, 0.08), hatc, H, 0.03)
+        elif hat == "beanie":
+            sphere((x, y + 0.04, hz + 0.45), 0.7, hatc, H, seg=20, scale=(1, 1, 0.78))
+            sphere((x, y + 0.04, hz + 1.05), 0.17, "ffffff", H)
+        elif hat == "crown":
+            cyl((x, y, hz + 0.72), 0.62, 0.3, "f2c230", H, metal=1, rough=0.25)
+            for k in range(6):
+                a = k * math.pi / 3
+                cone((x + math.sin(a) * 0.55, y - math.cos(a) * 0.55, hz + 1.02), 0.13, 0, 0.35, "f2c230", H, verts=4, metal=1, rough=0.25)
+        elif hat == "helmet":
+            sphere((x, y, hz + 0.25), 0.9, hatc, H, scale=(1, 1, 0.9))
+        elif hat == "bow":
+            for sx in (-0.22, 0.22): sphere((x + sx + 0.3, y - 0.2, hz + 0.68), 0.18, hatc or "ff5a9a", H, seg=10, scale=(1.3, 0.6, 1))
+
+    def _sign(self, x, y, hz, txt, c, H):
+        card = box((x, y - 0.72, hz + 0.66), (1.6, 0.04, 1.12), c, 0.02, H, rot=(0.08, 0, -0.06), rough=0.9)
+        card.visible_shadow = False
+        words = txt.split(); lines = []; cur = ""
+        for w in words:
+            if len(cur) + len(w) + 1 > 9 and cur: lines.append(cur); cur = w
+            else: cur = (cur + " " + w).strip()
+        if cur: lines.append(cur)
+        size = min(0.46, 1.0 / max(1, len(lines)) * 1.0, 1.45 / max(4, max(len(l) for l in lines)) * 2.0)
+        t = text("\n".join(lines), (x, y - 0.75, hz + 0.66), size, "141414", rot=(math.pi / 2 + 0.08, 0, -0.06), extrude=0, parent=H, font=SIGN_FONT)
+        t.data.space_line = 0.85; t.visible_shadow = False
+
     def set_face(self, face, glow="7ffcff"):
-        for ob in self.face_objs:
-            bpy.data.objects.remove(ob, do_unlink=True)
-        self.face_objs = []
-        x, y, z = self.head.location
-        R = self.root
-        rz, sc = R.rotation_euler.z, R.scale.x
-        R.rotation_euler = (0, 0, 0); R.scale = (1, 1, 1)
-        bpy.context.view_layer.update()
-        # work in the head's unrotated world frame
-        hx, hy, hz = self.head.matrix_world.translation
-        fy = hy - 0.6
-        H = self.head
-        blk = "111111"
-        def fb(loc, size, c=blk, **k):
-            ob = box(loc, size, c, 0.01, H, **k); self.face_objs.append(ob); return ob
+        alias = {"neutral": "neutral"}
+        name = alias.get(face, face)
+        p = os.path.join(FACE_DIR, f"{name}.png")
+        if not os.path.exists(p): p = os.path.join(FACE_DIR, "smile.png")
+        self.face_obj.data.materials[0] = mat_image(p)
+        for ob in self.glow_objs: bpy.data.objects.remove(ob, do_unlink=True)
+        self.glow_objs = []
         if face in ("blank", "creepy_blank", "angry_glow"):
-            for ex in (-0.25, 0.25):
-                fb((hx + ex, fy, hz + 0.12), (0.26, 0.06, 0.2), glow, emit=8)
-        elif face == "closed":
-            for ex in (-0.22, 0.22):
-                fb((hx + ex, fy, hz + 0.12), (0.2, 0.06, 0.05))
-        else:
-            for ex in (-0.22, 0.22):
-                fb((hx + ex, fy, hz + 0.14), (0.12, 0.06, 0.24))
-                if face in ("surprised", "scared"):
-                    fb((hx + ex, fy - 0.005, hz + 0.18), (0.05, 0.05, 0.08), "ffffff")
-        if face == "smile":
-            fb((hx, fy, hz - 0.25), (0.3, 0.06, 0.08)); fb((hx - 0.2, fy, hz - 0.18), (0.1, 0.06, 0.1)); fb((hx + 0.2, fy, hz - 0.18), (0.1, 0.06, 0.1))
-        elif face == "happy":
-            fb((hx, fy - 0.005, hz - 0.24), (0.5, 0.05, 0.22)); fb((hx, fy - 0.02, hz - 0.2), (0.4, 0.05, 0.08), "ffffff")
-        elif face in ("scared", "surprised"):
-            fb((hx, fy, hz - 0.25), (0.22, 0.06, 0.28))
-            if face == "scared":
-                fb((hx - 0.25, fy, hz + 0.38), (0.24, 0.05, 0.05), rot=(0, -0.4, 0)); fb((hx + 0.25, fy, hz + 0.38), (0.24, 0.05, 0.05), rot=(0, 0.4, 0))
-        elif face in ("creepy", "creepy_blank"):
-            fb((hx, fy - 0.005, hz - 0.22), (0.78, 0.05, 0.3))
-            fb((hx, fy - 0.03, hz - 0.22), (0.68, 0.05, 0.2), "ffffff")
-            for k in range(-3, 4):
-                fb((hx + k * 0.095, fy - 0.045, hz - 0.22), (0.02, 0.03, 0.2))
-        elif face in ("angry", "angry_glow"):
-            fb((hx, fy, hz - 0.27), (0.35, 0.06, 0.07))
-            fb((hx - 0.25, fy, hz + 0.36), (0.26, 0.05, 0.06), rot=(0, 0.45, 0)); fb((hx + 0.25, fy, hz + 0.36), (0.26, 0.05, 0.06), rot=(0, -0.45, 0))
-        elif face == "sad":
-            fb((hx, fy, hz - 0.3), (0.3, 0.06, 0.07)); fb((hx - 0.2, fy, hz - 0.37), (0.1, 0.06, 0.1)); fb((hx + 0.2, fy, hz - 0.37), (0.1, 0.06, 0.1))
-            fb((hx + 0.22, fy - 0.01, hz - 0.05), (0.06, 0.04, 0.16), "6fc8ff", emit=1)
-        elif face in ("blank", "neutral", "closed"):
-            fb((hx, fy, hz - 0.25), (0.35, 0.06, 0.06))
-        R.rotation_euler = (0, 0, rz); R.scale = (sc,) * 3
+            R = self.root; rz, sc = R.rotation_euler.z, R.scale.x
+            R.rotation_euler = (0, 0, 0); R.scale = (1, 1, 1); bpy.context.view_layer.update()
+            hx, hy, hz = self.head.matrix_world.translation
+            for a in (-26, 26):
+                ar = math.radians(a)
+                ob = sphere((hx + math.sin(ar) * 0.64, hy - math.cos(ar) * 0.64, hz + 0.08), 0.11, glow, self.head, seg=10, scale=(1, 0.45, 1.35), emit=9)
+                self.glow_objs.append(ob)
+            R.rotation_euler = (0, 0, rz); R.scale = (sc,) * 3
 
     # ---- animation helpers (frames are absolute scene frames) ----
     def _bob(self, f, dz, dx=0):

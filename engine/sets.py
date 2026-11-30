@@ -4,15 +4,17 @@ Signature: build(time, seed, nf, variant) where time in {day, sunset, night}."""
 import math, random
 from lib3d import *
 from props import *
+import textures as T
 
 SET_NAMES = ["town", "beach", "room", "school", "forest", "cave", "lab", "city", "park", "store", "void", "mansion"]
 
 def lighting(time, seed=0, moon=True):
     if time == "day":
-        sky_gradient("4aa3ff", "bfe6ff", 1.0)
-        sun((0.8, 0.1, 0.6), 4.0, "fff4dd")
-        for i in range(6):
-            cloud(-70 + i * 26 + (seed % 7), 120, 40 + (i % 3) * 6, 1.4, seed + i)
+        sky_gradient("1565d8", "8ccaff", 1.0)
+        sun((0.75, 0.12, 0.65), 3.4, "fff1d8", angle=0.15)
+        r = random.Random(seed)
+        for i in range(9):
+            fluffy_cloud(-110 + i * 27 + r.uniform(-8, 8), r.uniform(110, 150), r.uniform(30, 60), r.uniform(1.6, 2.6), seed + i)
     elif time == "sunset":
         sky_gradient("6b4aa0", "ff9a52", 1.0)
         sun((1.35, 0.05, 0.4), 3.0, "ffb06b")
@@ -26,50 +28,96 @@ def lighting(time, seed=0, moon=True):
         sun((0.9, 0.2, -0.6), 2.0, "a9bcff")
 
 def ground(c, size=240):
+    if c in ("4f8f3a", "5aa83a", "3d7a35"):
+        c = T.grass()
     box((0, 40, -0.5), (size, size, 1), c, 0)
+
+def fluffy_cloud(x, y, z, s=2.0, seed=0):
+    r = random.Random(seed)
+    m = mat("ffffff", rough=1.0, emit=0.35)
+    for k in range(7):
+        ico((x + r.uniform(-5, 5) * s, y + r.uniform(-1.5, 1.5) * s, z + r.uniform(-0.6, 1.6) * s), r.uniform(2.2, 3.6) * s, m, scale=(1, 0.8, 0.62))
 
 # ---------------- outdoor ----------------
 def town(time, seed, nf, variant=None):
+    """Suburban street. Stage = sidewalk (y -3..3) in front of a lawn and big two-story houses."""
     r = random.Random(seed); night = time == "night"
     lighting(time, seed)
-    ground("4f8f3a" if not night else "22402a")
-    box((0, 0, -0.02), (200, 7, 0.1), "4a4a52", 0)                       # road
-    for x in range(-60, 61, 6):
-        box((x, 0, 0.05), (2.5, 0.25, 0.02), "f2f2f2", 0)                 # lane marks
-    box((0, 5, 0.12), (200, 3, 0.25), "c9c3b8", 0.02)                    # sidewalk
-    cols = [("f2e2b0", "c0392b"), ("aed4f2", "34495e"), ("f7c6c6", "8e2c3c"), ("d7f0c6", "2e7d4f"), ("f5d08a", "6b3fa0"), ("c9c3f2", "b0413e")]
-    from props import tree
-    for i, x in enumerate(range(-40, 41, 10)):
-        w, rr = cols[(i + seed) % len(cols)]
-        house(x, 14, 7, 6, 5 + (i % 2), w, rr, night, seed=seed + i)
-        fence(x - 3.5, x + 3.5, 10, c="f2efe6")
-        if i % 2: tree(x + 5, 11, 0.9, seed=seed + i, night=night)
-        else: bush(x + 4.5, 10.8, 1.0, flowers=r.choice(["ff5a7a", "ffd23f", None]), seed=i)
-        mailbox(x - 2, 7.2)
-    for x in (-24, -8, 8, 24):
-        lamppost(x, 6.6, night)
-    car(r.choice([-14, -4, 12]), 2.0, 0, r.choice(["d63a3a", "2f6fd6", "f2c230", "ffffff", "3a3a3a"]), night)
-    car(r.choice([20, 30, -26]), 2.0, math.pi, r.choice(["2fb36b", "8e44ad", "e67e22"]), night)
-    hydrant(3.5, 6.2)
-    for i, x in enumerate(range(-80, 81, 16)):
-        tower(x, 60 + (i % 3) * 6, 8, 8, 18 + (i * 7 % 15), "8fb6dd", night, seed=seed + 40 + i)
+    box((0, 60, -0.5), (300, 160, 1), T.grass() if not night else "1f3a24", 0)
+    box((0, -14, -0.06), (300, 14, 0.12), T.asphalt(), 0)                      # road
+    for xx in range(-80, 81, 8):
+        box((xx, -14, 0.02), (4, 0.3, 0.02), "f2c230", 0)
+    box((0, -6.6, 0.18), (300, 0.8, 0.36), T.concrete("b9b6ae", 1.0), 0.04)   # curb
+    box((0, 0, 0.1), (300, 6.2, 0.2), T.concrete(), 0)                          # sidewalk (stage)
+    pal = [("6f9cd9", "3b3f52", "2a3f6e"), ("e9e2cf", "5a3a32", "2f5a3a"), ("f2c9c4", "4a4a58", "7a2e3a"),
+           ("cfe3c8", "3b3f52", "2f4f6e"), ("f3e2a6", "6b3a2a", "3a5a8a"), ("c8d4e8", "3b3f52", "6e2a2a")]
+    for i, x in enumerate((-46, -23, 0, 23, 46)):
+        w_, rf, sh = pal[(i + seed) % len(pal)]
+        house2(x + r.uniform(-1, 1), 13, w=16, d=12, floors=2, wall=w_, roof=rf, shutter=sh, night=night, seed=seed + i)
+        box((x - 2.5, 7.8, 0.12), (2.6, 9.6, 0.25), T.concrete("d6d2c8", 1.3), 0.02)  # front path
+        if i % 2 == 0:
+            tree(x + 10.5, 9 + r.uniform(-1, 1), 1.25, seed=seed + i, night=night)
+        bush(x + 4, 11.6, 1.3, seed=seed + i); bush(x - 7, 11.6, 1.1, flowers=r.choice(["ff5a7a", "ffd23f", "ffffff"]), seed=seed + 7 + i)
+        mailbox(x - 5, 3.6)
+    for xx in (-35, -12, 12, 35):
+        lamppost(xx, -3.6, night)
+    car(r.choice([-16, -6, 14]), -11.5, 0, r.choice(["d63a3a", "2f6fd6", "f2c230", "ffffff", "3a3a3a"]), night)
+    if r.random() < 0.6: car(r.choice([22, 30, -28]), -16.5, math.pi, r.choice(["2fb36b", "8e44ad", "e67e22"]), night)
+    hydrant(7.5, -2.4)
+    for i in range(14):   # far houses & trees for depth
+        xx = -120 + i * 18
+        house2(xx, 70 + (i % 3) * 8, w=14, d=10, floors=2, wall=pal[i % 6][0], roof=pal[i % 6][1], shutter=pal[i % 6][2], night=night, seed=90 + i, detail=False)
+        tree(xx + 9, 62, 1.6, seed=200 + i, night=night)
 
-def house(x, y, w=6, d=5, h=4, wall="f2e2b0", roof="c0392b", night=False, rotz=0, seed=0):
+def house2(x, yf, w=16, d=12, floors=2, wall="6f9cd9", roof="3b3f52", shutter="2a3f6e", night=False, seed=0, detail=True):
+    """Detailed Roblox-suburb house. (x, yf) = centre of the FRONT wall at ground level; house extends to +y."""
     rnd = random.Random(seed)
-    root = empty((x, y, 0))
-    box((x, y, h / 2), (w, d, h), wall, 0.08, root)
-    prism((x, y, h), w + 0.6, d + 0.8, 2.2, roof, parent=root)
-    box((x + w * 0.3, y + d * 0.2, h + 1.6), (0.7, 0.7, 1.6), "8a8a8a", 0.05, root)   # chimney
-    box((x - w * 0.25, y - d / 2 - 0.05, 1.2), (1.1, 0.2, 2.4), "7a4a2a", 0.04, root)
-    box((x - w * 0.25 + 0.35, y - d / 2 - 0.18, 1.2), (0.12, 0.08, 0.12), "e6b93b", 0, root, metal=1)
-    box((x - w * 0.25, y - d / 2 - 0.9, 0.15), (1.8, 1.4, 0.3), "b0aaa0", 0.03, root)  # step
-    for wx in (w * 0.08, w * 0.32):
-        lit = night and rnd.random() < 0.75
-        box((x + wx, y - d / 2 - 0.05, h * 0.55), (1.2, 0.2, 1.2), "ffd36e" if lit else "9fd6f5", 0.03, root, emit=3 if lit else 0, rough=0.2)
-        box((x + wx, y - d / 2 - 0.12, h * 0.55), (1.45, 0.08, 1.45), "ffffff", 0.02, root)
-        box((x + wx, y - d / 2 - 0.2, h * 0.55 - 0.75), (1.5, 0.35, 0.15), "ffffff", 0.02, root)
-    root.rotation_euler = (0, 0, rotz)
-    return root
+    fh = 5.6; H = fh * floors; cy = yf + d / 2
+    box((x, cy, H / 2), (w, d, H), T.siding(wall), 0)
+    box((x, cy, 0.9), (w + 0.12, d + 0.12, 1.8), T.brickwall("a09584", "d8d2c4"), 0.02)          # stone base
+    for sx in (-1, 1):
+        box((x + sx * (w / 2 - 0.1), yf - 0.05, H / 2), (0.5, 0.4, H), "f6f4ee", 0.04)          # corner trims
+    for f in range(1, floors):
+        box((x, yf - 0.05, f * fh), (w + 0.2, 0.35, 0.35), "f6f4ee", 0.03)
+    box((x, yf - 0.05, H), (w + 0.4, 0.5, 0.45), "f6f4ee", 0.03)
+    prism((x, cy, H + 0.2), w + 1.6, d + 1.6, 5.0, T.shingles(roof))
+    box((x + w * 0.3, cy + d * 0.15, H + 4.5), (1.6, 1.6, 4.5), T.brickwall("8c4a3a", "c8b8a8", 1.5, stone=False), 0.05)
+    # windows
+    for f in range(floors):
+        xs = (-w * 0.3, w * 0.3) if f == 0 else (-w * 0.3, 0, w * 0.3)
+        for wx in xs:
+            if f == 0 and wx < 0 and detail: continue   # door goes there
+            zc = f * fh + fh * 0.55
+            lit = night and rnd.random() < 0.7
+            box((x + wx, yf - 0.12, zc), (2.9, 0.3, 3.4), "f6f4ee", 0.05)
+            box((x + wx, yf - 0.2, zc), (2.4, 0.2, 2.9), "ffd36e" if lit else "3a5f8a", 0, emit=2.5 if lit else 0, rough=0.08)
+            if detail:
+                box((x + wx, yf - 0.32, zc), (0.14, 0.08, 2.9), "f6f4ee", 0); box((x + wx, yf - 0.32, zc), (2.4, 0.08, 0.14), "f6f4ee", 0)
+                for sx in (-1, 1):
+                    box((x + wx + sx * 1.85, yf - 0.18, zc), (0.8, 0.15, 3.4), shutter, 0.03)
+                box((x + wx, yf - 0.4, zc - 1.75), (3.1, 0.6, 0.18), "f6f4ee", 0.03)
+    if not detail: return
+    # door + porch
+    dx = x - w * 0.3
+    box((dx, yf - 0.1, 2.9), (2.9, 0.3, 5.2), "f6f4ee", 0.05)
+    box((dx, yf - 0.22, 2.75), (2.3, 0.2, 4.7), shutter, 0.04)
+    for k in range(2):
+        for sx in (-0.5, 0.5):
+            box((dx + sx, yf - 0.34, 1.6 + k * 2.0), (0.8, 0.05, 1.5), mul(shutter, 1.15), 0.02)
+    sphere((dx + 0.85, yf - 0.4, 2.7), 0.12, "e6b93b", metal=1, rough=0.25)
+    box((dx, yf - 2.2, 0.35), (6.5, 4.2, 0.7), T.wood("8a5a32"), 0.04)       # porch floor
+    box((dx, yf - 4.5, 0.18), (3.0, 1.0, 0.36), T.concrete("cfcac0"), 0.03)   # step
+    for sx in (-1, 1):
+        box((dx + sx * 3.0, yf - 4.0, 3.2), (0.45, 0.45, 5.6), "f6f4ee", 0.05)  # columns
+    box((dx, yf - 2.2, 6.1), (7.2, 4.8, 0.5), "f6f4ee", 0.05)                 # porch roof
+    rail = box((0, 0, -60), (0.12, 0.12, 1.2), "f6f4ee", 0)
+    locs = [(dx + sx * 3.0, yf - 4.0 + k * 0.45, 1.3) for sx in (-1, 1) for k in range(1, 8)]
+    instances(rail, locs)
+    for sx in (-1, 1):
+        box((dx + sx * 3.0, yf - 2.2, 1.9), (0.15, 3.8, 0.15), "f6f4ee", 0)
+    lamp_ = box((dx + 1.9, yf - 0.3, 4.6), (0.35, 0.3, 0.55), "2b2b2b", 0.04)
+    box((dx + 1.9, yf - 0.46, 4.6), (0.22, 0.05, 0.38), "fff1c4", 0, emit=6 if night else 0.5)
+    if night: point((dx, yf - 2.5, 5.2), 120, "ffcf86", 1.0, shadow=False)
 
 def tower(x, y, w, d, h, c="7fb3e6", night=False, seed=0):
     rnd = random.Random(seed)
@@ -117,7 +165,7 @@ def beach(time, seed, nf, variant=None):
 def forest(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
     lighting(time, seed, moon=True)
-    ground("3d7a35" if not night else "1c3a22")
+    ground("3d7a35" if not night else T.grass("16301a", "24502a", False))
     box((0, 20, -0.03), (4, 80, 0.1), "8a6a3e" if not night else "4a3a28", 0)
     k = 0
     for i in range(90):
@@ -138,12 +186,12 @@ def city(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
     lighting(time, seed, moon=False)
     ground("3a3a40")
-    box((0, 2, -0.02), (200, 9, 0.1), "2e2e34", 0)
+    box((0, 2, -0.02), (200, 9, 0.1), T.asphalt(), 0)
     for x in range(-10, 11, 2):
         box((x * 1.0, -3.2, 0.05), (1.0, 1.6, 0.02), "f2f2f2", 0)       # crosswalk
     for x in range(-60, 61, 6):
         box((x, 2, 0.05), (2.5, 0.25, 0.02), "f2c230", 0)
-    box((0, 8, 0.12), (200, 3, 0.25), "9a968e", 0.02)
+    box((0, 8, 0.12), (200, 3, 0.25), T.concrete("b0aca4"), 0.02)
     cols = ["7fb3e6", "9aa3b8", "c8c8d0", "6d7f99", "b8a89a", "8fa8c8"]
     for i, x in enumerate(range(-48, 49, 12)):
         h = r.randint(22, 60)
@@ -166,9 +214,9 @@ def city(time, seed, nf, variant=None):
 def park(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
     lighting(time, seed)
-    ground("5aa83a" if not night else "22402a")
-    box((0, 3, -0.02), (60, 3, 0.1), "d8c8a8", 0)
-    box((0, 20, -0.02), (3, 40, 0.1), "d8c8a8", 0)
+    ground("5aa83a" if not night else T.grass("1c3a1c", "2a5a2a"))
+    box((0, 3, -0.02), (60, 3, 0.1), T.concrete("d8c8a8", 1.5), 0)
+    box((0, 20, -0.02), (3, 40, 0.1), T.concrete("d8c8a8", 1.5), 0)
     # fountain
     cyl((0, 12, 0.5), 4, 1, "b8b8c0"); cyl((0, 12, 0.85), 3.6, 0.4, "4aa3e8", rough=0.05)
     cyl((0, 12, 2), 0.5, 3, "b8b8c0"); cyl((0, 12, 3.6), 1.6, 0.4, "b8b8c0"); sphere((0, 12, 4.4), 0.6, "8fd0ff", rough=0.05)
@@ -253,9 +301,7 @@ def _room_shell(wall, floor, w=22, d=16, h=12, window=True, night=False, seed=0)
     box((0, d - 4, h / 2), (w, 0.5, h), wall, 0)
     box((-w / 2, cy, h / 2), (0.5, L, h), mul(wall, 0.95), 0)
     box((w / 2, cy, h / 2), (0.5, L, h), mul(wall, 0.95), 0)
-    box((0, cy, -0.25), (w, L, 0.5), floor, 0)
-    for x in range(-int(w / 2), int(w / 2) + 1, 2):
-        box((x, cy, 0.01), (0.06, L, 0.02), mul(floor, 0.8), 0)
+    box((0, cy, -0.25), (w, L, 0.5), floor if isinstance(floor, bpy.types.Material) else T.wood(floor), 0)
     box((0, cy, h + 0.25), (w, L, 0.5), "f4f1ea", 0)
     box((0, d - 4.3, 0.3), (w, 0.15, 0.6), "ffffff", 0)  # skirting
     if window:
@@ -273,7 +319,7 @@ def room(time, seed, nf, variant="living"):
     r = random.Random(seed); night = time == "night"
     walls = {"living": "f6e3a8", "bedroom": "c9d8f2", "kitchen": "fff0c8"}
     world("fff2d8" if not night else "0b0f22", 0.6 if not night else 0.3)
-    _room_shell(walls.get(variant, "f6e3a8"), "d8c8b2" if variant != "bedroom" else "b89a74", night=night, seed=seed)
+    _room_shell(walls.get(variant, "f6e3a8"), "b07a48" if variant != "bedroom" else "9a6a40", night=night, seed=seed)
     if variant == "bedroom":
         bed(-5, 7, 0, r.choice(["e8578c", "3a78c8", "2fb36b"]))
         desk(6, 9.5, 0); chair(6, 8.0, math.pi)
@@ -305,7 +351,7 @@ def school(time, seed, nf, variant="hallway"):
     r = random.Random(seed); night = time == "night"
     world("e8ecf2" if not night else "080a14", 0.5 if not night else 0.2)
     if variant == "classroom":
-        _room_shell("e9eef5", "c8b48a", w=26, d=18, window=False, night=night, seed=seed)
+        _room_shell("e9eef5", T.wood("c8a070"), w=26, d=18, window=False, night=night, seed=seed)
         if not night: sun((0.9, 0.0, 2.6), 2.5, "fff1d6")
         box((0, 13.6, 6.5), (14, 0.2, 5), "1f4a32", 0.05)
         text("2 + 2 = ?", (0, 13.4, 6.8), 1.1, "ffffff")
@@ -324,7 +370,8 @@ def school(time, seed, nf, variant="hallway"):
             for i in range(4):
                 picture(side * 6.7, 6 + i * 10, 7.8, 2.4, 1.8, r.choice(["e8578c", "4a90e2", "2fb36b", "f2c230"]), rotz=-side * math.pi / 2)
         for i in range(60):
-            box((((i % 6) - 2.5) * 2.2, (i // 6) * 6 - 2, -0.25), (2.2, 6, 0.5), "dcd6c8" if (i + i // 6) % 2 else "c8c0b0", 0.02, rough=0.25)
+            pass
+        box((0, 20, -0.25), (14, 60, 0.5), T.tiles("e8e4dc", "c9c1b2", 0.4), 0)
         box((0, 20, 12.25), (14, 60, 0.5), "f4f4f4", 0)
         for y in range(0, 50, 8):
             box((0, y, 11.9), (3, 1, 0.2), "ffffff", 0.02, emit=2)
@@ -336,7 +383,7 @@ def school(time, seed, nf, variant="hallway"):
 def store(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
     world("f4f4f4" if not night else "0a0d1a", 0.35 if not night else 0.15)
-    _room_shell("e8e8e8" if not night else "c8ccd8", "c9ccc9", w=30, d=26, h=12, window=False, seed=seed)
+    _room_shell("e8e8e8" if not night else "c8ccd8", T.tiles("eeeeec", "dcdcd8", 0.35), w=30, d=26, h=12, window=False, seed=seed)
     for i, x in enumerate((-9, -3, 3, 9)):
         shelf_unit(x, 12, math.pi / 2, seed + i, w=10)
     box((-9, 1, 1.4), (6, 2, 2.8), "c0392b", 0.08)       # checkout counter
@@ -355,7 +402,7 @@ def store(time, seed, nf, variant=None):
 def mansion(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
     world("1a1208", 0.5)
-    _room_shell("e8d8b0", "f2f0ea", w=30, d=24, h=16, window=True, night=night, seed=seed)
+    _room_shell("e8d8b0", T.tiles("f4f1ea", "1c1c1c", 0.5), w=30, d=24, h=16, window=True, night=night, seed=seed)
     for i in range(-7, 8):
         for j in range(-2, 10):
             if (i + j) % 2: box((i * 2, j * 2, 0.02), (2, 2, 0.04), "1a1a1a", 0, rough=0.15)
@@ -371,7 +418,7 @@ def mansion(time, seed, nf, variant=None):
     point((0, -8, 8), 1500, "ffe8c8", 4, shadow=False)
     # stairs
     for i in range(10):
-        box((0, 14 + i * 0.8, 0.4 + i * 0.6), (10, 0.8, 0.6), "b5432f", 0.03)
+        box((0, 14 + i * 0.8, 0.4 + i * 0.6), (10, 0.8, 0.6), T.carpet("a82a2a"), 0.03)
     box((0, 3, 0.04), (6, 10, 0.08), "b5432f", 0.02)
     picture(-6, 19.6, 9, 4, 5, "3a2a1a"); picture(6, 19.6, 9, 4, 5, "1a2a3a")
     for x in (-13, 13):

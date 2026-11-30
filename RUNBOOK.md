@@ -16,12 +16,11 @@ SLUG=<short-kebab-title>; WORK=/home/claude/work/$SLUG; mkdir -p $WORK
 ## 1. Write the story → `$WORK/story.json`
 Read `stories.log` first and pick a **new** premise (never reuse a title or premise listed there).
 
-Style that works: first-person, "what-if" mystery / creepy-but-not-gory / adventure / funny twist, told like
-viral Roblox story Shorts. Hook in the very first line. Strong twist ending that **finishes the story**
-(never "part 2", never "follow for more"). Kid-friendly enough for a general audience: no gore, no real people,
+Style that works (reference: viral Roblox story Shorts like "Heads Up"): first-person or "this kid…" narration,
+a simple high-concept hook in the first line (e.g. "Everyone in my town wakes up with a note on their head that predicts their day"),
+lots of characters with distinct looks, fast cuts, frequent close-ups on funny/scared faces, a satisfying twist ending that
+**finishes the story** (never "part 2", never "follow for more"). Kid-friendly for a general audience: no gore, no real people,
 no real brands, no copyrighted characters.
-
-Length: **90 seconds** ≈ **220–250 words** split into **22–28 shots** (one sentence or short phrase each, 6–14 words).
 
 Format:
 ```json
@@ -50,17 +49,25 @@ Format:
   `city`, `park`, `store`, `void` (`red`) — dramatic black stage with spotlight, `mansion`.
 - **time**: `day` | `sunset` | `night` (indoor sets mostly ignore it except light level).
 - **seed**: any int — changes houses, colours, prop layout. Vary it.
-- **cast outfit keys**: shirt, pants, hair (hex or null), skin (hex), hair_style (`short|long|spiky|bald`),
-  hat (`cap|beanie|tophat|crown|helmet`), hat_color, hood (bool), backpack (hex), glasses (bool), sash (bool), tie (hex), shoes (hex).
-  Give every character a distinct, readable look. Per-shot overrides: `"outfit": {...}` inside a char.
+- **cast outfit keys** (Roblox-style avatars): shirt, pants (hex), skin (default light beige f2c49a; others e3b48c, d19a6e, b27a52, 7d4f33),
+  hair (hex or null), hair_style (`short|long|bun|curly|ponytail|spiky|buzz|bald`),
+  top (`tshirt|long|jacket|hoodie|overalls|suit|dress`) with jacket (hex, for jacket/suit/hoodie),
+  pattern (`stripes|hstripes|plaid|dots|flowers`) + pattern_color, pants_pattern + pants_pattern_color,
+  hat (`cap|beanie|tophat|crown|helmet|bow`) + hat_color, hood, backpack (hex), glasses, sash, tie (hex), necklace, shoes (hex),
+  **sign** (short text on a yellow paper note stuck to the forehead, e.g. "You will get wet"; sign_color).
+  Make every character readable at a glance: bold colours, one pattern or accessory each. Per-shot overrides: `"outfit": {...}` inside a char.
 - **chars**: stage is x −7…7, y −4…5; camera looks from −y toward +y. `turn` = degrees (0 = faces camera, ±30 = 3/4, 180 = back).
-  `face`: smile, happy, scared, surprised, angry, sad, neutral, closed, creepy, blank (glowing eyes), creepy_blank, angry_glow.
+  `face`: smile, happy, grin, smirk, wink, cool (sunglasses), neutral, annoyed, angry, scared, surprised, sad, crying, sleepy,
+  closed, creepy, blank (glowing eyes), creepy_blank, angry_glow. Change faces to match every beat of the narration.
   `glow`: hex colour for glowing eyes. `scale`: 1 normal (0.6 kid, 1.5 giant).
   `action`: idle, walk, run (use with `"to":[x,y]`), wave, point, arms_up, scared (shaking), sit, look, jump, fall.
-  1–4 characters per shot; keep them 2.5+ apart.
+  1–4 characters per shot (crowd shots up to 6); keep them 2.5+ apart. For walk/run, move them roughly toward the camera
+  or sideways with the camera angled to see their face (e.g. walk from [-5,2] to [2,-1] with angle -15 or more), never straight away.
 - **camera**: `shot`: wide | medium | closeup | extreme_closeup | low | high; `move`: push | pull | orbit | pan | rise | drop | track | static;
   `angle`: yaw degrees (−35…35); `on`: character id to frame (closeups/track); `focus`: [x,y].
-  Vary shots like a real editor: open wide, mix medium/closeup, use closeups on faces for reactions and the twist.
+  Edit like the reference: about half the shots `closeup`/`extreme_closeup` with `on` set to the character the line is about
+  (background blurs automatically), the rest `medium`, `low` or `wide`. Never two identical framings in a row.
+  `town` (suburban street with big detailed houses) is the best-looking set — use it as home base.
 - **props** (extra, optional): tree, bush, rock, car, lamppost, bench, hydrant, mailbox, sign(text=...), crystal, mushroom, crate, barrel,
   table, chair, sofa, bed, tv, bookshelf, lamp, plant, desk, console, pod, portal, flowers, cloud. Args are the function args
   in `engine/props.py` (always x, y). Use them to add story-specific detail.
@@ -89,15 +96,18 @@ bash pipeline/preview.sh $WORK      # then Read $WORK/preview.jpg
 Look at every thumbnail: characters visible and framed, faces readable, not too dark, no camera inside walls.
 Fix story.json (camera shot/angle/focus, positions, time) and re-preview only if something is clearly wrong.
 
-## 4. Render (≈60–80 min for 90 s)
-Start ALL shots in one background Bash call (`run_in_background: true`, `timeout: 7200000`):
+## 4. Render (≈1.5–2 h for 90 s at 720×1280). Background commands are limited to 2 h, so render in TWO halves.
+First half in one background Bash call (`run_in_background: true`, `timeout: 7200000`):
 ```
-bash pipeline/render.sh $WORK $(seq 0 $((N-1))) > $WORK/render.log 2>&1; echo RENDER_DONE >> $WORK/render.log
+H=$((N/2)); bash pipeline/render.sh $WORK $(seq 0 $((H-1))) > $WORK/render1.log 2>&1; echo RENDER_DONE >> $WORK/render1.log
 ```
-Then poll in the foreground: `sleep 540; cat $WORK/render.log` (timeout 600000). After each poll, caption the shots that
-finished since last time: `python3 pipeline/compose.py $WORK <ids>` (prints SEG_OK). Never end your turn while it runs.
-If the background job dies or a SHOT_FAIL appears, re-run `bash pipeline/render.sh $WORK <missing ids>` (foreground, ≤3 shots per call).
-When every shot has SEG_OK:
+Poll in the foreground: `sleep 540; cat $WORK/render1.log` (timeout 600000), and after each poll caption finished shots with
+`python3 pipeline/compose.py $WORK <ids>` (prints SEG_OK). When render1.log says RENDER_DONE, start the second half the same way:
+```
+bash pipeline/render.sh $WORK $(seq $H $((N-1))) > $WORK/render2.log 2>&1; echo RENDER_DONE >> $WORK/render2.log
+```
+Never end your turn while a render runs. If a background job dies or SHOT_FAIL appears, re-run
+`bash pipeline/render.sh $WORK <missing ids>` (foreground, ≤2 shots per call). When every shot has SEG_OK:
 ```
 python3 pipeline/finish.py $WORK $WORK/final.mp4      # prints FINISH_OK
 ```

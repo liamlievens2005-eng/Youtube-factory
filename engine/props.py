@@ -1,6 +1,7 @@
 """Detail props. All take a world position (x, y) on the ground (z=0 unless given) and optional rotation."""
 import bpy, math, random
 from lib3d import *
+from lib3d import _parent
 
 def _grp(x, y, z=0, rotz=0):
     g = empty((x, y, z)); return g
@@ -26,23 +27,27 @@ def tree(x, y, s=1.0, kind="round", seed=0, night=False, z=0):
             a = k * math.pi / 3
             box((top[0] + math.cos(a) * 1.4 * s, top[1] + math.sin(a) * 1.4 * s, top[2] - 0.3 * s), (2.8 * s, 0.7 * s, 0.15 * s), "3d9b3a", 0.05, g, rot=(0, 0.35, a))
     else:
-        box((x, y, z + 1.3 * s), (0.7 * s, 0.7 * s, 2.6 * s), trunk, 0.06, g)
-        n = 3 + r.randint(0, 2)
+        import textures as T
+        cyl((x, y, z + 1.8 * s), 0.38 * s, 3.6 * s, trunk, g, verts=10)
+        for k in range(3):
+            a = k * 2.1 + r.uniform(0, 1)
+            cyl((x + math.cos(a) * 0.6 * s, y + math.sin(a) * 0.6 * s, z + 3.6 * s), 0.14 * s, 1.6 * s, trunk, g, rot=(math.sin(a) * 0.6, -math.cos(a) * 0.6, 0), verts=8)
+        lm = T.leaves(mul(leaf, 1.0) if not night else mul(leaf, 0.6))
+        n = 7 + r.randint(0, 3)
         for i in range(n):
-            ox, oy, oz = r.uniform(-0.8, 0.8) * s, r.uniform(-0.8, 0.8) * s, r.uniform(0, 1.2) * s
-            sz = r.uniform(1.8, 2.6) * s
-            box((x + ox, y + oy, z + 3.4 * s + oz), (sz, sz, sz * 0.9), mul(leaf, r.uniform(0.85, 1.1)), 0.3 * s, g)
+            ox, oy, oz = r.uniform(-1.4, 1.4) * s, r.uniform(-1.2, 1.2) * s, r.uniform(-0.6, 1.6) * s
+            ico((x + ox, y + oy, z + 5.0 * s + oz), r.uniform(1.3, 1.9) * s, lm, g)
     return g
 
 def bush(x, y, s=1.0, c="3f9b3a", flowers=None, seed=0):
+    import textures as T
     r = random.Random(seed)
-    g = _grp(x, y)
-    for i in range(3):
-        sz = r.uniform(0.9, 1.4) * s
-        box((x + r.uniform(-0.6, 0.6) * s, y + r.uniform(-0.3, 0.3) * s, sz / 2), (sz, sz, sz), mul(c, r.uniform(0.85, 1.1)), 0.25 * s, g)
+    g = _grp(x, y); lm = T.leaves(c)
+    for i in range(4):
+        ico((x + r.uniform(-0.9, 0.9) * s, y + r.uniform(-0.3, 0.3) * s, r.uniform(0.5, 0.9) * s), r.uniform(0.7, 1.0) * s, lm, g)
     if flowers:
-        for i in range(5):
-            box((x + r.uniform(-0.9, 0.9) * s, y + r.uniform(-0.6, 0.0) * s, r.uniform(0.6, 1.2) * s), (0.22, 0.22, 0.22), flowers, 0.05, g)
+        for i in range(8):
+            sphere((x + r.uniform(-1.1, 1.1) * s, y - r.uniform(0.4, 0.9) * s, r.uniform(0.6, 1.3) * s), 0.14, flowers, g, seg=8)
     return g
 
 def rock(x, y, s=1.0, c="7d7d86", seed=0, z=0):
@@ -145,8 +150,9 @@ def barrel(x, y, c="7a4a2a"):
 
 # ---------- furniture ----------
 def table(x, y, w=4, d=2.4, h=2.4, c="a0643a", rotz=0):
+    import textures as T
     g = _grp(x, y)
-    box((x, y, h), (w, d, 0.25), c, 0.06, g)
+    box((x, y, h), (w, d, 0.25), T.wood(c), 0.06, g)
     for dx in (-w / 2 + 0.3, w / 2 - 0.3):
         for dy in (-d / 2 + 0.3, d / 2 - 0.3):
             box((x + dx, y + dy, h / 2), (0.25, 0.25, h), mul(c, 0.8), 0.03, g)
@@ -207,8 +213,9 @@ def lamp(x, y, z=0, on=True):
         point((x, y, z + 3.2), 150, "ffd9a0", 0.4, shadow=False)
 
 def rug(x, y, w=6, d=4, c="b5432f"):
-    box((x, y, 0.03), (w, d, 0.06), c, 0.02)
-    box((x, y, 0.04), (w - 0.6, d - 0.6, 0.06), mul(c, 1.25), 0.02)
+    import textures as T
+    box((x, y, 0.03), (w, d, 0.06), T.carpet(c), 0.02)
+    box((x, y, 0.04), (w - 0.6, d - 0.6, 0.06), T.carpet(mul(c, 1.25)), 0.02)
 
 def plant(x, y, z=0):
     cyl((x, y, z + 0.5), 0.45, 1.0, "c46a3a")
@@ -287,8 +294,7 @@ def particles(nf, kind="fireflies", n=40, area=(-15, 15, -8, 15), zr=(0.5, 8), s
         c, emit, size = "ff7a1f", 10, 0.1
     else:  # sparkles
         c, emit, size = "8ffcff", 10, 0.1
-    bpy.ops.mesh.primitive_cube_add(size=size)
-    base = bpy.context.object; base.data.materials.append(mat(c, emit=emit))
+    base = box((0, 0, -100), (size, size, size), c, 0, emit=emit)
     for i in range(n):
         o = base.copy(); bpy.context.collection.objects.link(o)
         x, y, z = r.uniform(area[0], area[1]), r.uniform(area[2], area[3]), r.uniform(*zr)

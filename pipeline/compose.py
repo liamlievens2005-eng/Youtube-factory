@@ -3,21 +3,27 @@ import subprocess, sys, os, glob
 from PIL import Image, ImageDraw, ImageFont
 from common import load, frame_range, FPS
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT = os.path.join(HERE, "..", "engine", "fonts", "ArchivoBlack-Regular.ttf")
+FONT = os.path.join(HERE, "..", "engine", "fonts", "Montserrat.ttf")
 OW, OH = 1080, 1920
 work = sys.argv[1]
 story, timing = load(work)
 WORDS = timing["words"]
 _cap = {}
 def cap_img(w):
+    """Reference style: white Montserrat ExtraBold, thin dark outline, soft drop shadow."""
     if w in _cap: return _cap[w]
-    f = ImageFont.truetype(FONT, 118)
-    bb = f.getbbox(w, stroke_width=13)
-    im = Image.new("RGBA", (bb[2] - bb[0] + 30, bb[3] - bb[1] + 40), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.text((21 - bb[0], 28 - bb[1]), w, font=f, fill=(0, 0, 0, 160), stroke_width=13, stroke_fill=(0, 0, 0, 160))
-    d.text((15 - bb[0], 20 - bb[1]), w, font=f, fill=(255, 229, 59), stroke_width=13, stroke_fill=(20, 18, 30))
-    _cap[w] = im; return im
+    from PIL import ImageFilter
+    f = ImageFont.truetype(FONT, 84)
+    try: f.set_variation_by_name("ExtraBold")
+    except Exception: pass
+    bb = f.getbbox(w, stroke_width=3)
+    W_, H_ = bb[2] - bb[0] + 60, bb[3] - bb[1] + 60
+    sh = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
+    ds.text((30 - bb[0] + 3, 30 - bb[1] + 6), w, font=f, fill=(0, 0, 0, 200), stroke_width=5, stroke_fill=(0, 0, 0, 200))
+    sh = sh.filter(ImageFilter.GaussianBlur(6))
+    d = ImageDraw.Draw(sh)
+    d.text((30 - bb[0], 30 - bb[1]), w, font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=(30, 30, 36))
+    _cap[w] = sh; return sh
 def word_at(t):
     for w in WORDS:
         if w["s"] <= t < w["e"]: return w
@@ -33,11 +39,11 @@ for i in [int(x) for x in sys.argv[2:]]:
         im = Image.open(fn).convert("RGB").resize((OW, OH), Image.LANCZOS)
         w = word_at(t)
         if w and w["w"]:
-            ci = cap_img(w["w"]); s = 1.18 - 0.18 * min(1, (t - w["s"]) / 0.09)
+            ci = cap_img(w["w"]); s = 1.1 - 0.1 * min(1, (t - w["s"]) / 0.08)
             ci2 = ci.resize((int(ci.width * s), int(ci.height * s)), Image.BILINEAR)
             if ci2.width > OW - 40:
                 r = (OW - 40) / ci2.width; ci2 = ci2.resize((int(ci2.width * r), int(ci2.height * r)))
-            im.paste(ci2, (OW // 2 - ci2.width // 2, 1240 - ci2.height // 2), ci2)
+            im.paste(ci2, (OW // 2 - ci2.width // 2, 1300 - ci2.height // 2), ci2)
         p.stdin.write(im.tobytes())
     p.stdin.close()
     if p.wait() == 0 and len(files) == f1 - f0:

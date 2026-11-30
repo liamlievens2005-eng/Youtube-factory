@@ -7,7 +7,7 @@ import props as P
 import sets as S
 
 SHOTS = {  # dist, height, lens, target z
-    "wide": (28, 10, 28, 3.0), "medium": (15, 5.5, 32, 3.6), "closeup": (7.5, 5.0, 40, 4.7),
+    "wide": (21, 8, 26, 3.2), "medium": (15, 5.5, 32, 3.6), "closeup": (7.5, 5.0, 40, 4.7),
     "low": (12, 1.4, 26, 4.2), "high": (13, 17, 30, 1.0), "extreme_closeup": (4.5, 4.8, 45, 4.7),
 }
 
@@ -39,6 +39,15 @@ def setup_camera(spec, nf, chars, shot):
     elif move == "drop": h0 = h + 6
     else: d1 = dist * 0.96
     cam, tgt = camera(cam_pos(f0, d0, h0, y0), (f0[0], f0[1], tz), lens)
+    fstop = {"extreme_closeup": 0.12, "closeup": 0.2, "medium": 0.6, "low": 0.8}.get(kind)
+    if fstop and c.get("dof", True):
+        cam.data.dof.use_dof = True; cam.data.dof.focus_object = tgt; cam.data.dof.aperture_fstop = fstop
+    # soft key/fill light from the camera side so faces read clearly (machinima look)
+    if c.get("fill", True):
+        fl = sun((0, 0, 0), float(c.get("fill_strength", 1.1)), "fff3e6", angle=0.5)
+        fl.data.use_shadow = False
+        tc = fl.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+        fl.parent = cam
     kf(cam, "location", 1, cam_pos(f0, d0, h0, y0)); kf(cam, "location", nf, cam_pos(f1, d1, h1, y1))
     kf(tgt, "location", 1, (f0[0], f0[1], tz)); kf(tgt, "location", nf, (f1[0], f1[1], tz))
     if move == "track" and focus_char in chars:
@@ -105,7 +114,7 @@ def fx(spec, nf):
     f = spec.get("fx", [])
     for kind in ("fireflies", "dust", "snow", "embers", "sparkles"):
         if kind in f:
-            P.particles(nf, kind, 60, (-12, 12, -6, 12), (0.5, 9), 7)
+            P.particles(nf, kind, 60, (-12, 12, 1.5, 14), (0.5, 9), 7)   # only behind the stage: never in front of the lens
     if "dark" in f:
         for o in bpy.data.objects:
             if o.type == "LIGHT": o.data.energy *= 0.45
