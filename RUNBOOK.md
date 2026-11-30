@@ -162,14 +162,14 @@ curl -sI $URL | grep -iE "^HTTP/2|content-length"     # must be 200 and the righ
 git ls-remote --heads origin 'media-*'      # then: git push origin --delete media-<old-slug>
 ```
 
-## 6. Post (Buffer) — YouTube allows only 2 posts per day through Buffer
+## 6. Post (Buffer) — ONE video per day, published at 16:00 Europe/Brussels
 `mcp__Buffer__create_post` with channelId `6b0d20a28541f09ecbf233e0` (GalaPuschini, YouTube), `schedulingType: automatic`,
 `text`: description, `assets: [{"video": {"url": URL, "metadata": {"title": title}}}]`,
 `metadata.youtube`: `{"type":"short","title":title,"categoryId":"1","privacy":"public","madeForKids":false,"isAiGenerated":true}`.
-First try `mode: shareNow`. If it fails with "Limit reached … maximum number of posts YouTube allows in a day", call
-`mcp__Buffer__list_posts` for the channel (scheduled posts), then use `mode: customScheduled` with `dueAt` = the first free slot
-among 12:00 and 19:30 Europe/Brussels (UTC+01:00 in winter, +02:00 in summer) on the following days where fewer than 2 posts are
-already scheduled. Result must have `"status":"sent"` or `"scheduled"` and the right `durationMs`.
+Use `mode: customScheduled` with `dueAt` = today 16:00 Europe/Brussels (`+01:00` in winter, `+02:00` in summer; check
+`get_account` currentTime). If it is already past 15:55 when you post, use `mode: shareNow` instead.
+If Buffer says the daily limit is reached or a post is already scheduled at that time, use the next day's 16:00.
+Result must have `"status":"scheduled"` (or `"sent"`) and the right `durationMs`.
 If list_channels shows a different id for the YouTube channel, use that.
 
 ## 7. Log and notify
