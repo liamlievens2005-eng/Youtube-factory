@@ -37,6 +37,7 @@ def setup_camera(spec, nf, chars, shot):
     elif move == "pan": f0 = [fx - 3, fy]; f1 = [fx + 3, fy]
     elif move == "rise": h1 = h + 5
     elif move == "drop": h0 = h + 6
+    elif move == "snap": d0 = dist * 1.6
     else: d1 = dist * 0.96
     cam, tgt = camera(cam_pos(f0, d0, h0, y0), (f0[0], f0[1], tz), lens)
     fstop = {"extreme_closeup": 0.12, "closeup": 0.2, "medium": 0.6, "low": 0.8}.get(kind)
@@ -50,6 +51,13 @@ def setup_camera(spec, nf, chars, shot):
         fl.parent = cam
     kf(cam, "location", 1, cam_pos(f0, d0, h0, y0)); kf(cam, "location", nf, cam_pos(f1, d1, h1, y1))
     kf(tgt, "location", 1, (f0[0], f0[1], tz)); kf(tgt, "location", nf, (f1[0], f1[1], tz))
+    if move == "snap":   # fast punch-in over 6 frames, then a slow creep
+        kf(cam, "location", min(nf, 7), cam_pos(f0, dist, h0, y0))
+        kf(cam, "location", nf, cam_pos(f1, dist * 0.92, h1, y1))
+    tilt = c.get("dutch", 0)
+    if tilt:   # dutch angle: camera up-vector follows the (tilted) target's Z axis
+        cam.constraints[0].use_target_z = True
+        tgt.rotation_euler = (0, math.radians(tilt), 0)
     if move == "track" and focus_char in chars:
         o = chars[focus_char]
         for f in range(1, nf + 1, 10):
@@ -66,38 +74,72 @@ def setup_camera(spec, nf, chars, shot):
         bpy.context.scene.frame_set(1)
     return cam
 
+ACTIONS = {"walk", "run", "wave", "point", "arms_up", "scared", "sit", "look", "jump", "fall", "idle", "sad", "cry", "cheer",
+           "shocked", "facepalm", "shrug", "nervous", "angry", "think", "laugh", "hug", "talk"}
+
+def _do_action(c, act, f0, f1, nf, k):
+    if act in ("walk", "run"): c.walk_cycle(f0, f1, 12 if act == "run" else 16, 0.7, act == "run")
+    elif act == "wave": c.wave(f0, f1)
+    elif act == "point": c.point(f0); c.idle(f0, f1, k)
+    elif act == "arms_up": c.arms_up(f0)
+    elif act == "scared": c.scared(f0, f1)
+    elif act == "sit": c.sit(f0)
+    elif act == "look": c.look(f0, f1)
+    elif act == "jump": c.jump(f0, min(f1, f0 + 24))
+    elif act == "fall": c.fall(f0, min(f1, f0 + 10))
+    elif act == "talk": c.talk_gesture(f0, f1); c.idle(f0, f1, k)
+    elif act in ("sad", "cry", "cheer", "shocked", "facepalm", "shrug", "nervous", "angry", "think", "laugh", "hug"):
+        getattr(c, act)(f0, f1)
+    else: c.idle(f0, f1, k)
+
 def place_chars(spec, cast, nf, shot):
-    chars = {}
-    for k, ch in enumerate(spec.get("chars", [])):
-        outfit = dict(cast.get(ch["id"], {}))
+    """chars[i]: id, x, y, z, turn | look_at (other char id), scale, face, face_to + face_at (0-1), talk (true or [from,to]),
+    action: name | "name@0.4" | list of those (each runs from its start fraction to the next one's)."""
+    chars = {}; specs = spec.get("chars", [])
+    for k, ch in enumerate(specs):
+        if spec.get("speaker") and ch.get("id") == spec["speaker"] and "talk" not in ch: ch = dict(ch, talk=True)
+        outfit = {kk: vv for kk, vv in cast.get(ch["id"], {}).items() if kk != "voice"}
         outfit.update(ch.get("outfit", {}))
         x, y = ch.get("x", 0), ch.get("y", 0)
         to = ch.get("to")
-        turn = ch.get("turn")
-        if turn is None:
-            rot = math.atan2(to[0] - x, -(to[1] - y)) if to else 0
-        else:
-            rot = math.radians(turn)
         c = Char((0, 0, ch.get("z", 0)), 0, outfit, ch.get("face", "smile"), 1.0, ch.get("glow", "7ffcff"))
+        turn = ch.get("turn")
+        rot = math.radians(turn) if turn is not None else (math.atan2(to[0] - x, -(to[1] - y)) if to else 0)
         c.root.location = (x, y, ch.get("z", 0)); c.root.rotation_euler = (0, 0, rot); c.root.scale = (ch.get("scale", 1),) * 3
-        act = ch.get("action", "idle")
+        c._spec = ch
         if to:
             kf(c.root, "location", 1, (x, y, ch.get("z", 0)))
             kf(c.root, "location", nf, (to[0], to[1], ch.get("z", 0)))
             for fc in c.root.animation_data.action.fcurves:
                 for p in fc.keyframe_points: p.interpolation = "LINEAR"
-        if act in ("walk", "run"):
-            c.walk_cycle(1, nf, 12 if act == "run" else 16, 0.7, act == "run")
-        elif act == "wave": c.wave(1, nf)
-        elif act == "point": c.point(1); c.idle(1, nf, k)
-        elif act == "arms_up": c.arms_up(1)
-        elif act == "scared": c.scared(1, nf)
-        elif act == "sit": c.sit(1)
-        elif act == "look": c.look(1, nf)
-        elif act == "jump": c.jump(1, min(nf, 24))
-        elif act == "fall": c.fall(max(1, nf // 3), max(2, nf // 3 + 10))
-        else: c.idle(1, nf, k)
-        chars[ch["id"] + ("" if ch["id"] not in chars else str(k))] = c
+        acts = ch.get("action", "idle")
+        if isinstance(acts, str): acts = [acts]
+        parsed = []
+        for a_ in acts:
+            name, _, frac = a_.partition("@")
+            parsed.append((name, float(frac) if frac else (0.0 if not parsed else None)))
+        n = len(parsed)
+        for i_, (name, frac) in enumerate(parsed):
+            if frac is None: frac = i_ / n
+            parsed[i_] = (name, frac)
+        for i_, (name, frac) in enumerate(parsed):
+            f0 = max(1, int(frac * nf) + 1); f1 = nf if i_ == n - 1 else max(f0 + 1, int(parsed[i_ + 1][1] * nf))
+            _do_action(c, name, f0, f1, nf, k)
+        if ch.get("talk") and "talk" not in [p_[0] for p_ in parsed] and not to:
+            t = ch["talk"] if isinstance(ch["talk"], list) else [0.05, 0.92]
+            c.talk_gesture(int(t[0] * nf) + 1, int(t[1] * nf))
+        c.animate_face(nf, ch.get("face", "smile"), ch.get("face_to"), ch.get("face_at", 0.5),
+                       ch.get("talk"), ch.get("blink", True), seed=k * 17 + nf)
+        key = ch["id"] if ch["id"] not in chars else ch["id"] + str(k)
+        chars[key] = c
+    for key, c in chars.items():   # turn towards another character
+        tgt = c._spec.get("look_at")
+        if tgt and tgt in chars and not c._spec.get("to"):
+            o = chars[tgt].root.location; p = c.root.location
+            ang = math.atan2(o.x - p.x, -(o.y - p.y))
+            # "cheat to camera": face the partner ~55% of the way, so the audience still sees the face
+            if ang > math.pi: ang -= 2 * math.pi
+            c.root.rotation_euler = (0, 0, ang * float(c._spec.get("cheat", 0.55)))
     return chars
 
 def extra_props(spec):

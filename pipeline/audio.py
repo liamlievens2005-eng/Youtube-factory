@@ -11,7 +11,7 @@ for i, sh in enumerate(story["shots"]):
                     f"silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo={tempo},aresample=44100",
                     "-ac", "1", out], check=True)
     with wave.open(out) as w: d = w.getnframes() / w.getframerate()
-    ws = sh["text"].split()
+    ws = re.sub(r"\[[^\]]*\]\s*", "", sh["text"]).split()
     wts = [len(re.sub(r"[^\w']", "", x)) + 2 + (3 if re.search(r"[.,!?;:]$", x) else 0) for x in ws]
     tot = sum(wts); c = t
     for x, wt in zip(ws, wts):

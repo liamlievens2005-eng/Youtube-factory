@@ -397,6 +397,9 @@ class Char:
         self.face_obj.location = (x, y, 0)
         _parent(self.face_obj, H)
         self.face_obj.data.materials.append(mat_image(os.path.join(FACE_DIR, "smile.png")))
+        self.face_obj.material_slots[0].link = "OBJECT"
+        self.face_obj.material_slots[0].material = mat_image(os.path.join(FACE_DIR, "smile.png"))
+        self.decals = {}
         self.glow_objs = []
         self._hair(x, y, hz, o, H)
         if o["glasses"]:
@@ -470,12 +473,56 @@ class Char:
         t = text("\n".join(lines), (x, y - 0.75, hz + 0.66), size, "141414", rot=(math.pi / 2 + 0.08, 0, -0.06), extrude=0, parent=H, font=SIGN_FONT)
         t.data.space_line = 0.85; t.visible_shadow = False
 
-    def set_face(self, face, glow="7ffcff"):
-        alias = {"neutral": "neutral"}
-        name = alias.get(face, face)
-        p = os.path.join(FACE_DIR, f"{name}.png")
+    def _decal(self, img):
+        """One face-decal object per image (copies share the mesh, material is per object)."""
+        if img in self.decals: return self.decals[img]
+        p = os.path.join(FACE_DIR, f"{img}.png")
         if not os.path.exists(p): p = os.path.join(FACE_DIR, "smile.png")
-        self.face_obj.data.materials[0] = mat_image(p)
+        if not self.decals:
+            ob = self.face_obj
+        else:
+            ob = self.face_obj.copy(); bpy.context.collection.objects.link(ob)
+            ob.material_slots[0].link = "OBJECT"
+        ob.material_slots[0].material = mat_image(p)
+        self.decals[img] = ob
+        return ob
+
+    def animate_face(self, nf, face, face_to=None, face_at=0.5, talk=None, blink=True, seed=0):
+        """Per-frame face: base expression (optionally switching to face_to at face_at), mouth flaps while talking
+        (talk = True or (start_fraction, end_fraction)), natural blinks every 2-4 s."""
+        r = random.Random(seed)
+        sw = int(nf * face_at) if face_to else nf + 1
+        if talk is True: talk = (0.05, 0.92)
+        glowy = {"blank", "creepy_blank", "angry_glow", "cool"}
+        blinks = set()
+        f = r.randint(15, 60)
+        while f < nf:
+            for k in range(4): blinks.add(f + k)
+            f += r.randint(65, 125)
+        states = []
+        for fr in range(1, nf + 1):
+            base = face if fr < sw else face_to
+            v = base
+            if talk and talk[0] * nf <= fr <= talk[1] * nf and ((fr // 4) % 2 == 0):
+                v = base + "_talk"
+            elif blink and fr in blinks and base not in glowy:
+                v = base + "_blink"
+            states.append(v)
+        names = sorted(set(states))
+        for n in names: self._decal(n)
+        prev = None
+        for fr, v in enumerate(states, start=1):
+            if v != prev:
+                for n, ob in self.decals.items():
+                    ob.hide_render = (n != v); ob.keyframe_insert("hide_render", frame=fr)
+                prev = v
+        for n, ob in self.decals.items():
+            if n not in names:
+                ob.hide_render = True; ob.keyframe_insert("hide_render", frame=1)
+
+    def set_face(self, face, glow="7ffcff"):
+        self._decal(face)
+        for n, ob in self.decals.items(): ob.hide_render = (n != face)
         for ob in self.glow_objs: bpy.data.objects.remove(ob, do_unlink=True)
         self.glow_objs = []
         if face in ("blank", "creepy_blank", "angry_glow"):
@@ -527,15 +574,15 @@ class Char:
             f += 7; k += 1
 
     def point(self, f0):
-        self.armR.rotation_euler = (1.55, 0, 0); self.armR.keyframe_insert("rotation_euler", frame=f0)
+        self.armR.rotation_euler = (-1.55, 0, 0); self.armR.keyframe_insert("rotation_euler", frame=f0)
 
     def arms_up(self, f0):
         self.armL.rotation_euler = (0, 2.7, 0); self.armL.keyframe_insert("rotation_euler", frame=f0)
         self.armR.rotation_euler = (0, -2.7, 0); self.armR.keyframe_insert("rotation_euler", frame=f0)
 
     def scared(self, f0, f1):
-        self.armL.rotation_euler = (1.9, 0, 0.5); self.armL.keyframe_insert("rotation_euler", frame=f0)
-        self.armR.rotation_euler = (1.9, 0, -0.5); self.armR.keyframe_insert("rotation_euler", frame=f0)
+        self.armL.rotation_euler = (-1.9, 0, -0.5); self.armL.keyframe_insert("rotation_euler", frame=f0)
+        self.armR.rotation_euler = (-1.9, 0, 0.5); self.armR.keyframe_insert("rotation_euler", frame=f0)
         f = f0; k = 0
         while f <= f1:
             self._bob(f, 0, 0.06 if k % 2 else -0.06)
@@ -543,7 +590,87 @@ class Char:
 
     def sit(self, f0):
         for o in (self.legL, self.legR):
-            o.rotation_euler = (1.5, 0, 0); o.keyframe_insert("rotation_euler", frame=f0)
+            o.rotation_euler = (-1.5, 0, 0); o.keyframe_insert("rotation_euler", frame=f0)
+
+    # ----- emotional body language (forward = negative X rotation on arms/legs; +X on head = look down) -----
+    def _k(self, o, f, rot):
+        o.rotation_euler = rot; o.keyframe_insert("rotation_euler", frame=f)
+
+    def sad(self, f0, f1):
+        for f in (f0, f1):
+            self._k(self.head, f, (0.38, 0, 0.05 if f == f0 else -0.05))
+            self._k(self.body, f, (0.14, 0, 0))
+            self._k(self.armL, f, (-0.25, 0, -0.18)); self._k(self.armR, f, (-0.25, 0, 0.18))
+
+    def cry(self, f0, f1):
+        self._k(self.head, f0, (0.3, 0, 0)); self._k(self.body, f0, (0.12, 0, 0))
+        self._k(self.armL, f0, (-2.15, 0, -0.85)); self._k(self.armR, f0, (-2.15, 0, 0.85))
+        f = f0; k = 0
+        while f <= f1:
+            self._bob(f, 0.05 if k % 2 else -0.02); f += 3; k += 1
+
+    def cheer(self, f0, f1):
+        f = f0; k = 0
+        while f <= f1:
+            a = 2.9 if k % 2 == 0 else 2.3
+            self._k(self.armL, f, (0, a, 0)); self._k(self.armR, f, (0, -a, 0))
+            self._bob(f, 0.35 if k % 2 == 0 else 0); f += 7; k += 1
+        self._k(self.head, f0, (-0.15, 0, 0))
+
+    def shocked(self, f0, f1):
+        self._k(self.body, f0, (0, 0, 0)); self._k(self.head, f0, (0, 0, 0))
+        self._k(self.armL, f0, (0, 0, 0)); self._k(self.armR, f0, (0, 0, 0))
+        f2 = min(f1, f0 + 5)
+        self._k(self.body, f2, (-0.2, 0, 0)); self._k(self.head, f2, (-0.15, 0, 0))
+        self._k(self.armL, f2, (-1.0, 1.0, 0)); self._k(self.armR, f2, (-1.0, -1.0, 0))
+        self._bob(f0, 0); self._bob(f2, 0.25); self._bob(min(f1, f2 + 4), 0)
+
+    def facepalm(self, f0, f1):
+        self._k(self.armR, f0, (0, 0, 0)); f2 = min(f1, f0 + 8)
+        self._k(self.armR, f2, (-2.25, 0, 1.0)); self._k(self.head, f2, (0.28, 0, 0.1))
+        self._k(self.head, f1, (0.32, 0, -0.1))
+
+    def shrug(self, f0, f1):
+        m = min(f1, f0 + 8)
+        for o in (self.armL, self.armR): self._k(o, f0, (0, 0, 0))
+        self._k(self.head, f0, (0, 0, 0))
+        self._k(self.armL, m, (-0.9, 0.7, -0.3)); self._k(self.armR, m, (-0.9, -0.7, 0.3))
+        self._k(self.head, m, (0, 0.28, 0)); self._bob(f0, 0); self._bob(m, 0.15)
+
+    def nervous(self, f0, f1):
+        f = f0; k = 0
+        while f <= f1:
+            self._k(self.head, f, (0.05, 0, (0.5 if k % 2 else -0.5)))
+            self._bob(f, 0, 0.05 if k % 2 else -0.05); f += 9; k += 1
+        self._k(self.armL, f0, (-1.0, 0, -0.7)); self._k(self.armR, f0, (-1.0, 0, 0.7))
+
+    def angry(self, f0, f1):
+        self._k(self.body, f0, (0.12, 0, 0)); self._k(self.head, f0, (0.1, 0, 0))
+        f = f0; k = 0
+        while f <= f1:
+            a = -1.6 if k % 2 else -1.3
+            self._k(self.armL, f, (a, 0, -0.35)); self._k(self.armR, f, (a, 0, 0.35)); f += 4; k += 1
+
+    def think(self, f0, f1):
+        self._k(self.armR, f0, (-2.3, 0, 0.75)); self._k(self.armL, f0, (-0.9, 0, -0.9))
+        self._k(self.head, f0, (-0.08, 0.22, 0.15)); self._k(self.head, f1, (-0.12, 0.25, -0.1))
+
+    def laugh(self, f0, f1):
+        self._k(self.armL, f0, (-0.8, 0, -0.6)); self._k(self.armR, f0, (-0.8, 0, 0.6))
+        f = f0; k = 0
+        while f <= f1:
+            self._k(self.head, f, (-0.3 if k % 2 else -0.15, 0, 0)); self._bob(f, 0.12 if k % 2 else 0); f += 4; k += 1
+
+    def hug(self, f0, f1):
+        m = min(f1, f0 + 10)
+        self._k(self.armL, f0, (0, 0, 0)); self._k(self.armR, f0, (0, 0, 0))
+        self._k(self.armL, m, (-1.45, 0, -0.75)); self._k(self.armR, m, (-1.45, 0, 0.75))
+
+    def talk_gesture(self, f0, f1):
+        f = f0; k = 0
+        while f <= f1:
+            self._k(self.armR, f, (-0.5 - 0.35 * (k % 2), 0, 0.25)); self._k(self.head, f, (0.06 * (k % 2), 0, 0.08 * ((k % 3) - 1)))
+            f += 12; k += 1
 
     def look(self, f0, f1, yaw=0.6):
         self.head.rotation_euler = (0, 0, 0); self.head.keyframe_insert("rotation_euler", frame=f0)

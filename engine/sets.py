@@ -30,7 +30,7 @@ def lighting(time, seed=0, moon=True):
 def ground(c, size=240):
     if c in ("4f8f3a", "5aa83a", "3d7a35"):
         c = T.grass()
-    box((0, 40, -0.5), (size, size, 1), c, 0)
+    box((0, 40, -0.53), (size, size, 1), c, 0)
 
 def fluffy_cloud(x, y, z, s=2.0, seed=0):
     r = random.Random(seed)
@@ -43,10 +43,10 @@ def town(time, seed, nf, variant=None):
     """Suburban street. Stage = sidewalk (y -3..3) in front of a lawn and big two-story houses."""
     r = random.Random(seed); night = time == "night"
     lighting(time, seed)
-    box((0, 60, -0.5), (300, 160, 1), T.grass() if not night else "1f3a24", 0)
-    box((0, -14, -0.06), (300, 14, 0.12), T.asphalt(), 0)                      # road
+    box((0, 60, -0.53), (300, 160, 1), T.grass() if not night else "1f3a24", 0)
+    box((0, -14, -0.04), (300, 14, 0.12), T.asphalt(), 0)                      # road
     for xx in range(-80, 81, 8):
-        box((xx, -14, 0.02), (4, 0.3, 0.02), "f2c230", 0)
+        box((xx, -14, 0.035), (4, 0.3, 0.02), "f2c230", 0)
     box((0, -6.6, 0.18), (300, 0.8, 0.36), T.concrete("b9b6ae", 1.0), 0.04)   # curb
     box((0, 0, 0.1), (300, 6.2, 0.2), T.concrete(), 0)                          # sidewalk (stage)
     pal = [("6f9cd9", "3b3f52", "2a3f6e"), ("e9e2cf", "5a3a32", "2f5a3a"), ("f2c9c4", "4a4a58", "7a2e3a"),
@@ -135,7 +135,7 @@ def tower(x, y, w, d, h, c="7fb3e6", night=False, seed=0):
 def beach(time, seed, nf, variant=None):
     r = random.Random(seed); night = time == "night"
     lighting(time, seed)
-    box((0, -10, -0.5), (200, 40, 1), "e8d29a" if not night else "8c7a58", 0)    # sand (stage)
+    box((0, -10, -0.53), (200, 40, 1), "e8d29a" if not night else "8c7a58", 0)    # sand (stage)
     dry = variant == "dry"
     if dry:
         box((0, 60, -2.5), (200, 100, 1), "4a3f3a", 0)

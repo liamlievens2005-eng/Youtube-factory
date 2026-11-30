@@ -12,15 +12,12 @@ missing = [s for s in segs if not os.path.exists(s)]
 if missing: sys.exit("MISSING " + " ".join(missing))
 open(f"{work}/list.txt", "w").write("".join(f"file '{os.path.abspath(s)}'\n" for s in segs))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt", "-c", "copy", f"{work}/video.mp4"], check=True)
-# audio: narration + ambient bed
-r = random.Random(story.get("slug", "x")); root = r.choice([49, 55, 58.3, 61.7, 65.4])
-trem = "1.5" if story.get("mood") == "happy" else "0.25"
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"sine=f={root}:d={D}", "-f", "lavfi", "-i", f"sine=f={root*1.5}:d={D}",
-                "-f", "lavfi", "-i", f"sine=f={root*2}:d={D}", "-filter_complex",
-                f"[0][1][2]amix=inputs=3,tremolo=f={trem}:d=0.6,lowpass=f=420,volume=0.35,afade=t=in:d=2,afade=t=out:st={D-2}:d=2[m]",
-                "-map", "[m]", "-ar", "44100", f"{work}/music.wav"], check=True)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/voice.wav", "-i", f"{work}/music.wav", "-filter_complex",
-                "[0]aresample=44100,volume=2.2[v];[1]volume=0.45[m];[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]",
+# audio: narration + mood score (ducked under the voices) + sound effects
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sound.py"), work], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/voice.wav", "-i", f"{work}/music.wav", "-i", f"{work}/sfx.wav", "-filter_complex",
+                "[0]aresample=44100,volume=2.0,asplit=2[v][key];[1]volume=0.5[m];"
+                "[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[md];"
+                "[2]volume=0.8[fx];[v][md][fx]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]",
                 "-map", "[a]", "-ar", "44100", f"{work}/mix.wav"], check=True)
 # video: 1080p60 + captions
 W, H, FPS = 1080, 1920, 60

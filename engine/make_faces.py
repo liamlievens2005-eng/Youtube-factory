@@ -11,7 +11,11 @@ W = (255, 255, 255, 255)
 def canvas():
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
 
+BLINK = False
+
 def eye(d, cx, cy, w=26, h=52, glint=True):
+    if BLINK:
+        arc(d, [cx - 30, cy - 18, cx + 30, cy + 18], 20, 160, 10); return
     d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=K)
     if glint:
         d.ellipse([cx - w * 0.45, cy - h * 0.7, cx + w * 0.15, cy - h * 0.15], fill=W)
@@ -64,6 +68,8 @@ def face(name):
         arc(d, [c - 60, MY - 5, c + 60, MY + 70], 200, 340, 14)
     elif name in ("scared", "surprised"):
         for x in (L, R):
+            if BLINK:
+                arc(d, [x - 30, EY - 18, x + 30, EY + 18], 20, 160, 10); continue
             d.ellipse([x - 40, EY - 55, x + 40, EY + 55], fill=W, outline=K, width=9)
             d.ellipse([x - 16, EY - 18, x + 16, EY + 18], fill=K)
         if name == "scared":
@@ -117,13 +123,54 @@ def face(name):
     im = im.resize((256, 256), Image.LANCZOS)
     im.save(os.path.join(OUT, f"{name}.png"))
 
+HAPPY = {"smile", "happy", "grin", "wink", "cool", "smirk"}
+SAD = {"sad", "crying"}
+FEAR = {"scared", "surprised"}
+ANGRY = {"angry", "angry_glow"}
+CREEPY = {"creepy", "creepy_blank"}
+
+def talk_mouth(im, name):
+    """Replace the mouth with an open, speaking mouth that keeps the emotion."""
+    d = ImageDraw.Draw(im); c = S // 2
+    d.rectangle([c - 150, MY - 75, c + 150, MY + 95], fill=(0, 0, 0, 0))
+    if name in HAPPY:
+        d.chord([c - 70, MY - 40, c + 70, MY + 70], 0, 180, fill=K)
+        d.chord([c - 38, MY + 22, c + 38, MY + 66], 200, 340, fill=(230, 90, 110, 255))
+    elif name in SAD:
+        d.chord([c - 55, MY - 5, c + 55, MY + 75], 180, 360, fill=K)
+    elif name in FEAR:
+        d.ellipse([c - 50, MY - 35, c + 50, MY + 85], fill=K)
+        d.ellipse([c - 28, MY + 30, c + 28, MY + 78], fill=(230, 90, 110, 255))
+    elif name in ANGRY:
+        d.rounded_rectangle([c - 75, MY - 10, c + 75, MY + 60], 25, fill=K)
+        d.rectangle([c - 58, MY - 2, c + 58, MY + 14], fill=W)
+    elif name in CREEPY:
+        d.chord([c - 140, MY - 70, c + 140, MY + 90], 0, 180, fill=K)
+        d.chord([c - 125, MY - 55, c + 125, MY + 72], 0, 180, fill=W)
+        d.rectangle([c - 115, MY + 18, c + 115, MY + 30], fill=K)
+    else:
+        d.ellipse([c - 32, MY - 18, c + 32, MY + 42], fill=K)
+
 NAMES = ["smile", "happy", "grin", "smirk", "neutral", "annoyed", "angry", "scared", "surprised", "sad", "crying",
          "closed", "creepy", "blank", "creepy_blank", "angry_glow", "sleepy", "wink", "cool"]
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for n in NAMES: face(n)
-    sheet = Image.new("RGBA", (256 * 5, 256 * 4), (242, 210, 182, 255))
-    for i, n in enumerate(NAMES):
-        f = Image.open(os.path.join(OUT, f"{n}.png")); sheet.alpha_composite(f, ((i % 5) * 256, (i // 5) * 256))
+    for n in NAMES:
+        face(n)
+        globals()["BLINK"] = True; face(n); globals()["BLINK"] = False
+        os.replace(os.path.join(OUT, f"{n}.png.tmp") if False else os.path.join(OUT, f"{n}.png"), os.path.join(OUT, f"{n}_blink.png")) if False else None
+    # regenerate cleanly: base, blink, talk
+    for n in NAMES:
+        globals()["BLINK"] = False; face(n)
+        base = Image.open(os.path.join(OUT, f"{n}.png")).convert("RGBA").resize((S, S))
+        globals()["BLINK"] = True; face(n); globals()["BLINK"] = False
+        os.replace(os.path.join(OUT, f"{n}.png"), os.path.join(OUT, f"{n}_blink.png"))
+        base.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, f"{n}.png"))
+        t = base.copy(); talk_mouth(t, n); t.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, f"{n}_talk.png"))
+    sheet = Image.new("RGBA", (128 * 9, 128 * 7), (242, 196, 154, 255))
+    k = 0
+    for n in NAMES:
+        for v in ("", "_blink", "_talk"):
+            f = Image.open(os.path.join(OUT, f"{n}{v}.png")).resize((128, 128)); sheet.alpha_composite(f, ((k % 9) * 128, (k // 9) * 128)); k += 1
     sheet.convert("RGB").save("/tmp/faces_sheet.jpg")
     print("FACES_OK", len(NAMES))

@@ -29,11 +29,13 @@ Format:
  "slug": "ocean-disappeared",
  "description": "1–2 sentence teaser. #shorts #story #roblox",
  "tags": ["shorts", "story", "roblox", "animation"],
- "mood": "mysterious",                       // mysterious | creepy | happy | epic
+ "mood": "mysterious",                       // default music mood (see per-shot "mood")
  "cast": { "me": {"shirt":"ff8c1a","pants":"2f4b8f","hair":"a0522d","hood":true},
+           "mom": {"shirt":"c7417b","pants":"333344","hair":"3b2414","hair_style":"bun","voice":"mtV3PLomLvma8XKmZIju"},
            "leo": {"shirt":"35b34a","pants":"3a3a44","hair":"2b1d14","hat":"cap","hat_color":"d64545"} },
  "shots": [
-  {"text": "Every night at midnight, the ocean in our town disappeared.",
+  {"text": "[whispers] Every night at midnight, the ocean in our town disappeared.",   // [tags] are voiced, never captioned
+   "mood": "mysterious",
    "set": "beach", "variant": "dry", "time": "night", "seed": 1,
    "chars": [{"id":"me","x":-1.5,"y":0,"face":"surprised","action":"look"},
              {"id":"leo","x":1.8,"y":0.5,"face":"scared","action":"point","turn":-20}],
@@ -43,6 +45,37 @@ Format:
  ]
 }
 ```
+### Make the audience FEEL it (most important — the channel owner's main feedback)
+The story must be *acted*, not read. For every shot decide the emotion first, then make face, body, camera, voice and music agree:
+- **Faces change inside the shot**: `face` → `face_to` at `face_at` (e.g. smile → surprised at 0.4 on the twist word).
+  Mouths move automatically while someone talks and everyone blinks. Never leave a character "smile" during bad news.
+- **Bodies act**: use the emotion actions — `sad`, `cry`, `cheer`, `shocked`, `facepalm`, `shrug`, `nervous`, `angry`, `think`,
+  `laugh`, `hug`, `talk` — and chain them: `"action": ["idle", "shocked@0.4", "cry@0.7"]`.
+- **Characters look at each other** in conversations: `"look_at": "<other id>"` (no `turn`).
+- **Reaction shots**: after every big line/reveal, cut to an `extreme_closeup` of the person it hits (shot text can be short,
+  e.g. "My stomach dropped."). At least 6 reaction close-ups per video.
+- **Camera sells the beat**: `"move": "snap"` (fast punch-in) on shocks and reveals, `"dutch": 12` (tilted frame) when something
+  is wrong or creepy, slow `push` on sad/heartfelt moments, `orbit` on wonder, `fx: shake`/`flash` on big hits (they get an impact sound).
+- **Dialogue in character voices**: when a character speaks, set `"speaker": "<cast id>"` on that shot and give the cast member a
+  `"voice"`. The shot text is then only their line (no "she said"), voiced by them, and their mouth/arms animate automatically.
+  Aim for 6–10 dialogue shots per video, alternating with narration. Narration stays Brady.
+- **Voice acting tags** (eleven_v3) in `text`, 1 per emotional shot, not every shot: `[whispers]`, `[nervous laugh]`, `[laughs]`,
+  `[sighs]`, `[gasps]`, `[crying]`, `[excited]`, `[shouting]`, `[sarcastic]`, `[sad]`, `[angry]`, `[scared]`. Use "…" for pauses.
+  Tags are stripped from captions automatically.
+- **Music follows the story**: set `"mood"` on the shots where the feeling changes — `happy`, `funny`, `calm`, `wonder`,
+  `mysterious`, `tense`, `sad`, `action` (it carries forward until changed; changes crossfade). Optional explicit sound effects:
+  `"sfx": [{"type": "impact|whoosh|chime|pop", "at": 0.3}]`. Whooshes on set changes, hits on shake/flash/snap, chimes on
+  sparkles/confetti and pops on forehead signs are added automatically.
+- **Emotional arc** (see project doc story-craft.md): a want, a cost/bad person, a low point (sad music, cry, slow push)
+  ~70% in, then the payoff (wonder/happy, cheer/hug, confetti). Give the audience one warm moment to care about someone.
+
+Character voice palette (ElevenLabs library ids, use as cast `"voice"`):
+kid girl Claire `B4wUDSZmHFnxqY60nxXm` (sassy: Fena `BlgEcC0TfWpBak7FmvHW`) · kid boy Valf `loY1uopAz31XyhAEhNSa` ·
+little boy Teddy `XjGYkUkzth8BPs29fmcV` · teen boy Aaron `B6uUx2p7cRgxseOUyP6P` · mom Jordan `mtV3PLomLvma8XKmZIju` ·
+dad `gfRt6Z3Z8aTbpLfexQ7N` · grandma Carol `5u41aNhyCU6hXOcjPPv0` / Rachel `0rEo3eAjssGDUCXHYENf` ·
+villain man Silas `WzVKtqQpTUUQ2JNx8YxI` · villain woman Juliet `Zcmn5ok6KSaf2Tikziif` · monster Lord Nyx `KjuWmOt9t4c5YfNrJTvn`.
+The narrator "me" has no voice key (Brady). Never give two characters the same voice.
+
 ### Building blocks
 - **set** (+variant): `town`, `beach` (variant `dry` = empty seabed), `room` (`living` | `bedroom` | `kitchen`),
   `school` (`hallway` | `classroom`), `forest`, `cave` (`red` = red glow), `lab` (`alarm` = red light),
@@ -60,10 +93,13 @@ Format:
   `face`: smile, happy, grin, smirk, wink, cool (sunglasses), neutral, annoyed, angry, scared, surprised, sad, crying, sleepy,
   closed, creepy, blank (glowing eyes), creepy_blank, angry_glow. Change faces to match every beat of the narration.
   `glow`: hex colour for glowing eyes. `scale`: 1 normal (0.6 kid, 1.5 giant).
-  `action`: idle, walk, run (use with `"to":[x,y]`), wave, point, arms_up, scared (shaking), sit, look, jump, fall.
+  `face_to` + `face_at` (0–1): expression change mid-shot. `look_at`: id of another character to face.
+  `action`: idle, walk, run (use with `"to":[x,y]`), wave, point, arms_up, scared (shaking), sit, look, jump, fall,
+  sad, cry, cheer, shocked, facepalm, shrug, nervous, angry, think, laugh, hug, talk — or a list `["idle","shocked@0.4"]`.
+  `talk`: true or [from,to] fractions (automatic for the shot's `speaker`).
   1–4 characters per shot (crowd shots up to 6); keep them 2.5+ apart. For walk/run, move them roughly toward the camera
   or sideways with the camera angled to see their face (e.g. walk from [-5,2] to [2,-1] with angle -15 or more), never straight away.
-- **camera**: `shot`: wide | medium | closeup | extreme_closeup | low | high; `move`: push | pull | orbit | pan | rise | drop | track | static;
+- **camera**: `shot`: wide | medium | closeup | extreme_closeup | low | high; `move`: push | pull | orbit | pan | rise | drop | track | static | snap (fast punch-in); `dutch`: tilt degrees;
   `angle`: yaw degrees (−35…35); `on`: character id to frame (closeups/track); `focus`: [x,y].
   Edit like the reference: about half the shots `closeup`/`extreme_closeup` with `on` set to the character the line is about
   (background blurs automatically), the rest `medium`, `low` or `wide`. Never two identical framings in a row.
@@ -76,14 +112,14 @@ Format:
 
 Change set/time/camera often (every 1–3 shots) so the video never feels static. Re-use the same cast look throughout.
 
-## 2. Voice (Speko) — narrator "Brady J" (ElevenLabs library voice chosen by the channel owner)
+## 2. Voice (Speko) — narrator "Brady J" + character voices
 For every shot, in order, call `mcp__Speko__audio_synthesize` with:
 ```
-{"text": <shot text>, "intent": {"language": "en-US", "optimizeFor": "accuracy"},
- "voice": "eVbXsk380msCd98VvvmQ", "model": "eleven_multilingual_v2",
- "constraints": {"allowedProviders": {"tts": ["elevenlabs:eleven_multilingual_v2"]}}}
+{"text": <shot text incl. [tags]>, "intent": {"language": "en-US", "optimizeFor": "accuracy"},
+ "voice": <cast[speaker].voice if the shot has "speaker", else "eVbXsk380msCd98VvvmQ" (Brady)>, "model": "eleven_v3",
+ "constraints": {"allowedProviders": {"tts": ["elevenlabs:eleven_v3"]}}}
 ```
-Put quotes around spoken dialogue inside the text so he reads it as speech. Each result says `saved to <path>.wav` — note the
+If eleven_v3 fails, retry that shot once, then fall back to `eleven_multilingual_v2` (same constraint form) with the [tags] removed. Each result says `saved to <path>.wav` — note the
 paths **in shot order**. Then:
 ```
 python3 pipeline/collect_audio.py $WORK <path0> <path1> ...    # must print COLLECT_OK (fix any CHECK lines)
