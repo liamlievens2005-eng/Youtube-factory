@@ -1,0 +1,1518 @@
+{
+ "title": "I Can See Everyone's Thoughts\u2026 and My Principal Is Hiding Something #shorts",
+ "slug": "thought-notes",
+ "description": "On my 12th birthday I got the weirdest superpower: I can read everyone's thoughts on notes above their heads. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "superpower"
+ ],
+ "mood": "happy",
+ "cast": {
+  "me": {
+   "shirt": "ffffff",
+   "pants": "2f4b8f",
+   "top": "hoodie",
+   "jacket": "d64545",
+   "hair": "5a3825",
+   "hair_style": "short",
+   "shoes": "f2f2f2"
+  },
+  "mia": {
+   "shirt": "ff8ac8",
+   "pattern": "dots",
+   "pattern_color": "ffffff",
+   "pants": "7b3fb5",
+   "hair": "e8c070",
+   "hair_style": "ponytail",
+   "voice": "BlgEcC0TfWpBak7FmvHW"
+  },
+  "leo": {
+   "shirt": "35b34a",
+   "pattern": "hstripes",
+   "pattern_color": "2a7a3a",
+   "pants": "3a3a44",
+   "hair": "1d1410",
+   "hat": "cap",
+   "hat_color": "2f6fd6",
+   "skin": "b27a52",
+   "voice": "loY1uopAz31XyhAEhNSa"
+  },
+  "mom": {
+   "shirt": "4aa3a8",
+   "top": "long",
+   "pants": "2b3a5a",
+   "hair": "7a3b17",
+   "hair_style": "long",
+   "necklace": true,
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "mail": {
+   "shirt": "8fb8e8",
+   "pants": "23324f",
+   "hair": "1d1410",
+   "hat": "cap",
+   "hat_color": "23324f",
+   "skin": "d19a6e",
+   "backpack": "7a4a2a"
+  },
+  "teacher": {
+   "shirt": "ffffff",
+   "top": "jacket",
+   "jacket": "6b5bd6",
+   "pants": "3a3a44",
+   "hair": "b8b8b8",
+   "hair_style": "bun",
+   "glasses": true
+  },
+  "principal": {
+   "shirt": "ffffff",
+   "top": "suit",
+   "jacket": "2b2b33",
+   "pants": "2b2b33",
+   "tie": "c0392b",
+   "hair": null,
+   "hair_style": "bald",
+   "skin": "e3b48c",
+   "glasses": true,
+   "voice": "WzVKtqQpTUUQ2JNx8YxI"
+  },
+  "k1": {
+   "shirt": "f2c230",
+   "top": "overalls",
+   "pants": "3a78c8",
+   "hair": "d06a2a",
+   "hair_style": "curly",
+   "skin": "f2c49a"
+  },
+  "k2": {
+   "shirt": "2fb3a8",
+   "top": "tshirt",
+   "pants": "2b2b2b",
+   "hair": "2b1d14",
+   "hair_style": "spiky",
+   "skin": "7d4f33"
+  },
+  "k3": {
+   "shirt": "e8579c",
+   "top": "dress",
+   "pants": "e8579c",
+   "hair": "1d1410",
+   "hair_style": "bun",
+   "bow": true,
+   "hat": "bow",
+   "hat_color": "ffffff",
+   "skin": "d19a6e",
+   "voice": "B4wUDSZmHFnxqY60nxXm"
+  },
+  "alien": {
+   "shirt": "dfe8f0",
+   "top": "suit",
+   "jacket": "9aa8b8",
+   "pants": "9aa8b8",
+   "hair": null,
+   "hair_style": "bald",
+   "skin": "7ee081",
+   "shoes": "5a6070",
+   "voice": "XjGYkUkzth8BPs29fmcV"
+  }
+ },
+ "shots": [
+  {
+   "text": "Every kid in my town gets a superpower on their twelfth birthday.",
+   "set": "town",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "k1",
+     "x": -4.5,
+     "y": 1,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "k2",
+     "x": -1.5,
+     "y": 0.5,
+     "face": "grin",
+     "action": "arms_up",
+     "turn": 10
+    },
+    {
+     "id": "me",
+     "x": 1.5,
+     "y": 0,
+     "face": "smile",
+     "action": "look",
+     "face_to": "grin",
+     "face_at": 0.6
+    },
+    {
+     "id": "k3",
+     "x": 4.5,
+     "y": 1,
+     "face": "happy",
+     "action": [
+      "wave",
+      "laugh@0.5"
+     ],
+     "turn": -15
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -8
+   },
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "happy"
+  },
+  {
+   "text": "My sister Mia got super speed.",
+   "set": "town",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0,
+     "y": 0,
+     "face": "grin",
+     "turn": 10,
+     "action": [
+      "idle",
+      "laugh@0.4"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "mia",
+    "angle": 12
+   },
+   "fx": [
+    "dust"
+   ]
+  },
+  {
+   "text": "My best friend Leo got super strength.",
+   "set": "town",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "leo",
+     "x": 0,
+     "y": 0,
+     "face": "smirk",
+     "action": [
+      "arms_up",
+      "laugh@0.6"
+     ],
+     "turn": -8
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "rise",
+    "on": "leo",
+    "angle": -10
+   }
+  },
+  {
+   "text": "So on my birthday, the whole street came to watch.",
+   "set": "town",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -5,
+     "y": 2,
+     "face": "smile",
+     "turn": 20
+    },
+    {
+     "id": "mia",
+     "x": -2.5,
+     "y": 1.2,
+     "face": "happy",
+     "action": "wave"
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": -1,
+     "face": "surprised",
+     "face_to": "grin",
+     "face_at": 0.5
+    },
+    {
+     "id": "leo",
+     "x": 2.5,
+     "y": 1.2,
+     "face": "grin",
+     "action": "arms_up"
+    },
+    {
+     "id": "mail",
+     "x": 5,
+     "y": 2,
+     "face": "smile",
+     "turn": -20
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 5
+   },
+   "props": [
+    {
+     "type": "balloons",
+     "x": -7,
+     "y": 4,
+     "n": 6,
+     "seed": 1
+    },
+    {
+     "type": "balloons",
+     "x": 7,
+     "y": 4,
+     "n": 6,
+     "seed": 2
+    }
+   ]
+  },
+  {
+   "text": "I blew out the candles... closed my eyes... and waited.",
+   "set": "room",
+   "time": "day",
+   "seed": 5,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1.5,
+     "face": "closed"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "me"
+   },
+   "variant": "kitchen",
+   "props": [
+    {
+     "type": "cake",
+     "x": 0,
+     "y": -0.6,
+     "z": 2.0,
+     "s": 0.8
+    }
+   ],
+   "mood": "calm"
+  },
+  {
+   "text": "When I opened them, everyone had a little yellow note floating above their head.",
+   "set": "room",
+   "time": "day",
+   "seed": 5,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -3,
+     "y": 2.5,
+     "face": "smile",
+     "outfit": {
+      "sign": "I hope it's something cool"
+     },
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "surprised",
+     "action": [
+      "idle",
+      "shocked@0.4"
+     ]
+    },
+    {
+     "id": "mia",
+     "x": 3,
+     "y": 2.5,
+     "face": "annoyed",
+     "outfit": {
+      "sign": "Please don't be fast"
+     },
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap",
+    "angle": 0
+   },
+   "variant": "kitchen",
+   "props": [
+    {
+     "type": "balloons",
+     "x": -6,
+     "y": 5,
+     "n": 4,
+     "seed": 3
+    }
+   ],
+   "mood": "wonder"
+  },
+  {
+   "text": "Mom's note said: I hope it's something cool.",
+   "set": "room",
+   "time": "day",
+   "seed": 5,
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 0,
+     "face": "smile",
+     "turn": 10,
+     "outfit": {
+      "sign": "I hope it's something cool"
+     },
+     "action": "laugh"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "mom",
+    "angle": 10
+   },
+   "variant": "kitchen"
+  },
+  {
+   "text": "Mia's said: please don't be faster than me.",
+   "set": "room",
+   "time": "day",
+   "seed": 5,
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0,
+     "y": 0,
+     "face": "annoyed",
+     "turn": -10,
+     "outfit": {
+      "sign": "Please don't be faster than me"
+     },
+     "action": "nervous",
+     "face_to": "angry",
+     "face_at": 0.6
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "orbit",
+    "on": "mia",
+    "angle": -8
+   },
+   "variant": "kitchen",
+   "mood": "funny"
+  },
+  {
+   "text": "[gasps] That's when I realized... I could see what people were thinking.",
+   "set": "room",
+   "time": "day",
+   "seed": 5,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "face_to": "grin",
+     "face_at": 0.6,
+     "action": [
+      "shocked",
+      "cheer@0.6"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "snap",
+    "on": "me"
+   },
+   "variant": "kitchen",
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "text": "At school, it was the best day of my life.",
+   "set": "school",
+   "time": "day",
+   "seed": 6,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 3,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      0,
+      -1
+     ]
+    },
+    {
+     "id": "k1",
+     "x": -3.5,
+     "y": 6,
+     "face": "smile",
+     "turn": 25,
+     "outfit": {
+      "sign": "Cool hoodie"
+     }
+    },
+    {
+     "id": "k2",
+     "x": 3.5,
+     "y": 7,
+     "face": "surprised",
+     "turn": -25,
+     "outfit": {
+      "sign": "Is that the new kid?"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pull",
+    "angle": 0
+   },
+   "variant": "hallway",
+   "mood": "happy"
+  },
+  {
+   "text": "I knew every answer, because my teacher was thinking them.",
+   "set": "school",
+   "time": "day",
+   "seed": 7,
+   "chars": [
+    {
+     "id": "teacher",
+     "x": -3,
+     "y": 6,
+     "face": "neutral",
+     "turn": 20,
+     "outfit": {
+      "sign": "The answer is 42"
+     }
+    },
+    {
+     "id": "me",
+     "x": 2.5,
+     "y": 2,
+     "face": "grin",
+     "action": [
+      "point",
+      "laugh@0.6"
+     ],
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -12,
+    "focus": [
+     0,
+     3
+    ]
+   },
+   "variant": "classroom"
+  },
+  {
+   "text": "[excited] Hey! Wanna sit with us at lunch?",
+   "set": "school",
+   "time": "day",
+   "seed": 6,
+   "chars": [
+    {
+     "id": "k3",
+     "x": 0,
+     "y": 0,
+     "face": "happy",
+     "action": "wave",
+     "outfit": {
+      "sign": "Sit with us!"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "k3",
+    "angle": -10
+   },
+   "variant": "hallway",
+   "speaker": "k3"
+  },
+  {
+   "text": "And I knew that literally everyone secretly hates broccoli.",
+   "set": "school",
+   "time": "day",
+   "seed": 7,
+   "chars": [
+    {
+     "id": "k1",
+     "x": -4,
+     "y": 4,
+     "face": "annoyed",
+     "turn": 20,
+     "outfit": {
+      "sign": "Broccoli is gross"
+     },
+     "action": "shrug"
+    },
+    {
+     "id": "k2",
+     "x": 0,
+     "y": 3.5,
+     "face": "annoyed",
+     "outfit": {
+      "sign": "Ew broccoli"
+     },
+     "action": "facepalm"
+    },
+    {
+     "id": "k3",
+     "x": 4,
+     "y": 4,
+     "face": "annoyed",
+     "turn": -20,
+     "outfit": {
+      "sign": "No broccoli"
+     },
+     "action": "angry"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pan",
+    "angle": 0,
+    "focus": [
+     0,
+     4
+    ]
+   },
+   "variant": "classroom",
+   "mood": "funny"
+  },
+  {
+   "text": "But then I walked past the principal's office.",
+   "set": "school",
+   "time": "day",
+   "seed": 6,
+   "chars": [
+    {
+     "id": "principal",
+     "x": 2.5,
+     "y": 7,
+     "face": "neutral",
+     "turn": -35,
+     "scale": 1.1
+    },
+    {
+     "id": "me",
+     "x": -2,
+     "y": 1,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      -1,
+      4
+     ],
+     "turn": 170
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": 15,
+    "focus": [
+     1,
+     5
+    ],
+    "dutch": 8
+   },
+   "variant": "hallway",
+   "mood": "mysterious"
+  },
+  {
+   "text": "His note said something that made my blood go cold.",
+   "set": "school",
+   "time": "day",
+   "seed": 6,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "smile",
+     "face_to": "scared",
+     "face_at": 0.35,
+     "action": [
+      "idle",
+      "shocked@0.35"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "snap",
+    "on": "me",
+    "angle": 10,
+    "dutch": 12
+   },
+   "variant": "hallway",
+   "fx": [
+    "fade_dark"
+   ],
+   "mood": "tense"
+  },
+  {
+   "text": "[whispers] They land tonight. Nobody can know.",
+   "set": "void",
+   "time": "night",
+   "seed": 1,
+   "chars": [
+    {
+     "id": "principal",
+     "x": 0,
+     "y": 0,
+     "face": "creepy",
+     "scale": 1.1,
+     "outfit": {
+      "sign": "They land tonight. Nobody can know"
+     },
+     "face_to": "creepy_blank",
+     "face_at": 0.6
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "principal",
+    "dutch": 10
+   },
+   "variant": "red",
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "I told Mia and Leo everything.",
+   "set": "room",
+   "time": "night",
+   "seed": 8,
+   "chars": [
+    {
+     "id": "mia",
+     "x": -3,
+     "y": 2,
+     "face": "smile",
+     "look_at": "me",
+     "face_to": "happy",
+     "face_at": 0.6
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "annoyed",
+     "action": "talk"
+    },
+    {
+     "id": "leo",
+     "x": 3,
+     "y": 2,
+     "face": "smirk",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   },
+   "variant": "bedroom",
+   "mood": "calm"
+  },
+  {
+   "text": "[laughs] Aliens? Landing tonight? Dude, you need more sleep.",
+   "set": "room",
+   "time": "night",
+   "seed": 8,
+   "chars": [
+    {
+     "id": "leo",
+     "x": 0,
+     "y": 0,
+     "face": "grin",
+     "action": [
+      "laugh",
+      "shrug@0.6"
+     ],
+     "turn": -10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "leo",
+    "angle": -12
+   },
+   "variant": "bedroom",
+   "speaker": "leo",
+   "mood": "funny"
+  },
+  {
+   "text": "[sighs] Nobody believed me.",
+   "set": "room",
+   "time": "night",
+   "seed": 8,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "sad",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "push",
+    "on": "me",
+    "angle": 10
+   },
+   "variant": "bedroom",
+   "mood": "sad"
+  },
+  {
+   "text": "So that night, the three of us hid behind the bushes.",
+   "set": "town",
+   "time": "night",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "mia",
+     "x": -2.8,
+     "y": 1,
+     "face": "scared",
+     "turn": 10,
+     "action": "scared"
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "scared",
+     "action": "nervous"
+    },
+    {
+     "id": "leo",
+     "x": 2.8,
+     "y": 1,
+     "face": "surprised",
+     "turn": -10
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "bush",
+     "x": -3,
+     "y": -1.8,
+     "s": 1.6,
+     "seed": 1
+    },
+    {
+     "type": "bush",
+     "x": 0.5,
+     "y": -2.2,
+     "s": 1.7,
+     "seed": 2
+    },
+    {
+     "type": "bush",
+     "x": 3.5,
+     "y": -1.8,
+     "s": 1.5,
+     "seed": 3
+    }
+   ],
+   "mood": "tense"
+  },
+  {
+   "text": "At midnight, every grown-up in town walked out of their house.",
+   "set": "town",
+   "time": "night",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -8,
+     "y": 2,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      4,
+      1
+     ]
+    },
+    {
+     "id": "mail",
+     "x": -11,
+     "y": 2.5,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      1,
+      1.5
+     ]
+    },
+    {
+     "id": "teacher",
+     "x": -14,
+     "y": 2,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      -2,
+      1
+     ]
+    },
+    {
+     "id": "principal",
+     "x": -5,
+     "y": 3,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      7,
+      2
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pan",
+    "angle": -20,
+    "dutch": 10
+   },
+   "fx": [
+    "dust"
+   ],
+   "mood": "mysterious"
+  },
+  {
+   "text": "They met in the park, around glowing boxes.",
+   "set": "park",
+   "time": "night",
+   "seed": 10,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -3.5,
+     "y": 1,
+     "face": "blank",
+     "turn": 30
+    },
+    {
+     "id": "principal",
+     "x": 0,
+     "y": 2.5,
+     "face": "neutral",
+     "scale": 1.1
+    },
+    {
+     "id": "teacher",
+     "x": 3.5,
+     "y": 1,
+     "face": "blank",
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "props": [
+    {
+     "type": "glowbox",
+     "x": -1.7,
+     "y": -2.0,
+     "z": 0.5,
+     "s": 0.6
+    },
+    {
+     "type": "glowbox",
+     "x": 1.7,
+     "y": -2.0,
+     "z": 0.5,
+     "s": 0.6
+    }
+   ]
+  },
+  {
+   "text": "Then the whole sky lit up.",
+   "set": "park",
+   "time": "night",
+   "seed": 10,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "surprised",
+     "turn": 180,
+     "action": "shocked"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "ufo",
+     "x": 0,
+     "y": 18,
+     "z": 22
+    }
+   ],
+   "fx": [
+    "flash",
+    "shake"
+   ],
+   "mood": "tense"
+  },
+  {
+   "text": "A spaceship. A real one. Right above the fountain.",
+   "set": "park",
+   "time": "night",
+   "seed": 10,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -4,
+     "y": 3,
+     "face": "surprised",
+     "action": "arms_up"
+    },
+    {
+     "id": "principal",
+     "x": 0,
+     "y": 4,
+     "face": "grin",
+     "action": "arms_up",
+     "scale": 1.1
+    },
+    {
+     "id": "teacher",
+     "x": 4,
+     "y": 3,
+     "face": "surprised",
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "ufo",
+     "x": 0,
+     "y": 14,
+     "z": 15
+    }
+   ]
+  },
+  {
+   "text": "[whispers] Are they... invading us?",
+   "set": "town",
+   "time": "night",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0,
+     "y": 0,
+     "face": "scared",
+     "action": "scared",
+     "outfit": {
+      "sign": "We're doomed"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "mia"
+   },
+   "speaker": "mia"
+  },
+  {
+   "text": "The door opened, and a little green alien stepped out.",
+   "set": "park",
+   "time": "night",
+   "seed": 10,
+   "chars": [
+    {
+     "id": "alien",
+     "x": 0,
+     "y": 7,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      0,
+      2.5
+     ],
+     "scale": 0.9
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 0,
+    "focus": [
+     0,
+     4
+    ]
+   },
+   "props": [
+    {
+     "type": "ufo",
+     "x": 0,
+     "y": 12,
+     "z": 11
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "text": "I looked at the note above his head.",
+   "set": "town",
+   "time": "night",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "scared",
+     "face_to": "surprised",
+     "face_at": 0.5
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "snap",
+    "on": "me"
+   }
+  },
+  {
+   "text": "It said... where is the birthday kid?",
+   "set": "park",
+   "time": "night",
+   "seed": 10,
+   "chars": [
+    {
+     "id": "alien",
+     "x": 0,
+     "y": 0,
+     "face": "happy",
+     "action": "wave",
+     "scale": 0.9,
+     "outfit": {
+      "sign": "Where is the birthday kid?"
+     }
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "alien"
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "[shouting] Surprise! Happy birthday, sweetie!",
+   "set": "park",
+   "time": "night",
+   "seed": 11,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -5,
+     "y": 3,
+     "face": "happy",
+     "action": "arms_up"
+    },
+    {
+     "id": "mia",
+     "x": -2.5,
+     "y": 1.5,
+     "face": "happy",
+     "action": "jump"
+    },
+    {
+     "id": "alien",
+     "x": 0,
+     "y": 2,
+     "face": "grin",
+     "action": "wave",
+     "scale": 0.9
+    },
+    {
+     "id": "leo",
+     "x": 2.5,
+     "y": 1.5,
+     "face": "grin",
+     "action": "arms_up"
+    },
+    {
+     "id": "mail",
+     "x": 5,
+     "y": 3,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "balloons",
+     "x": -8,
+     "y": 5,
+     "n": 7,
+     "seed": 4
+    },
+    {
+     "type": "balloons",
+     "x": 8,
+     "y": 5,
+     "n": 7,
+     "seed": 5
+    },
+    {
+     "type": "gift",
+     "x": -1.5,
+     "y": -1.5
+    },
+    {
+     "type": "gift",
+     "x": 1.6,
+     "y": -1.2,
+     "c": "ffd23f"
+    }
+   ],
+   "fx": [
+    "confetti",
+    "flash"
+   ],
+   "speaker": "mom",
+   "mood": "happy",
+   "sfx": [
+    {
+     "type": "pop",
+     "at": 0.1
+    }
+   ]
+  },
+  {
+   "text": "[laughs] I didn't know whether to scream or cry.",
+   "set": "park",
+   "time": "night",
+   "seed": 11,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "face": "crying",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "action": [
+      "cry",
+      "laugh@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "move": "push",
+    "on": "me",
+    "angle": -10
+   },
+   "props": [],
+   "fx": [
+    "confetti"
+   ]
+  },
+  {
+   "text": "[laughs] We've been planning your party for weeks, kiddo!",
+   "set": "park",
+   "time": "night",
+   "seed": 11,
+   "chars": [
+    {
+     "id": "principal",
+     "x": -2.5,
+     "y": 1.5,
+     "face": "grin",
+     "scale": 1.1,
+     "look_at": "mom",
+     "action": "laugh"
+    },
+    {
+     "id": "mom",
+     "x": 2.5,
+     "y": 1.5,
+     "face": "happy",
+     "look_at": "principal",
+     "action": "laugh"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "table",
+     "x": 0,
+     "y": -1,
+     "w": 4,
+     "d": 2.2,
+     "h": 2.2
+    },
+    {
+     "type": "cake",
+     "x": 0,
+     "y": -1,
+     "z": 2.3,
+     "s": 0.8
+    }
+   ],
+   "fx": [
+    "confetti"
+   ],
+   "speaker": "principal"
+  },
+  {
+   "text": "And the alien? Turns out he's Dad's old pen pal from space.",
+   "set": "park",
+   "time": "night",
+   "seed": 11,
+   "chars": [
+    {
+     "id": "alien",
+     "x": -1.8,
+     "y": 0.5,
+     "face": "cool",
+     "scale": 0.9,
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 1.8,
+     "y": 0.5,
+     "face": "surprised",
+     "face_to": "happy",
+     "face_at": 0.6,
+     "look_at": "alien"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -10
+   },
+   "props": [
+    {
+     "type": "ufo",
+     "x": 0,
+     "y": 20,
+     "z": 18
+    }
+   ]
+  },
+  {
+   "text": "[excited] Happy birthday, Earth kid!",
+   "set": "park",
+   "time": "night",
+   "seed": 11,
+   "chars": [
+    {
+     "id": "alien",
+     "x": 0,
+     "y": 0,
+     "face": "grin",
+     "action": [
+      "wave",
+      "cheer@0.5"
+     ],
+     "scale": 0.9
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "move": "push",
+    "on": "alien",
+    "angle": 10
+   },
+   "props": [],
+   "speaker": "alien",
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "And for the first time ever, every single note said the same thing: happy birthday.",
+   "set": "park",
+   "time": "night",
+   "seed": 11,
+   "chars": [
+    {
+     "id": "mom",
+     "x": -5.5,
+     "y": 3,
+     "face": "happy",
+     "outfit": {
+      "sign": "Happy birthday!"
+     },
+     "action": "cheer"
+    },
+    {
+     "id": "mia",
+     "x": -3,
+     "y": 1.5,
+     "face": "happy",
+     "outfit": {
+      "sign": "Happy birthday!"
+     },
+     "action": "hug"
+    },
+    {
+     "id": "leo",
+     "x": -0.5,
+     "y": 2.5,
+     "face": "grin",
+     "outfit": {
+      "sign": "Happy birthday!"
+     },
+     "action": "cheer"
+    },
+    {
+     "id": "alien",
+     "x": 2,
+     "y": 1.5,
+     "face": "grin",
+     "scale": 0.9,
+     "outfit": {
+      "sign": "Happy birthday!"
+     },
+     "action": "cheer"
+    },
+    {
+     "id": "mail",
+     "x": 4.5,
+     "y": 3,
+     "face": "happy",
+     "outfit": {
+      "sign": "Happy birthday!"
+     },
+     "action": "cheer"
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": -1.5,
+     "face": "happy",
+     "action": "cheer",
+     "turn": 180
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 5
+   },
+   "props": [
+    {
+     "type": "balloons",
+     "x": -8,
+     "y": 5,
+     "n": 7,
+     "seed": 6
+    },
+    {
+     "type": "balloons",
+     "x": 8,
+     "y": 5,
+     "n": 7,
+     "seed": 7
+    },
+    {
+     "type": "ufo",
+     "x": 0,
+     "y": 24,
+     "z": 20
+    }
+   ],
+   "fx": [
+    "confetti"
+   ],
+   "mood": "wonder"
+  }
+ ],
+ "tempo": 0.94,
+ "gap": 0.45
+}
