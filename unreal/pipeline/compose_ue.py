@@ -15,7 +15,7 @@ for i, sh in enumerate(story["shots"]):
     nf = f1 - f0; dur = nf / FPS
     src = f"{movdir}/shot_{i:03d}.mov"
     if not os.path.exists(src): print("SEG_MISSING", i); continue
-    vf = []
+    vf = ["scale=1080:1920:flags=lanczos", "unsharp=5:5:0.35:5:5:0.0"]   # Unreal renders 1440x2560 -> supersampled down
     fx = sh.get("fx", [])
     if "shake" in fx:
         vf.append("scale=1166:2074,crop=1080:1920:'43+sin(t*47)*14+sin(t*91)*7':'77+cos(t*53)*14+sin(t*83)*7'")

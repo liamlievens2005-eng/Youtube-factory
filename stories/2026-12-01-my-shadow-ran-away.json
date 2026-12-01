@@ -99,12 +99,12 @@
     },
     {
      "id": "shadow",
-     "x": 1.4,
+     "x": 2.0,
      "y": 2.6,
      "face": "blank",
      "action": "walk",
      "to": [
-      3.0,
+      3.6,
       0.3
      ]
     }
@@ -975,17 +975,17 @@
      "id": "shadow",
      "x": -0.75,
      "y": 2.8,
-     "turn": -70,
      "face": "blank",
-     "action": "hug"
+     "action": "hug",
+     "look_at": "shadow2"
     },
     {
      "id": "shadow2",
      "x": 0.75,
      "y": 2.8,
-     "turn": 70,
      "face": "blank",
-     "action": "hug"
+     "action": "hug",
+     "look_at": "shadow"
     }
    ],
    "camera": {

@@ -18,9 +18,10 @@ RESULT = os.path.join(LOGS, "story_result.json")
 DONE = os.path.join(OUT, "done.txt")
 CODEC = os.environ.get("VF_CODEC", "prores")
 ASSETS = os.path.join(ROOT, "assets")
-FPS, W, H = 60, 1080, 1920
+FPS = 60
+W, H = [int(v) for v in os.environ.get("VF_RES", "1440x2560").split("x")]
 S = 28.0
-BASE = "/Game/VF"
+BASE = "/Game/VF2"
 PKG = "/Game/Jobs/" + re.sub(r"[^A-Za-z0-9_]", "_", JOB)
 
 R = {"job": JOB, "steps": [], "errors": [], "warnings": [], "shots": {}}
@@ -127,7 +128,7 @@ def new_mat(name):
     return AT.create_asset(name, BASE, unreal.Material, unreal.MaterialFactoryNew())
 
 
-def import_tex(path, dest):
+def import_tex(path, dest, linear=False):
     name = os.path.splitext(os.path.basename(path))[0]
     p = dest + "/" + name
     if EAL.does_asset_exist(p):
@@ -136,7 +137,11 @@ def import_tex(path, dest):
     for k, v in (("filename", path), ("destination_path", dest), ("automated", True), ("replace_existing", True), ("save", True)):
         t.set_editor_property(k, v)
     AT.import_asset_tasks([t])
-    return EAL.load_asset(p)
+    a = EAL.load_asset(p)
+    if linear and a:
+        setp(a, "srgb", False)
+        EAL.save_loaded_asset(a)
+    return a
 
 
 def mat_solid():
@@ -158,6 +163,60 @@ def mat_solid():
     MEL.connect_material_property(mul, "", MP.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     return m
+
+
+def mat_worldtex():
+    """Colour x tiling detail texture projected in world space (no UV stretching on scaled boxes).
+    Proj 0 = floors (XY), 1 = walls (X+Y, Z). Scale = cm per texture repeat."""
+    m = load_or_none(BASE + "/M_WorldTex")
+    if m:
+        return m
+    m = new_mat("M_WorldTex")
+    wp = expr(m, unreal.MaterialExpressionWorldPosition, -1600, 0)
+    xy = expr(m, unreal.MaterialExpressionComponentMask, -1400, -100, r=True, g=True, b=False, a=False)
+    con(wp, "", xy, "")
+    mx = expr(m, unreal.MaterialExpressionComponentMask, -1400, 50, r=True, g=False, b=False, a=False)
+    my = expr(m, unreal.MaterialExpressionComponentMask, -1400, 150, r=False, g=True, b=False, a=False)
+    mz = expr(m, unreal.MaterialExpressionComponentMask, -1400, 250, r=False, g=False, b=True, a=False)
+    for e in (mx, my, mz):
+        con(wp, "", e, "")
+    sxy = expr(m, unreal.MaterialExpressionAdd, -1200, 100)
+    con(mx, "", sxy, "A")
+    con(my, "", sxy, "B")
+    wall = expr(m, unreal.MaterialExpressionAppendVector, -1050, 150)
+    con(sxy, "", wall, "A")
+    con(mz, "", wall, "B")
+    proj = expr(m, unreal.MaterialExpressionScalarParameter, -1050, 300, parameter_name="Proj", default_value=0.0)
+    lerp = expr(m, unreal.MaterialExpressionLinearInterpolate, -850, 50)
+    con(xy, "", lerp, "A")
+    con(wall, "", lerp, "B")
+    con(proj, "", lerp, "Alpha")
+    sc = expr(m, unreal.MaterialExpressionScalarParameter, -850, 250, parameter_name="Scale", default_value=400.0)
+    div = expr(m, unreal.MaterialExpressionDivide, -650, 100)
+    con(lerp, "", div, "A")
+    con(sc, "", div, "B")
+    t = expr(m, unreal.MaterialExpressionTextureSampleParameter2D, -450, 100, parameter_name="Tex",
+             texture=import_tex(os.path.join(ASSETS, "tex", "paint.png"), BASE + "/Tex", linear=True))
+    con(div, "", t, "UVs", [("", "Coordinates")])
+    colp = expr(m, unreal.MaterialExpressionVectorParameter, -450, -150, parameter_name="Color", default_value=unreal.LinearColor(1, 1, 1, 1))
+    mul = expr(m, unreal.MaterialExpressionMultiply, -200, 0)
+    con(t, "RGB", mul, "A")
+    con(colp, "", mul, "B")
+    MEL.connect_material_property(mul, "", MP.MP_BASE_COLOR)
+    rough = expr(m, unreal.MaterialExpressionScalarParameter, -450, 350, parameter_name="Roughness", default_value=0.8)
+    MEL.connect_material_property(rough, "", MP.MP_ROUGHNESS)
+    spec = expr(m, unreal.MaterialExpressionScalarParameter, -450, 450, parameter_name="Specular", default_value=0.35)
+    MEL.connect_material_property(spec, "", MP.MP_SPECULAR)
+    MEL.recompile_material(m)
+    return m
+
+
+def tcol(hexs, tex, scale=400, proj=0, rough=0.8):
+    """textured colour material (tex = name in assets/tex)"""
+    hexs = (hexs or "888888").lstrip("#").lower()
+    name = "T_%s_%s_%d_%d_r%d" % (tex, hexs, int(scale), int(proj), int(rough * 100))
+    t = import_tex(os.path.join(ASSETS, "tex", tex + ".png"), BASE + "/Tex", linear=True)
+    return mi(M["wtex"], name, {"Color": LC(hexs)}, {"Scale": float(scale), "Proj": float(proj), "Roughness": rough}, {"Tex": t})
 
 
 def mat_face():
@@ -348,6 +407,7 @@ def environment(time_of_day, indoor, dark=False, fog=None):
     sun.set_actor_label("Sun")
     lc = sun.light_component
     lc.set_mobility(unreal.ComponentMobility.MOVABLE)
+    setp(lc, "contact_shadow_length", 0.03, quiet=True)
     if t == "night":
         sun.set_actor_rotation(Rot(pitch=-38, yaw=35), False)
         setp(lc, "intensity", 0.35)
@@ -419,8 +479,8 @@ ROOFS = ["7a2e2a", "3d4250", "5a4636", "2f4a5e", "6b3b5a"]
 
 def house(x, y, rng, night):
     w, d, h = rng.uniform(8.5, 10.5), 8.0, rng.uniform(5.5, 7.0)
-    body = col(rng.choice(PASTEL), 0.85)
-    roof = col(rng.choice(ROOFS), 0.8)
+    body = tcol(rng.choice(PASTEL), "siding", 320, 1, 0.85)
+    roof = tcol(rng.choice(ROOFS), "shingles", 260, 1, 0.8)
     trim = col("f4f1ea", 0.6)
     box(x, y + d / 2, 0, w, d, h, body)
     for side in (-1, 1):  # gable roof: two slabs pitched along depth
@@ -459,11 +519,11 @@ def lamppost(x, y, night):
 
 def set_town(spec, night):
     rng = random.Random(spec.get("seed", 1) * 31 + 7)
-    box(0, 0, -0.3, 400, 400, 0.3, col("6f9a4a", 0.95), label="Grass")
-    box(0, -7, -0.25, 400, 8, 0.3, col("3a3c40", 0.9), label="Road")
+    box(0, 0, -0.3, 400, 400, 0.3, tcol("7aa850", "grass", 520, 0, 0.95), label="Grass")
+    box(0, -7, -0.25, 400, 8, 0.3, tcol("46484d", "asphalt", 450, 0, 0.85), label="Road")
     for k in range(-20, 21):
         box(k * 6.0, -7, 0.06, 2.6, 0.25, 0.02, col("f2d34a", 0.6))
-    box(0, -2.2, -0.15, 400, 2.4, 0.3, col("c9c6bf", 0.9), label="Sidewalk")
+    box(0, -2.2, -0.15, 400, 2.4, 0.3, tcol("d6d2ca", "concrete", 560, 0, 0.9), label="Sidewalk")
     box(0, -3.45, -0.1, 400, 0.3, 0.35, col("9e9a92", 0.9))
     for k in range(-8, 9):  # low white fence in front of the houses
         box(k * 6.5 + 3, 7.6, 0, 5.8, 0.25, 0.2, col("f4f1ea", 0.6))
@@ -526,18 +586,18 @@ def set_room(spec, night, dark):
     v = spec.get("variant", "living")
     rng = random.Random(spec.get("seed", 1) * 13 + 3)
     if v == "bedroom":
-        wall = col("cdb8e6", 0.9)
-        floor = col("b08a62", 0.7)
+        wall = tcol("cdb8e6", "paint", 400, 1, 0.9)
+        floor = tcol("b8916a", "wood", 420, 0, 0.55)
     elif v == "kitchen":
-        wall = col("cfe8dc", 0.9)
-        floor = col("d9d2c4", 0.5)
+        wall = tcol("cfe8dc", "paint", 400, 1, 0.9)
+        floor = tcol("e2dccf", "tiles", 300, 0, 0.35)
     else:
-        wall = col("ead9b8", 0.9)
-        floor = col("9a6e48", 0.6)
+        wall = tcol("ead9b8", "paint", 400, 1, 0.9)
+        floor = tcol("a3774f", "wood", 420, 0, 0.5)
     room_shell(wall, floor, night)
     lamp_on = night
     if v == "bedroom":
-        box(-5.5, 3.0, 0, 5.5, 4.2, 1.4, col("6b4a3a", 0.8))  # bed frame x -8.25..-2.75, y 0.9..5.1
+        box(-5.5, 3.0, 0, 5.5, 4.2, 1.4, tcol("7a5642", "wood", 200, 1, 0.6))  # bed frame x -8.25..-2.75, y 0.9..5.1
         box(-5.5, 3.0, 1.4, 5.3, 4.0, 0.55, col("f2f2f2", 0.9))  # mattress top at 1.95
         box(-5.5, 3.3, 1.95, 5.4, 3.4, 0.25, col("ff8fc4", 0.9))  # blanket
         box(-5.5, 5.0, 0, 5.5, 0.4, 4.0, col("6b4a3a", 0.8))  # headboard
@@ -566,7 +626,7 @@ def set_room(spec, night, dark):
             box(sx, 4.6, 1.6, 0.6, 2.2, 0.9, sofa)
         box(6.5, 5.3, 0, 4.4, 1.2, 2.2, col("5a3f2a", 0.7))  # tv stand
         box(6.5, 5.5, 2.2, 4.2, 0.25, 2.5, col("111114", 0.2, emit="3a5a8a", es=0.6))  # tv
-        box(-1.5, 1.5, 0.0, 9.0, 6.0, 0.06, col(rng.choice(["c9a27a", "a9b8c9", "c98a8a"]), 0.95))  # rug
+        box(-1.5, 1.5, 0.0, 9.0, 6.0, 0.06, tcol(rng.choice(["c9a27a", "a9b8c9", "c98a8a"]), "carpet", 150, 0, 0.98))  # rug
         box(-8.5, 5.0, 0, 1.4, 1.4, 1.6, col("b5683f", 0.8))  # plant pot
         block("Sphere", (-8.5, 5.0, 2.8), (2.4, 2.4, 2.6), col("3f7a3a", 0.9))
         for px, pc in ((-6.2, "e0a020"), (4.6, "2f9ed6")):
@@ -586,8 +646,8 @@ def set_room(spec, night, dark):
 
 def set_school(spec, night, dark):
     rng = random.Random(spec.get("seed", 1) * 17 + 5)
-    wall = col("e6e2d6", 0.9)
-    floor = col("cfcac0", 0.35)
+    wall = tcol("e6e2d6", "paint", 400, 1, 0.9)
+    floor = tcol("d8d3c8", "tiles", 320, 0, 0.3)
     room_shell(wall, floor, night, depth=5.0, half=16.0, hgt=11.0, window=False)
     c1, c2 = rng.choice([("2e6fbf", "c0392b"), ("2f8a5a", "e0a020"), ("5a4fc7", "2e9ec2")])
     x = -15.2
@@ -599,7 +659,7 @@ def set_school(spec, night, dark):
             x += 3.6
         else:
             c = c1 if (k // 3) % 2 == 0 else c2
-            box(x + 0.7, 4.6, 0, 1.36, 0.8, 6.6, col(c, 0.45))
+            box(x + 0.7, 4.6, 0, 1.36, 0.8, 6.6, tcol(c, "metal", 220, 1, 0.4))
             for vz in (5.4, 5.7, 6.0):
                 box(x + 0.7, 4.17, vz, 0.8, 0.05, 0.08, col("1c1c1c", 0.5))
             box(x + 1.1, 4.16, 3.3, 0.1, 0.06, 0.5, col("c0c0c0", 0.2))
@@ -926,19 +986,43 @@ def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
         T["root"].key(f, loc=(start[0] + dx, start[1] + dy, start[2] + dz), rot=(0, pitch, yaw))
 
     if name in ("walk", "run"):
-        per = 24 if name == "run" else 32
-        amp = 45 if name == "run" else 28
+        # gait matched to ground speed so feet don't slide: stride from leg length L=2 studs and swing angle
+        run = name == "run"
         tgt = to or start
+        dist_u = math.hypot(tgt[0] - start[0], tgt[1] - start[1]) / U
+        secs = max(span / 60.0, 0.05)
+        v = dist_u / secs
+        Lg = 2.0
+        A = 38.0 if run else 24.0
+        per = 4 * Lg * math.sin(math.radians(A)) / max(v, 0.3) * 60.0
+        lo, hi = (22.0, 40.0) if run else (34.0, 72.0)
+        per = min(hi, max(lo, per))
+        A = math.degrees(math.asin(min(0.95, v * per / 60.0 / (4 * Lg))))
+        A = max(18.0 if run else 10.0, min(55.0, A))
+        lean = 10.0 if run else 3.0
+        step = max(2, int(per / 8))
         f = f0
-        while f <= f1:
+        while True:
             ph = math.sin(2 * math.pi * (f - f0) / per)
-            u = (f - f0) / span
+            u = min(1.0, (f - f0) / span)
+            bounce = abs(math.sin(2 * math.pi * (f - f0) / per))
             T["root"].key(f, loc=(start[0] + (tgt[0] - start[0]) * u, start[1] + (tgt[1] - start[1]) * u,
-                                  start[2] + abs(ph) * (0.18 if name == "run" else 0.08) * U), rot=(0, 6 if name == "run" else 2, yaw))
-            T["leg-1"].key(f, rot=(0, amp * ph, 0))
-            T["leg1"].key(f, rot=(0, -amp * ph, 0))
-            arms(f, (0, -amp * ph * 0.9, 0), (0, amp * ph * 0.9, 0))
-            f += per // 4
+                                  start[2] + bounce * (0.22 if run else 0.06) * U), rot=(0, lean, yaw))
+            T["leg-1"].key(f, rot=(0, A * ph, 0))
+            T["leg1"].key(f, rot=(0, -A * ph, 0))
+            ar = A * (1.25 if run else 0.9)
+            arms(f, ((6 if run else 2), -ar * ph - (12 if run else 0), 0), (-(6 if run else 2), ar * ph - (12 if run else 0), 0))
+            T["neck"].key(f, rot=(0, -lean * 0.6, 0))
+            if f >= f1:
+                break
+            f = min(f1, f + step)
+        if f1 < nf:   # settle into a standing pose after arriving
+            e = min(nf, f1 + 12)
+            T["root"].key(e, loc=(tgt[0], tgt[1], start[2]), rot=(0, 0, yaw))
+            for sd in (-1, 1):
+                T["leg%d" % sd].key(e, rot=(0, 0, 0))
+            arms(e, (0, 0, 0), (0, 0, 0))
+            T["neck"].key(e, rot=(0, 0, 0))
         return
     if name == "wave":
         arms(f0, (0, 0, 0), (0, 0, 0))
@@ -1070,8 +1154,8 @@ def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
         return
     if name == "hug":
         arms(f0, (0, 0, 0), (0, 0, 0))
-        arms(f0 + 14, (-25, -80, 0), (25, -80, 0))
-        arms(f1, (-28, -82, 0), (28, -82, 0))
+        arms(f0 + 14, (-32, -68, 0), (32, -68, 0))
+        arms(f1, (-34, -70, 0), (34, -70, 0))
         return
     if name == "talk":
         for j, f in enumerate(range(f0, f1, 20)):
@@ -1373,6 +1457,66 @@ def frame_ranges(timing, n):
     return out
 
 
+def _acts(c):
+    a = c.get("action", "idle")
+    return [x.split("@")[0] for x in ([a] if isinstance(a, str) else a)]
+
+
+def space_out(specs, keep_id=None, min_d=3.0, hug_d=2.4, walk_d=2.7):
+    """R6 bodies are 2 studs wide: push standing characters apart so they never overlap; hug partners end at hug_d;
+    nobody stands on a walker's path. keep_id (the camera's subject) stays put when possible."""
+    pos = {k: [c.get("x", 0.0), c.get("y", 0.0)] for k, c in enumerate(specs)}
+    walker = {k: c.get("to") for k, c in enumerate(specs) if c.get("to")}
+    hugger = {k for k, c in enumerate(specs) if "hug" in _acts(c)}
+    for _ in range(40):
+        moved = False
+        for a in range(len(specs)):
+            for b in range(a + 1, len(specs)):
+                if a in walker or b in walker:
+                    continue
+                pa, pb = pos[a], pos[b]
+                dx, dy = pb[0] - pa[0], pb[1] - pa[1]
+                d = math.hypot(dx, dy)
+                pair_hug = a in hugger and b in hugger and (specs[a].get("look_at") == specs[b]["id"] or specs[b].get("look_at") == specs[a]["id"])
+                need = hug_d if pair_hug else min_d
+                if pair_hug and d > hug_d + 0.05 and d < 4.5:
+                    need = hug_d   # pull hug partners in, too
+                if abs(d - need) < 0.02 or (not pair_hug and d >= need):
+                    continue
+                if d < 1e-3:
+                    dx, dy, d = 1.0, 0.0, 1.0
+                ux, uy = dx / d, dy / d
+                delta = need - d
+                wa = 0.0 if specs[a]["id"] == keep_id else (1.0 if specs[b]["id"] == keep_id else 0.5)
+                wb = 1.0 - wa
+                pa[0] -= ux * delta * wa; pa[1] -= uy * delta * wa
+                pb[0] += ux * delta * wb; pb[1] += uy * delta * wb
+                moved = True
+        for w, to in walker.items():   # keep walk/run paths clear
+            x0, y0 = specs[w].get("x", 0.0), specs[w].get("y", 0.0)
+            for k in pos:
+                if k == w or k in walker:
+                    continue
+                px, py = pos[k]
+                vx, vy = to[0] - x0, to[1] - y0
+                L2 = vx * vx + vy * vy or 1.0
+                t = max(0.0, min(1.0, ((px - x0) * vx + (py - y0) * vy) / L2))
+                cx, cy = x0 + vx * t, y0 + vy * t
+                d = math.hypot(px - cx, py - cy)
+                if d < walk_d:
+                    nx, ny = (px - cx, py - cy) if d > 1e-3 else (-vy, vx)
+                    nn = math.hypot(nx, ny) or 1.0
+                    pos[k][0] = cx + nx / nn * walk_d
+                    pos[k][1] = cy + ny / nn * walk_d
+                    moved = True
+        if not moved:
+            break
+    for k, c in enumerate(specs):
+        if k not in walker:
+            c["x"], c["y"] = round(pos[k][0], 3), round(pos[k][1], 3)
+    return specs
+
+
 def build_shot(story, i, nf):
     spec = story["shots"][i]
     cast = story.get("cast", {})
@@ -1394,7 +1538,8 @@ def build_shot(story, i, nf):
             warn("shot %d prop '%s' not built in Unreal yet" % (i, t))
     # characters
     chars, tracks, paths, faces = {}, {}, {}, {}
-    specs = spec.get("chars", [])
+    specs = space_out([dict(c) for c in spec.get("chars", [])], spec.get("camera", {}).get("on"))
+    R["shots"].setdefault(str(i), {})["spacing"] = [(c["id"], round(c.get("x", 0), 2), round(c.get("y", 0), 2)) for c in specs]
     for k, ch in enumerate(specs):
         cid = ch["id"]
         if spec.get("speaker") == cid and "talk" not in ch:
@@ -1432,7 +1577,8 @@ def build_shot(story, i, nf):
                 ang -= 360
             if ang < -180:
                 ang += 360
-            rig.yaw = ang * float(rig.spec.get("cheat", 0.55))
+            hugging = "hug" in _acts(rig.spec) and tg in chars and "hug" in _acts(chars[tg].spec)
+            rig.yaw = ang * float(rig.spec.get("cheat", 0.92 if hugging else 0.55))
     cam_spec = spec.get("camera", {})
     close_on = cam_spec.get("on") if cam_spec.get("shot") in ("closeup", "extreme_closeup") else None
     for cid, rig in chars.items():
@@ -1590,13 +1736,27 @@ def render(jobs):
         out.set_editor_property("file_name_format", ("shot_%03d" % i) if kind == "mov" else ("shot_%03d/{frame_number}" % i))
         aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
         setp(aa, "spatial_sample_count", 1)
-        setp(aa, "temporal_sample_count", int(os.environ.get("VF_TSAMPLES", "4")))
+        setp(aa, "temporal_sample_count", int(os.environ.get("VF_TSAMPLES", "6")))
         setp(aa, "engine_warm_up_count", 40)
         setp(aa, "render_warm_up_count", 24)
         try:
             cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
         except Exception:
             pass
+        try:   # higher-quality render settings (only used while rendering)
+            cv = cfg.find_or_add_setting_by_class(unreal.MoviePipelineConsoleVariableSetting)
+            for k_, v_ in (("r.MotionBlurQuality", 4), ("r.BloomQuality", 5), ("r.Tonemapper.Quality", 5),
+                           ("r.Shadow.Virtual.ResolutionLodBiasDirectional", -1.5), ("r.Lumen.Reflections.DownsampleFactor", 1),
+                           ("r.SSR.Quality", 4), ("r.AmbientOcclusionLevels", 3), ("r.ShadowQuality", 5),
+                           ("r.Lumen.ScreenProbeGather.DownsampleFactor", 8), ("r.ViewDistanceScale", 3)):
+                try:
+                    cv.add_or_update_console_variable(k_, float(v_))
+                except Exception:
+                    m_ = dict(cv.get_editor_property("console_variables"))
+                    m_[k_] = float(v_)
+                    cv.set_editor_property("console_variables", m_)
+        except Exception as e:
+            warn("cvars: %s" % e)
     R["t_render_start"] = time.time()
     log("render: %d jobs -> %s (%s)" % (len(jobs), OUT, R.get("output")))
 
@@ -1643,6 +1803,7 @@ def main():
         M["solid"] = mat_solid()
         M["face"] = mat_face()
         M["card"] = mat_card()
+        M["wtex"] = mat_worldtex()
         log("base materials ok")
         jobs = []
         shots = ONLY or list(range(n))
