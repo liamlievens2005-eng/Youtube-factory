@@ -1,0 +1,1184 @@
+{
+ "title": "In My Town, Your Height Shows How Loved You Are\u2026 #shorts",
+ "slug": "height-of-love",
+ "description": "In my town, the more people love you, the taller you grow. I was the shortest kid in town\u2026 until I found out the real rule. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "kindness"
+ ],
+ "mood": "funny",
+ "tempo": 0.94,
+ "gap": 0.38,
+ "cast": {
+  "me": {
+   "shirt": "ffffff",
+   "top": "hoodie",
+   "jacket": "2f9ed6",
+   "pants": "2b3a5a",
+   "hair": "5a3825",
+   "hair_style": "spiky",
+   "shoes": "ffffff",
+   "backpack": "f2c230"
+  },
+  "brick": {
+   "shirt": "d64545",
+   "top": "jacket",
+   "jacket": "1d1d24",
+   "pants": "2b2b2b",
+   "hair": "e8c070",
+   "hair_style": "short",
+   "hat": "cap",
+   "hat_color": "1d1d24",
+   "skin": "e3b48c",
+   "voice": "B6uUx2p7cRgxseOUyP6P"
+  },
+  "june": {
+   "shirt": "b58fd6",
+   "top": "dress",
+   "pattern": "flowers",
+   "pattern_color": "ffffff",
+   "pants": "b58fd6",
+   "hair": "dcdcdc",
+   "hair_style": "bun",
+   "glasses": true,
+   "necklace": true,
+   "voice": "5u41aNhyCU6hXOcjPPv0"
+  },
+  "mom": {
+   "shirt": "4aa3a8",
+   "top": "long",
+   "pants": "333344",
+   "hair": "3b2414",
+   "hair_style": "long",
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "k1": {
+   "shirt": "f2c230",
+   "top": "overalls",
+   "pants": "3a78c8",
+   "hair": "d06a2a",
+   "hair_style": "curly"
+  },
+  "k2": {
+   "shirt": "2fb3a8",
+   "pants": "2b2b2b",
+   "hair": "2b1d14",
+   "hair_style": "ponytail",
+   "skin": "7d4f33",
+   "pattern": "stripes",
+   "pattern_color": "ffffff"
+  }
+ },
+ "shots": [
+  {
+   "text": "In my town, your height shows how loved you are.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "k1",
+     "x": -4.5,
+     "y": 1.5,
+     "scale": 1.1,
+     "face": "happy",
+     "action": "wave"
+    },
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": -0.5,
+     "scale": 0.6,
+     "face": "smile",
+     "action": "look",
+     "turn": 10
+    },
+    {
+     "id": "k2",
+     "x": 1.4,
+     "y": 1,
+     "scale": 0.9,
+     "face": "grin",
+     "action": "jump"
+    },
+    {
+     "id": "brick",
+     "x": 4.6,
+     "y": 1.8,
+     "scale": 1.5,
+     "face": "smirk",
+     "action": "arms_up",
+     "turn": -15
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -8
+   },
+   "mood": "funny",
+   "time": "day",
+   "seed": 7,
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "Brick, the most popular kid at school, was basically a giant.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "brick",
+     "x": 0,
+     "y": 0.5,
+     "scale": 1.5,
+     "face": "cool",
+     "action": "arms_up",
+     "turn": -10
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "on": "brick",
+    "angle": 12
+   },
+   "time": "day",
+   "seed": 7
+  },
+  {
+   "text": "[laughs] Out of my way, shorty!",
+   "set": "town",
+   "chars": [
+    {
+     "id": "brick",
+     "x": 1.6,
+     "y": 1,
+     "scale": 1.5,
+     "face": "smirk",
+     "look_at": "me",
+     "action": [
+      "laugh",
+      "point@0.5"
+     ]
+    },
+    {
+     "id": "me",
+     "x": -1.4,
+     "y": -0.6,
+     "scale": 0.6,
+     "face": "surprised",
+     "look_at": "brick"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -15
+   },
+   "speaker": "brick",
+   "time": "day",
+   "seed": 7
+  },
+  {
+   "text": "And me? I was the shortest kid in town.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.6,
+     "face": "annoyed",
+     "face_to": "sad",
+     "face_at": 0.5,
+     "action": [
+      "idle",
+      "shrug@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "snap"
+   },
+   "time": "day",
+   "seed": 7
+  },
+  {
+   "text": "I couldn't even reach the doorbell.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0.5,
+     "y": 0,
+     "scale": 0.6,
+     "face": "annoyed",
+     "action": [
+      "jump",
+      "facepalm@0.7"
+     ],
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "static",
+    "angle": 20
+   },
+   "time": "day",
+   "seed": 9,
+   "props": [
+    {
+     "type": "mailbox",
+     "x": -2.5,
+     "y": 0.5
+    }
+   ]
+  },
+  {
+   "text": "Sweetie, being small isn't a bad thing.",
+   "set": "room",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 0,
+     "scale": 1.2,
+     "face": "smile",
+     "action": "talk",
+     "turn": 10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "mom",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 3
+  },
+  {
+   "text": "[sighs] Easy for you to say, Mom. You're seven feet tall.",
+   "set": "room",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.2,
+     "y": 0,
+     "scale": 0.6,
+     "face": "annoyed",
+     "action": "shrug",
+     "look_at": "mom"
+    },
+    {
+     "id": "mom",
+     "x": 1.8,
+     "y": 0.8,
+     "scale": 1.2,
+     "face": "smile",
+     "face_to": "surprised",
+     "face_at": 0.6,
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "pan",
+    "angle": -10
+   },
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 3
+  },
+  {
+   "text": "So I made a plan. If I got popular, I'd finally grow.",
+   "set": "room",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.6,
+     "face": "neutral",
+     "face_to": "grin",
+     "face_at": 0.4,
+     "action": [
+      "think",
+      "cheer@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push"
+   },
+   "mood": "action",
+   "variant": "bedroom",
+   "time": "day",
+   "seed": 4
+  },
+  {
+   "text": "[excited] I told jokes. I handed out free candy. I even learned three magic tricks.",
+   "set": "school",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": -0.5,
+     "scale": 0.6,
+     "face": "grin",
+     "action": [
+      "talk",
+      "arms_up@0.6"
+     ]
+    },
+    {
+     "id": "k1",
+     "x": -3,
+     "y": 1,
+     "scale": 1.1,
+     "face": "neutral",
+     "look_at": "me",
+     "action": "shrug"
+    },
+    {
+     "id": "k2",
+     "x": 3,
+     "y": 1,
+     "scale": 0.9,
+     "face": "annoyed",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 8
+   },
+   "variant": "hallway",
+   "time": "day",
+   "seed": 2,
+   "fx": [
+    "confetti"
+   ]
+  },
+  {
+   "text": "Nothing. Not one centimeter.",
+   "set": "school",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.6,
+     "face": "blank",
+     "face_to": "annoyed",
+     "face_at": 0.5,
+     "action": "facepalm"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "snap",
+    "dutch": 8
+   },
+   "mood": "funny",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 2
+  },
+  {
+   "text": "Then came the school talent show. My last chance.",
+   "set": "void",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.6,
+     "face": "scared",
+     "action": "nervous"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push"
+   },
+   "mood": "tense",
+   "time": "night",
+   "seed": 1
+  },
+  {
+   "text": "[nervous laugh] I tripped on the very first step.",
+   "set": "void",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.6,
+     "face": "surprised",
+     "face_to": "scared",
+     "face_at": 0.3,
+     "action": "fall"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap"
+   },
+   "time": "night",
+   "seed": 1,
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "[laughs] Shorty can't even walk!",
+   "set": "school",
+   "chars": [
+    {
+     "id": "brick",
+     "x": 0,
+     "y": 1,
+     "scale": 1.5,
+     "face": "grin",
+     "action": "laugh",
+     "turn": -10
+    },
+    {
+     "id": "k1",
+     "x": -3.4,
+     "y": 0.5,
+     "scale": 1.1,
+     "face": "happy",
+     "action": "laugh"
+    },
+    {
+     "id": "k2",
+     "x": 3.4,
+     "y": 0.5,
+     "scale": 0.9,
+     "face": "grin",
+     "action": "laugh"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   },
+   "speaker": "brick",
+   "variant": "classroom",
+   "time": "day",
+   "seed": 5
+  },
+  {
+   "text": "[sad] Everyone laughed. And I felt myself get... even smaller.",
+   "set": "void",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.5,
+     "face": "sad",
+     "face_to": "crying",
+     "face_at": 0.5,
+     "action": [
+      "idle",
+      "shocked@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "dutch": 12
+   },
+   "mood": "sad",
+   "time": "night",
+   "seed": 1
+  },
+  {
+   "text": "I walked home the long way, so nobody would see me cry.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5,
+     "y": 2,
+     "scale": 0.5,
+     "face": "crying",
+     "action": "walk",
+     "to": [
+      2,
+      -1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": -20
+   },
+   "time": "sunset",
+   "seed": 11
+  },
+  {
+   "text": "That's when I noticed old June, sitting all alone on her porch.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "june",
+     "x": 1.5,
+     "y": 1.5,
+     "scale": 0.45,
+     "face": "sad",
+     "action": "sit",
+     "turn": -20
+    },
+    {
+     "id": "me",
+     "x": -2,
+     "y": -0.5,
+     "scale": 0.5,
+     "face": "sad",
+     "look_at": "june"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 10
+   },
+   "time": "sunset",
+   "seed": 11,
+   "props": [
+    {
+     "type": "bench",
+     "x": 1.5,
+     "y": 1.9
+    }
+   ]
+  },
+  {
+   "text": "She was even tinier than me.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "june",
+     "x": 0,
+     "y": 0,
+     "scale": 0.45,
+     "face": "sad",
+     "action": "sit",
+     "turn": 10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "june",
+    "move": "push"
+   },
+   "time": "sunset",
+   "seed": 11,
+   "props": [
+    {
+     "type": "bench",
+     "x": 0,
+     "y": 0.4
+    }
+   ]
+  },
+  {
+   "text": "[sad] Nobody visits me anymore, dear. Not since my husband passed.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "june",
+     "x": 0,
+     "y": 0,
+     "scale": 0.45,
+     "face": "sad",
+     "face_to": "crying",
+     "face_at": 0.6,
+     "action": "sad",
+     "turn": 10
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "june",
+    "move": "push",
+    "angle": -8
+   },
+   "speaker": "june",
+   "time": "sunset",
+   "seed": 11,
+   "props": [
+    {
+     "type": "bench",
+     "x": 0,
+     "y": 0.4
+    }
+   ]
+  },
+  {
+   "text": "My chest hurt. I knew exactly how that felt.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.5,
+     "face": "sad",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   },
+   "time": "sunset",
+   "seed": 11
+  },
+  {
+   "text": "So the next day, I brought her a big bowl of soup.",
+   "set": "room",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 0,
+     "scale": 0.5,
+     "face": "smile",
+     "look_at": "june",
+     "action": "talk"
+    },
+    {
+     "id": "june",
+     "x": 1.5,
+     "y": 0.5,
+     "scale": 0.45,
+     "face": "surprised",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -10
+   },
+   "mood": "calm",
+   "variant": "living",
+   "time": "day",
+   "seed": 6,
+   "props": [
+    {
+     "type": "table",
+     "x": 0,
+     "y": 2.5
+    }
+   ]
+  },
+  {
+   "text": "Then I fixed her fence. Then I planted flowers all over her garden.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 0,
+     "scale": 0.55,
+     "face": "grin",
+     "action": "cheer"
+    },
+    {
+     "id": "june",
+     "x": 2,
+     "y": 1,
+     "scale": 0.55,
+     "face": "happy",
+     "action": "laugh",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "orbit",
+    "angle": 8
+   },
+   "mood": "happy",
+   "time": "day",
+   "seed": 12,
+   "props": [
+    {
+     "type": "flowers",
+     "x": -4,
+     "y": 2.5,
+     "w": 3
+    },
+    {
+     "type": "flowers",
+     "x": 4.5,
+     "y": 2.5,
+     "w": 3,
+     "seed": 2
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "[laughs] You're the sweetest boy on this whole street.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "june",
+     "x": 0,
+     "y": 0,
+     "scale": 0.6,
+     "face": "happy",
+     "action": "laugh",
+     "turn": -10
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "june",
+    "move": "push"
+   },
+   "speaker": "june",
+   "time": "day",
+   "seed": 12
+  },
+  {
+   "text": "And one morning... I bumped my head on the door.",
+   "set": "room",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.9,
+     "face": "neutral",
+     "face_to": "surprised",
+     "face_at": 0.6,
+     "action": [
+      "walk",
+      "shocked@0.6"
+     ],
+     "to": [
+      0,
+      -1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap"
+   },
+   "mood": "wonder",
+   "variant": "bedroom",
+   "time": "day",
+   "seed": 4,
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "[gasps] I had grown! A whole head taller!",
+   "set": "room",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.9,
+     "face": "surprised",
+     "face_to": "grin",
+     "face_at": 0.4,
+     "action": [
+      "shocked",
+      "cheer@0.4"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "snap"
+   },
+   "variant": "bedroom",
+   "time": "day",
+   "seed": 4,
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "And June? She had grown too.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 0,
+     "scale": 0.9,
+     "face": "happy",
+     "action": "cheer",
+     "look_at": "june"
+    },
+    {
+     "id": "june",
+     "x": 1.6,
+     "y": 0.5,
+     "scale": 0.9,
+     "face": "happy",
+     "action": "arms_up",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": -8
+   },
+   "time": "day",
+   "seed": 12,
+   "props": [
+    {
+     "type": "flowers",
+     "x": 0,
+     "y": 3,
+     "w": 4
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "That's when I understood. Height doesn't show how much love you get...",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.9,
+     "face": "neutral",
+     "action": "think",
+     "turn": 15
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 12
+   },
+   "time": "sunset",
+   "seed": 12
+  },
+  {
+   "text": "...it shows how much love you give.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 0.9,
+     "face": "smile",
+     "face_to": "happy",
+     "face_at": 0.5
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push"
+   },
+   "time": "sunset",
+   "seed": 12,
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "But Brick had a problem. He was shrinking. Fast.",
+   "set": "school",
+   "chars": [
+    {
+     "id": "brick",
+     "x": 0,
+     "y": 0,
+     "scale": 0.9,
+     "face": "scared",
+     "action": [
+      "nervous",
+      "shocked@0.6"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "snap",
+    "dutch": 12
+   },
+   "mood": "tense",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 8,
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "[crying] Everyone says they love me... so why am I getting smaller?",
+   "set": "school",
+   "chars": [
+    {
+     "id": "brick",
+     "x": 0,
+     "y": 0,
+     "scale": 0.85,
+     "face": "crying",
+     "action": "cry"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "brick",
+    "move": "push",
+    "angle": -8
+   },
+   "speaker": "brick",
+   "mood": "sad",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 8
+  },
+  {
+   "text": "For one second, I wanted to laugh at him.",
+   "set": "school",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0,
+     "scale": 1.0,
+     "face": "smirk",
+     "face_to": "neutral",
+     "face_at": 0.6,
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "dutch": 8
+   },
+   "variant": "hallway",
+   "time": "day",
+   "seed": 8
+  },
+  {
+   "text": "But I didn't. I took him to June's house instead.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 0,
+     "scale": 1.0,
+     "face": "smile",
+     "look_at": "brick",
+     "action": "talk"
+    },
+    {
+     "id": "brick",
+     "x": 1.6,
+     "y": 0.4,
+     "scale": 0.85,
+     "face": "sad",
+     "face_to": "surprised",
+     "face_at": 0.6,
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pan",
+    "angle": 10
+   },
+   "mood": "calm",
+   "time": "day",
+   "seed": 12
+  },
+  {
+   "text": "[laughs] Grab a shovel, sweetheart. These flowers won't plant themselves.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "june",
+     "x": 0,
+     "y": 0,
+     "scale": 1.0,
+     "face": "grin",
+     "action": "point",
+     "turn": 20
+    },
+    {
+     "id": "brick",
+     "x": 3,
+     "y": 0.8,
+     "scale": 0.85,
+     "face": "annoyed",
+     "look_at": "june"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "june",
+    "move": "push",
+    "angle": -12
+   },
+   "speaker": "june",
+   "mood": "funny",
+   "time": "day",
+   "seed": 12,
+   "props": [
+    {
+     "type": "flowers",
+     "x": -3.5,
+     "y": 2.5,
+     "w": 3
+    }
+   ]
+  },
+  {
+   "text": "Brick complained for a week. Then he started coming over on his own.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "brick",
+     "x": -1.5,
+     "y": 0,
+     "scale": 1.0,
+     "face": "annoyed",
+     "face_to": "happy",
+     "face_at": 0.5,
+     "action": [
+      "shrug",
+      "laugh@0.5"
+     ],
+     "look_at": "june"
+    },
+    {
+     "id": "june",
+     "x": 1.8,
+     "y": 0.6,
+     "scale": 1.0,
+     "face": "happy",
+     "action": "laugh",
+     "look_at": "brick"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 6
+   },
+   "time": "day",
+   "seed": 12,
+   "props": [
+    {
+     "type": "flowers",
+     "x": 0,
+     "y": 3,
+     "w": 5,
+     "seed": 3
+    }
+   ]
+  },
+  {
+   "text": "Now our street is full of giants. And the tallest of all is a ninety-year-old lady who makes the best soup in town.",
+   "set": "town",
+   "chars": [
+    {
+     "id": "me",
+     "x": -4.5,
+     "y": 0.5,
+     "scale": 1.2,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "june",
+     "x": -1.2,
+     "y": 1.5,
+     "scale": 1.7,
+     "face": "grin",
+     "action": "arms_up"
+    },
+    {
+     "id": "brick",
+     "x": 2,
+     "y": 0.5,
+     "scale": 1.2,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "mom",
+     "x": 5,
+     "y": 1.5,
+     "scale": 1.3,
+     "face": "smile",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "rise",
+    "angle": -6
+   },
+   "mood": "happy",
+   "time": "sunset",
+   "seed": 7,
+   "fx": [
+    "confetti"
+   ],
+   "props": [
+    {
+     "type": "balloons",
+     "x": -7,
+     "y": 4,
+     "n": 6,
+     "seed": 1
+    }
+   ]
+  }
+ ]
+}
