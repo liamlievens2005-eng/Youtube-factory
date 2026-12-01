@@ -1,0 +1,10 @@
+{"title":"t","slug":"wintertest","mood":"mysterious","grade":"cold","tempo":0.94,"gap":0.38,
+"cast":{"me":{"shirt":"2f9ed6","top":"jacket","jacket":"2f5fa8","pants":"2b2b33","hair":"3a2418","hat":"beanie","hat_color":"23232a","pattern":"plaid","pattern_color":"e0a020"},
+ "dad":{"shirt":"8a2f2f","top":"jacket","jacket":"5a3a22","pants":"333344","hair":"2b1d14","hat":"beanie","hat_color":"8a2f2f"}},
+"shots":[
+{"text":"Nothing. Not one centimeter.","set":"snow","time":"day","seed":3,"chars":[{"id":"me","x":-1.5,"y":0,"face":"worried","face_to":"terrified","face_at":0.5,"action":["idle","shocked@0.5"]},{"id":"dad","x":1.8,"y":0.5,"face":"determined","look_at":"me"}],"camera":{"shot":"medium","move":"push","angle":-10}},
+{"text":"She was even tinier than me.","set":"cabin","time":"night","seed":2,"grade":"warm","chars":[],"camera":{"shot":"insert","focus":[9.8,9.3,1.2],"dist":5,"angle":-35,"move":"push"}},
+{"text":"...it shows how much love you give.","set":"snow","variant":"deep","time":"day","seed":4,"chars":[{"id":"me","x":0,"y":-1,"face":"worried"},{"id":"dad","x":1,"y":9,"face":"shocked","action":"wave"}],"camera":{"shot":"pov","on":"me","to":[1,9,3.6],"move":"push"}},
+{"text":"I tripped on the very first step.","set":"cabin","variant":"dark","time":"night","seed":2,"grade":"dark","chars":[{"id":"me","x":0,"y":0,"face":"embarrassed","action":"nervous"}],"camera":{"shot":"extreme_closeup","on":"me","move":"push","angle":15}},
+{"text":"And me? I was the shortest kid in town.","set":"snow","time":"night","seed":5,"grade":"night","chars":[{"id":"me","x":0,"y":0,"face":"suspicious","face_to":"evil","face_at":0.5}],"camera":{"shot":"wide","move":"orbit","angle":12}}
+]}

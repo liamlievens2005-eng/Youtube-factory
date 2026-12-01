@@ -166,3 +166,49 @@ def leaves(c="3f9b3a"):
     _bump(nt, n.outputs["Distance"], 0.6)
     nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.8
     return m
+
+def snow(c0="eef4fb", c1="ffffff", scale=1.0):
+    """Packed snow: soft blue-white noise, fine sparkle bump."""
+    m, nt = _new(("snow", c0, c1, scale))
+    if not m: return _mats[("snow", c0, c1, scale)]
+    v = _coords(nt, scale)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 0.8; n.inputs["Detail"].default_value = 4
+    nt.links.new(v, n.inputs["Vector"])
+    r = _ramp(nt, c0, c1, (0.3, 0.75)); nt.links.new(n.outputs["Fac"], r.inputs["Fac"])
+    nt.links.new(r.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    big = nt.nodes.new("ShaderNodeTexNoise"); big.inputs["Scale"].default_value = 1.6; nt.links.new(v, big.inputs["Vector"])
+    _bump(nt, big.outputs["Fac"], 0.25)
+    b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.7
+    try: b.inputs["Subsurface Weight"].default_value = 0.15
+    except Exception: pass
+    return m
+
+def rockface(c0="5d6068", c1="8a8e96"):
+    m, nt = _new(("rock", c0, c1))
+    if not m: return _mats[("rock", c0, c1)]
+    v = _coords(nt, 0.08)
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 4; n.inputs["Detail"].default_value = 8
+    nt.links.new(v, n.inputs["Vector"])
+    r = _ramp(nt, c0, c1, (0.35, 0.65)); nt.links.new(n.outputs["Fac"], r.inputs["Fac"])
+    nt.links.new(r.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    _bump(nt, n.outputs["Fac"], 0.6)
+    nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
+    return m
+
+def snowcap():
+    """Mountain material: rock below, snow above (by world height), streaky."""
+    m, nt = _new(("snowcap",))
+    if not m: return _mats[("snowcap",)]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    n = nt.nodes.new("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = 6; n.inputs["Detail"].default_value = 8
+    nt.links.new(tc.outputs["Generated"], n.inputs["Vector"])
+    add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
+    nt.links.new(sep.outputs["Z"], add.inputs[0])
+    mlt = nt.nodes.new("ShaderNodeMath"); mlt.operation = "MULTIPLY"; mlt.inputs[1].default_value = 0.35
+    nt.links.new(n.outputs["Fac"], mlt.inputs[0]); nt.links.new(mlt.outputs[0], add.inputs[1])
+    r = _ramp(nt, "5a5e68", "f4f7fb", (0.45, 0.5), True); nt.links.new(add.outputs[0], r.inputs["Fac"])
+    nt.links.new(r.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    _bump(nt, n.outputs["Fac"], 0.5)
+    nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.85
+    return m

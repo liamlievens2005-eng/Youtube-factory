@@ -19,13 +19,15 @@ def setup_camera(spec, nf, chars, shot):
     c = spec.get("camera", {})
     kind = c.get("shot", "medium")
     dist, h, lens, tz = SHOTS.get(kind, SHOTS["medium"])
-    fx, fy = c.get("focus", [0, 0])
+    fx, fy = c.get("focus", [0, 0])[:2]
+    if kind in ("insert", "pov"):
+        return setup_special_camera(c, kind, nf, chars, spec)
     focus_char = c.get("on")
     if focus_char and focus_char in chars:
         o = chars[focus_char]
         fx, fy = o.root.location.x, o.root.location.y
         tz = tz * o.root.scale.x if kind in ("closeup", "extreme_closeup") else tz
-    if spec.get("set") in ("room", "school", "store", "mansion"):
+    if spec.get("set") in ("room", "school", "store", "mansion", "cabin"):
         if kind == "wide": dist, h, lens = 13, 7, 20
         dist = min(dist, 13); h = min(h, 9)
     yaw = c.get("angle", 0)
@@ -38,6 +40,7 @@ def setup_camera(spec, nf, chars, shot):
     elif move == "rise": h1 = h + 5
     elif move == "drop": h0 = h + 6
     elif move == "snap": d0 = dist * 1.6
+    elif move == "hold": pass
     else: d1 = dist * 0.96
     cam, tgt = camera(cam_pos(f0, d0, h0, y0), (f0[0], f0[1], tz), lens)
     fstop = {"extreme_closeup": 0.4, "closeup": 0.45, "medium": 0.7, "low": 0.9}.get(kind)   # wide enough that a face leaning/shaking stays sharp
@@ -72,6 +75,52 @@ def setup_camera(spec, nf, chars, shot):
             bpy.context.scene.frame_set(f)
             cam.delta_location = (r.uniform(-0.15, 0.15), 0, r.uniform(-0.15, 0.15)); cam.keyframe_insert("delta_location", frame=f)
         bpy.context.scene.frame_set(1)
+    return cam
+
+def setup_special_camera(c, kind, nf, chars, spec):
+    """insert: object close-up. focus [x, y, z], dist (default 3.2), angle, lens 50, very shallow focus.
+    pov: first-person view. from [x, y, z] (eye position, z~4.6) or on=<char id> (looks out of their eyes),
+    to [x, y, z] = what they look at. Handheld sway; moves push/pull/pan/hold work as usual."""
+    move = c.get("move", "push")
+    if kind == "insert":
+        f = c.get("focus", [0, 0, 2]); f = list(f) + [2.0] * (3 - len(f))
+        d = float(c.get("dist", 3.2)); a = math.radians(c.get("angle", 0)); el = float(c.get("height", 0.6))
+        frm = (f[0] + math.sin(a) * d, f[1] - math.cos(a) * d, f[2] + el); to = tuple(f); lens = c.get("lens", 35); fst = 0.35
+    else:
+        to = c.get("to", [0, 12, 4.4]); to = list(to) + [4.4] * (3 - len(to))
+        if c.get("on") in chars:
+            o = chars[c["on"]]; p = o.root.location; s_ = o.root.scale.x
+            frm = (p.x, p.y, 4.7 * s_)
+            for ob in o.root.children_recursive: ob.hide_render = True
+        else:
+            frm = c.get("from", [0, -2, 4.6]); frm = list(frm) + [4.6] * (3 - len(frm))
+        lens = c.get("lens", 24); fst = 1.2; to = tuple(to)
+    vx, vy, vz = to[0] - frm[0], to[1] - frm[1], to[2] - frm[2]
+    k0, k1 = 0.0, 0.0
+    if move == "push": k1 = 0.28
+    elif move == "pull": k0 = 0.28
+    elif move == "snap": k0 = -0.6
+    p0 = (frm[0] + vx * k0, frm[1] + vy * k0, frm[2] + vz * k0); p1 = (frm[0] + vx * k1, frm[1] + vy * k1, frm[2] + vz * k1)
+    t0 = to; t1 = to
+    if move == "pan":
+        side = (vy, -vx); n_ = math.hypot(*side) or 1; side = (side[0] / n_ * 2.5, side[1] / n_ * 2.5)
+        t0 = (to[0] - side[0], to[1] - side[1], to[2]); t1 = (to[0] + side[0], to[1] + side[1], to[2])
+    cam, tgt = camera(p0, t0, lens)
+    kf(cam, "location", 1, p0); kf(tgt, "location", 1, t0)
+    if move == "snap": kf(cam, "location", min(nf, 7), frm)
+    kf(cam, "location", nf, p1); kf(tgt, "location", nf, t1)
+    if c.get("dof", True):
+        cam.data.dof.use_dof = True; cam.data.dof.focus_object = tgt; cam.data.dof.aperture_fstop = fst
+    if kind == "pov" or "shake" in spec.get("fx", []):
+        r = random.Random(5); amp = 0.05 if kind == "pov" else 0.15
+        for f_ in range(1, nf + 1, 6 if kind == "pov" else 2):
+            cam.delta_location = (r.uniform(-amp, amp), 0, r.uniform(-amp, amp)); cam.keyframe_insert("delta_location", frame=f_)
+    tilt = c.get("dutch", 0)
+    if tilt:
+        cam.constraints[0].use_target_z = True; tgt.rotation_euler = (0, math.radians(tilt), 0)
+    if c.get("fill", True):
+        fl = sun((0, 0, 0), float(c.get("fill_strength", 0.8)), "fff3e6", angle=0.5); fl.data.use_shadow = False
+        tc = fl.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"; fl.parent = cam
     return cam
 
 ACTIONS = {"walk", "run", "wave", "point", "arms_up", "scared", "sit", "look", "jump", "fall", "idle", "sad", "cry", "cheer",
@@ -157,6 +206,10 @@ def fx(spec, nf):
     for kind in ("fireflies", "dust", "snow", "embers", "sparkles", "confetti"):
         if kind in f:
             P.particles(nf, kind, 60, (-12, 12, 1.5, 14), (0.5, 9), 7)   # only behind the stage: never in front of the lens
+    if "fog" in f:
+        mist(spec.get("fog_color", "aab4c4"), 4, 60, 0.85, "LINEAR")
+    if "haze" in f:
+        mist(spec.get("fog_color", "c8d6e8"), 25, 200, 0.5)
     if "dark" in f:
         for o in bpy.data.objects:
             if o.type == "LIGHT": o.data.energy *= 0.45

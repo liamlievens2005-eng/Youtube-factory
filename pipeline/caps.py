@@ -1,22 +1,24 @@
-"""Word-by-word captions in the reference style (white Montserrat ExtraBold, thin outline, soft shadow)."""
+"""Word-by-word captions in the reference style (yellow Montserrat ExtraBold, thick dark outline, soft shadow).
+Override colour per story with "caption_color": "ffe11a" (hex)."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "engine", "fonts", "Montserrat.ttf")
 _cap = {}
+CAP_RGB = (255, 225, 26)
 def cap_img(w, size=84):
-    k = (w, size)
+    k = (w, size, CAP_RGB)
     if k in _cap: return _cap[k]
     f = ImageFont.truetype(FONT, size)
     try: f.set_variation_by_name("ExtraBold")
     except Exception: pass
-    bb = f.getbbox(w, stroke_width=3)
+    bb = f.getbbox(w, stroke_width=6)
     W_, H_ = bb[2] - bb[0] + 60, bb[3] - bb[1] + 60
     sh = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
-    ds.text((30 - bb[0] + 3, 30 - bb[1] + 6), w, font=f, fill=(0, 0, 0, 200), stroke_width=5, stroke_fill=(0, 0, 0, 200))
+    ds.text((30 - bb[0] + 3, 30 - bb[1] + 6), w, font=f, fill=(0, 0, 0, 200), stroke_width=8, stroke_fill=(0, 0, 0, 200))
     sh = sh.filter(ImageFilter.GaussianBlur(6))
     d = ImageDraw.Draw(sh)
-    d.text((30 - bb[0], 30 - bb[1]), w, font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=(30, 30, 36))
+    d.text((30 - bb[0], 30 - bb[1]), w, font=f, fill=CAP_RGB, stroke_width=6, stroke_fill=(16, 14, 12))
     _cap[k] = sh; return sh
 class Captioner:
     def __init__(self, words, W=1080, H=1920):

@@ -14,7 +14,9 @@ def reset(fps=30, res=(int(os.environ.get("YF_W", "720")), int(os.environ.get("Y
     sc.render.fps = fps
     e = sc.eevee
     e.taa_render_samples = int(os.environ.get("YF_SAMPLES", "3"))
-    e.use_soft_shadows = False
+    e.use_soft_shadows = os.environ.get("YF_SOFT", "0") == "1"
+    try: bpy.context.preferences.system.anisotropic_filter = "FILTER_16"
+    except Exception: pass
     e.shadow_cascade_size = os.environ.get("YF_CASCADE", "1024")
     e.shadow_cube_size = os.environ.get("YF_CUBE", "512")
     e.use_bloom = True
@@ -102,9 +104,9 @@ def cyl(loc, r, h, c, parent=None, rot=(0, 0, 0), verts=24, smooth=True, **mk):
     _parent(o, parent)
     return o
 
-def cone(loc, r1, r2, h, c, parent=None, verts=8, **mk):
+def cone(loc, r1, r2, h, c, parent=None, verts=8, rot=(0, 0, 0), **mk):
     bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r1, radius2=max(r2, 0.0001), depth=h)
-    o = _obj(bm, "cone", loc)
+    o = _obj(bm, "cone", loc, rot)
     o.data.materials.append(mat(c, **mk))
     _parent(o, parent)
     return o
@@ -689,3 +691,26 @@ class Char:
         self.root.rotation_euler = self.root.rotation_euler.copy(); self.root.keyframe_insert("rotation_euler", frame=f0)
         r = self.root.rotation_euler.copy(); r.x = -1.45
         self.root.rotation_euler = r; self.root.keyframe_insert("rotation_euler", frame=f1)
+
+
+def mist(color="dfe6f0", start=25, depth=160, amount=0.75, falloff="QUADRATIC"):
+    """Distance haze via the compositor's mist pass (cheap atmospheric depth)."""
+    sc = bpy.context.scene
+    if sc.world is None: world("ffffff", 0.5)
+    sc.view_layers[0].use_pass_mist = True
+    ms = sc.world.mist_settings; ms.start = start; ms.depth = depth; ms.falloff = falloff
+    sc.use_nodes = True; nt = sc.node_tree
+    for n in list(nt.nodes): nt.nodes.remove(n)
+    rl = nt.nodes.new("CompositorNodeRLayers"); comp = nt.nodes.new("CompositorNodeComposite")
+    mul_ = nt.nodes.new("CompositorNodeMath"); mul_.operation = "MULTIPLY"; mul_.inputs[1].default_value = amount
+    mix = nt.nodes.new("CompositorNodeMixRGB"); mix.inputs[2].default_value = (*col(color), 1)
+    nt.links.new(rl.outputs["Mist"], mul_.inputs[0]); nt.links.new(mul_.outputs[0], mix.inputs[0])
+    nt.links.new(rl.outputs["Image"], mix.inputs[1]); nt.links.new(mix.outputs[0], comp.inputs["Image"])
+
+def filmic(look="Medium High Contrast", exposure=0.0):
+    v = bpy.context.scene.view_settings
+    try:
+        v.view_transform = "Filmic"; v.look = look
+    except Exception:
+        pass
+    v.exposure = exposure

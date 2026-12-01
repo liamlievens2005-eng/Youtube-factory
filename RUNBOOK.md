@@ -76,8 +76,13 @@ dad `gfRt6Z3Z8aTbpLfexQ7N` · grandma Carol `5u41aNhyCU6hXOcjPPv0` / Rachel `0rE
 villain man Silas `WzVKtqQpTUUQ2JNx8YxI` · villain woman Juliet `Zcmn5ok6KSaf2Tikziif` · monster Lord Nyx `KjuWmOt9t4c5YfNrJTvn`.
 The narrator "me" has no voice key (Brady). Never give two characters the same voice.
 
+Style reference (owner's request): cinematic Roblox-machinima look — use the eyebrow faces, colour `grade`s, insert/pov
+shots and moody lighting; see `stories/example-winter-style.json` for all of them in five shots.
+
 ### Building blocks
-- **set** (+variant): `town`, `beach` (variant `dry` = empty seabed), `room` (`living` | `bedroom` | `kitchen`),
+- **set** (+variant): `snow` (snowed-in mountain village with log cabins; variants `deep` = path dug between tall snow walls,
+  `blizzard` = heavy snow + white-out haze, `forest` = snowy pine woods), `cabin` (log-cabin interior with fireplace, frosted
+  window, blue door, hanging shovel; variant `dark` = no fire, lantern-lit), `town`, `beach` (variant `dry` = empty seabed), `room` (`living` | `bedroom` | `kitchen`),
   `school` (`hallway` | `classroom`), `forest`, `cave` (`red` = red glow), `lab` (`alarm` = red light),
   `city`, `park`, `store`, `void` (`red`) — dramatic black stage with spotlight, `mansion`.
 - **time**: `day` | `sunset` | `night` (indoor sets mostly ignore it except light level).
@@ -91,7 +96,8 @@ The narrator "me" has no voice key (Brady). Never give two characters the same v
   Make every character readable at a glance: bold colours, one pattern or accessory each. Per-shot overrides: `"outfit": {...}` inside a char.
 - **chars**: stage is x −7…7, y −4…5; camera looks from −y toward +y. `turn` = degrees (0 = faces camera, ±30 = 3/4, 180 = back).
   `face`: smile, happy, grin, smirk, wink, cool (sunglasses), neutral, annoyed, angry, scared, surprised, sad, crying, sleepy,
-  closed, creepy, blank (glowing eyes), creepy_blank, angry_glow. Change faces to match every beat of the narration.
+  closed, creepy, blank (glowing eyes), creepy_blank, angry_glow, and the eyebrow faces **worried, terrified, determined,
+  relieved, suspicious, shocked, embarrassed, evil** (use these a lot — they read best). Change faces to match every beat.
   `glow`: hex colour for glowing eyes. `scale`: 1 normal (0.6 kid, 1.5 giant).
   `face_to` + `face_at` (0–1): expression change mid-shot. `look_at`: id of another character to face.
   `action`: idle, walk, run (use with `"to":[x,y]`), wave, point, arms_up, scared (shaking), sit, look, jump, fall,
@@ -99,7 +105,10 @@ The narrator "me" has no voice key (Brady). Never give two characters the same v
   `talk`: true or [from,to] fractions (automatic for the shot's `speaker`).
   1–4 characters per shot (crowd shots up to 6); keep them 2.5+ apart. For walk/run, move them roughly toward the camera
   or sideways with the camera angled to see their face (e.g. walk from [-5,2] to [2,-1] with angle -15 or more), never straight away.
-- **camera**: `shot`: wide | medium | closeup | extreme_closeup | low | high; `move`: push | pull | orbit | pan | rise | drop | track | static | snap (fast punch-in); `dutch`: tilt degrees;
+- **camera**: `shot`: wide | medium | closeup | extreme_closeup | low | high | **insert** | **pov**; `move`: push | pull | orbit | pan | rise | drop | track | static | hold (no movement) | snap (fast punch-in); `dutch`: tilt degrees;
+  `insert` = object close-up: `"focus": [x, y, z]`, `"dist"` (≈3–5), `"angle"`, e.g. the shovel on the cabin wall `{"shot":"insert","focus":[9.8,9.3,1.2],"dist":5,"angle":-35}`.
+  `pov` = first person: `"on": "<char id>"` (that character is hidden; we see through their eyes) or `"from": [x,y,z]`, plus `"to": [x,y,z]` (what they look at). Handheld sway is automatic.
+  Use 2–4 insert/pov shots per video (an object that matters, a door, what the hero sees) — the reference style cuts to them often.
   `angle`: yaw degrees (−35…35); `on`: character id to frame (closeups/track); `focus`: [x,y].
   Edit like the reference: about half the shots `closeup`/`extreme_closeup` with `on` set to the character the line is about
   (background blurs automatically), the rest `medium`, `low` or `wide`. Never two identical framings in a row.
@@ -108,7 +117,12 @@ The narrator "me" has no voice key (Brady). Never give two characters the same v
   table, chair, sofa, bed, tv, bookshelf, lamp, plant, desk, console, pod, portal, flowers, cloud,
   ufo (x,y,z,s), cake (x,y,z,s,candles), balloons (x,y,n,seed), gift (x,y,c,ribbon), glowbox (x,y,z,s). Args are the function args
   in `engine/props.py` (always x, y). Use them to add story-specific detail.
-- **fx**: fireflies, dust, snow, embers, sparkles, confetti, dark, red_alert, flash (lightning), shake, fade_dark.
+- **fx**: fireflies, dust, snow, embers, sparkles, confetti, dark, red_alert, flash (lightning), shake, fade_dark,
+  fog (thick, close; `"fog_color"`), haze (light distance haze). The `snow` set already has looping snowfall + distance haze.
+- **grade** (colour look, per shot or story-wide; default `cinematic`): cinematic, cold, warm, dark, night, horror, dream, none.
+  Winter stories: story `"grade": "cold"`, `warm` inside the cabin by the fire, `dark`/`horror` when something is wrong, `night` at night.
+- **winter props**: snow_pine(x,y,s), snowbank(x,y,w,h,d), snowman(x,y,s), shovel(x,y,z,rotz,lean), sled(x,y,rotz), lantern(x,y,z), log_cabin(x,yf).
+- Captions are yellow with a dark outline (reference style); story `"caption_color": "ffffff"` overrides.
 
 Change set/time/camera often (every 1–3 shots) so the video never feels static. Re-use the same cast look throughout.
 

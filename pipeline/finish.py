@@ -27,6 +27,9 @@ dec = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f"{work}/video.mp4", "-vf
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-i", f"{work}/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-maxrate", "5800k", "-bufsize", "11600k", "-preset", "veryfast",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
+import caps as _caps
+if story.get("caption_color"):
+    h = story["caption_color"].lstrip("#"); _caps.CAP_RGB = tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 cap = Captioner(timing["words"], W, H)
 fsz = W * H * 3; k = 0
 while True:

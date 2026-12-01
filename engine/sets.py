@@ -6,7 +6,7 @@ from lib3d import *
 from props import *
 import textures as T
 
-SET_NAMES = ["town", "beach", "room", "school", "forest", "cave", "lab", "city", "park", "store", "void", "mansion"]
+SET_NAMES = ["snow", "cabin", "town", "beach", "room", "school", "forest", "cave", "lab", "city", "park", "store", "void", "mansion"]
 
 def lighting(time, seed=0, moon=True):
     if time == "day":
@@ -425,7 +425,8 @@ def mansion(time, seed, nf, variant=None):
         box((x, 4, 1.5), (1.4, 1.4, 3), "f6f1e4", 0.05); sphere((x, 4, 3.6), 0.9, "e6b93b", metal=1, rough=0.2)
     sun((0.9, 0.0, 2.6), 1.5, "ffe8c8")
 
-BUILDERS = dict(town=town, beach=beach, room=room, school=school, forest=forest, cave=cave, lab=lab,
+from winter import snow, cabin, snow_pine, snowbank, snowman, shovel, sled, lantern, log_cabin
+BUILDERS = dict(snow=snow, cabin=cabin, town=town, beach=beach, room=room, school=school, forest=forest, cave=cave, lab=lab,
                 city=city, park=park, store=store, void=void, mansion=mansion)
 
 def build(name, time="day", seed=0, nf=100, variant=None):
