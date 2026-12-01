@@ -1,0 +1,1674 @@
+"""VideoFactory Unreal renderer: jobs/<JOB>/story.json + timing.json -> one level + level sequence per shot,
+rendered by Movie Render Queue at 1080x1920 / 60 fps into renders/<JOB>/.
+
+Run inside the editor by Content/Python/init_unreal.py (env VF_SCRIPT=this file, VF_ROOT, VF_JOB, optional VF_SHOTS="0,5,7").
+Story coordinates (same as the Blender engine): x = stage left/right (-7..7), y = depth away from camera (-4..5),
+z = up; 1 story unit = 1 Roblox stud = S cm. Unreal: X = y*S (away from camera), Y = x*S (screen right), Z = z*S.
+"""
+import json, math, os, random, re, time, traceback
+import unreal
+
+ROOT = os.environ.get("VF_ROOT", r"C:\VideoFactory")
+JOB = os.environ.get("VF_JOB", "test")
+ONLY = [int(x) for x in os.environ.get("VF_SHOTS", "").split(",") if x.strip()]
+JOBDIR = os.path.join(ROOT, "jobs", JOB)
+OUT = os.path.join(ROOT, "renders", JOB)
+LOGS = os.path.join(ROOT, "logs")
+RESULT = os.path.join(LOGS, "story_result.json")
+DONE = os.path.join(OUT, "done.txt")
+CODEC = os.environ.get("VF_CODEC", "prores")
+ASSETS = os.path.join(ROOT, "assets")
+FPS, W, H = 60, 1080, 1920
+S = 28.0
+BASE = "/Game/VF"
+PKG = "/Game/Jobs/" + re.sub(r"[^A-Za-z0-9_]", "_", JOB)
+
+R = {"job": JOB, "steps": [], "errors": [], "warnings": [], "shots": {}}
+T0 = time.time()
+KEEP = []
+
+
+def save():
+    os.makedirs(LOGS, exist_ok=True)
+    with open(RESULT, "w") as f:
+        json.dump(R, f, indent=1)
+
+
+def log(m):
+    unreal.log("[VF] " + m)
+    R["steps"].append("%7.1fs %s" % (time.time() - T0, m))
+    save()
+
+
+def warn(m):
+    R["warnings"].append(m)
+    if len(R["warnings"]) < 400:
+        unreal.log_warning("[VF] " + m)
+
+
+def fail(m):
+    unreal.log_error("[VF] FAIL " + m)
+    R["errors"].append(m)
+    save()
+
+
+def quit_editor():
+    save()
+    try:
+        unreal.SystemLibrary.quit_editor()
+    except Exception:
+        unreal.SystemLibrary.execute_console_command(None, "QUIT_EDITOR")
+
+
+EAS = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+LES = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+AT = unreal.AssetToolsHelpers.get_asset_tools()
+MEL = unreal.MaterialEditingLibrary
+EAL = unreal.EditorAssetLibrary
+MP = unreal.MaterialProperty
+
+
+# ============================================================ small helpers
+def V(x, y, z=0.0):
+    """story units -> Unreal cm vector"""
+    return unreal.Vector(y * S, x * S, z * S)
+
+
+def Rot(roll=0.0, pitch=0.0, yaw=0.0):
+    return unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw)
+
+
+def setp(o, k, v, quiet=False):
+    try:
+        o.set_editor_property(k, v)
+        return True
+    except Exception as e:
+        if not quiet:
+            warn("set %s: %s" % (k, e))
+        return False
+
+
+def lin(c):
+    c /= 255.0
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def LC(hexs, a=1.0):
+    h = (hexs or "888888").lstrip("#")
+    return unreal.LinearColor(lin(int(h[0:2], 16)), lin(int(h[2:4], 16)), lin(int(h[4:6], 16)), a)
+
+
+def C8(hexs):
+    h = hexs.lstrip("#")
+    return unreal.Color(r=int(h[0:2], 16), g=int(h[2:4], 16), b=int(h[4:6], 16), a=255)
+
+
+# ============================================================ base materials / textures (created once, reused)
+def con(a, out, b, inp, alts=()):
+    for o, i in [(out, inp)] + list(alts):
+        if MEL.connect_material_expressions(a, o, b, i):
+            return True
+    warn("connect failed %s.%s -> %s.%s" % (a.get_class().get_name(), out, b.get_class().get_name(), inp))
+    return False
+
+
+def expr(m, cls, x, y, **props):
+    e = MEL.create_material_expression(m, cls, x, y)
+    for k, v in props.items():
+        e.set_editor_property(k, v)
+    return e
+
+
+def load_or_none(path):
+    return EAL.load_asset(path) if EAL.does_asset_exist(path) else None
+
+
+def new_mat(name):
+    return AT.create_asset(name, BASE, unreal.Material, unreal.MaterialFactoryNew())
+
+
+def import_tex(path, dest):
+    name = os.path.splitext(os.path.basename(path))[0]
+    p = dest + "/" + name
+    if EAL.does_asset_exist(p):
+        return EAL.load_asset(p)
+    t = unreal.AssetImportTask()
+    for k, v in (("filename", path), ("destination_path", dest), ("automated", True), ("replace_existing", True), ("save", True)):
+        t.set_editor_property(k, v)
+    AT.import_asset_tasks([t])
+    return EAL.load_asset(p)
+
+
+def mat_solid():
+    m = load_or_none(BASE + "/M_Solid2")
+    if m:
+        return m
+    m = new_mat("M_Solid2")
+    col = expr(m, unreal.MaterialExpressionVectorParameter, -600, -200, parameter_name="Color", default_value=unreal.LinearColor(1, 1, 1, 1))
+    rough = expr(m, unreal.MaterialExpressionScalarParameter, -600, 0, parameter_name="Roughness", default_value=0.7)
+    spec = expr(m, unreal.MaterialExpressionScalarParameter, -600, 120, parameter_name="Specular", default_value=0.35)
+    em = expr(m, unreal.MaterialExpressionVectorParameter, -600, 260, parameter_name="Emissive", default_value=unreal.LinearColor(0, 0, 0, 1))
+    es = expr(m, unreal.MaterialExpressionScalarParameter, -600, 420, parameter_name="EmissiveStrength", default_value=0.0)
+    mul = expr(m, unreal.MaterialExpressionMultiply, -300, 300)
+    con(em, "", mul, "A")
+    con(es, "", mul, "B")
+    MEL.connect_material_property(col, "", MP.MP_BASE_COLOR)
+    MEL.connect_material_property(rough, "", MP.MP_ROUGHNESS)
+    MEL.connect_material_property(spec, "", MP.MP_SPECULAR)
+    MEL.connect_material_property(mul, "", MP.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m)
+    return m
+
+
+def mat_face():
+    m = load_or_none(BASE + "/M_Face2")
+    if m:
+        return m
+    m = new_mat("M_Face2")
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    t = expr(m, unreal.MaterialExpressionTextureSampleParameter2D, -400, 0, parameter_name="Face",
+             texture=import_tex(os.path.join(ASSETS, "faces_rot", "smile.png"), BASE + "/Faces"))
+    MEL.connect_material_property(t, "RGB", MP.MP_BASE_COLOR)
+    MEL.connect_material_property(t, "A", MP.MP_OPACITY_MASK)
+    r = expr(m, unreal.MaterialExpressionConstant, -400, 250, r=0.55)
+    MEL.connect_material_property(r, "", MP.MP_ROUGHNESS)
+    # emissive lift so faces stay readable in dark shots (and glowing faces glow)
+    eg = expr(m, unreal.MaterialExpressionScalarParameter, -400, 400, parameter_name="Glow", default_value=0.0)
+    me = expr(m, unreal.MaterialExpressionMultiply, -150, 350)
+    con(t, "RGB", me, "A")
+    con(eg, "", me, "B")
+    MEL.connect_material_property(me, "", MP.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m)
+    return m
+
+
+def mat_card():
+    """translucent unlit layer sampled in screen space, panned over time (snow / confetti / sparkles)"""
+    m = load_or_none(BASE + "/M_Card2")
+    if m:
+        return m
+    m = new_mat("M_Card2")
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    m.set_editor_property("two_sided", True)
+    sp = expr(m, unreal.MaterialExpressionScreenPosition, -1300, 0)
+    til = expr(m, unreal.MaterialExpressionVectorParameter, -1300, 150, parameter_name="Tiling", default_value=unreal.LinearColor(1.7, 3.0, 0, 0))
+    tilm = expr(m, unreal.MaterialExpressionComponentMask, -1100, 150, r=True, g=True, b=False, a=False)
+    con(til, "", tilm, "")
+    mul = expr(m, unreal.MaterialExpressionMultiply, -900, 0)
+    con(sp, "ViewportUV", mul, "A", [("", "A")])
+    con(tilm, "", mul, "B")
+    tm = expr(m, unreal.MaterialExpressionTime, -1300, 350)
+    pan = expr(m, unreal.MaterialExpressionVectorParameter, -1300, 450, parameter_name="Pan", default_value=unreal.LinearColor(0.03, -0.35, 0, 0))
+    panm = expr(m, unreal.MaterialExpressionComponentMask, -1100, 450, r=True, g=True, b=False, a=False)
+    con(pan, "", panm, "")
+    mul2 = expr(m, unreal.MaterialExpressionMultiply, -900, 350)
+    con(tm, "", mul2, "A")
+    con(panm, "", mul2, "B")
+    add = expr(m, unreal.MaterialExpressionAdd, -700, 100)
+    con(mul, "", add, "A")
+    con(mul2, "", add, "B")
+    t = expr(m, unreal.MaterialExpressionTextureSampleParameter2D, -450, 100, parameter_name="Tex",
+             texture=import_tex(os.path.join(ASSETS, "snowflakes.png"), BASE + "/Tex"))
+    con(add, "", t, "UVs", [("", "Coordinates")])
+    op = expr(m, unreal.MaterialExpressionScalarParameter, -450, 350, parameter_name="Opacity", default_value=0.9)
+    mo = expr(m, unreal.MaterialExpressionMultiply, -200, 300)
+    con(t, "A", mo, "A")
+    con(op, "", mo, "B")
+    MEL.connect_material_property(mo, "", MP.MP_OPACITY)
+    br = expr(m, unreal.MaterialExpressionScalarParameter, -450, 0, parameter_name="Brightness", default_value=1.5)
+    me = expr(m, unreal.MaterialExpressionMultiply, -200, 50)
+    con(t, "RGB", me, "A")
+    con(br, "", me, "B")
+    MEL.connect_material_property(me, "", MP.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m)
+    return m
+
+
+_MI = {}
+
+
+def mi(parent, name, vectors=None, scalars=None, textures=None):
+    if name in _MI:
+        return _MI[name]
+    path = BASE + "/MI/" + name
+    inst = load_or_none(path)
+    if not inst:
+        inst = AT.create_asset(name, BASE + "/MI", unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(inst, parent)
+        for k, v in (vectors or {}).items():
+            MEL.set_material_instance_vector_parameter_value(inst, k, v)
+        for k, v in (scalars or {}).items():
+            MEL.set_material_instance_scalar_parameter_value(inst, k, v)
+        for k, v in (textures or {}).items():
+            MEL.set_material_instance_texture_parameter_value(inst, k, v)
+        MEL.update_material_instance(inst)
+    _MI[name] = inst
+    return inst
+
+
+M = {}
+
+
+def col(hexs, rough=0.7, emit=None, es=0.0):
+    hexs = (hexs or "888888").lstrip("#").lower()
+    name = "C_%s_r%d" % (hexs, int(rough * 100)) + ("_e%s_%d" % (emit, int(es * 10)) if emit else "")
+    v = {"Color": LC(hexs)}
+    s = {"Roughness": rough}
+    if emit:
+        v["Emissive"] = LC(emit)
+        s["EmissiveStrength"] = es
+    return mi(M["solid"], name, v, s)
+
+
+def face_mi(name, glow=0.0):
+    key = "F_%s_g%d" % (name, int(glow * 10))
+    tex = import_tex(os.path.join(ASSETS, "faces_rot", name + ".png"), BASE + "/Faces")
+    return mi(M["face"], key, scalars={"Glow": glow}, textures={"Face": tex})
+
+
+# ============================================================ actor helpers
+MESH = {}
+
+
+def mesh(n):
+    if n not in MESH:
+        MESH[n] = EAL.load_asset("/Engine/BasicShapes/%s.%s" % (n, n))
+    return MESH[n]
+
+
+def block(shape, loc, size, mat, rot=(0, 0, 0), label=None, shadows=True, raw=False):
+    """shape centred at loc (story units unless raw=True: Unreal cm), size in story units (x, y, z) -> Unreal (size_y, size_x, size_z)."""
+    L = unreal.Vector(*loc) if raw else V(*loc)
+    a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, L, Rot(*rot))
+    c = a.static_mesh_component
+    c.set_mobility(unreal.ComponentMobility.MOVABLE)
+    c.set_static_mesh(mesh(shape))
+    if mat:
+        c.set_material(0, mat)
+    if not shadows:
+        c.set_editor_property("cast_shadow", False)
+    if raw:
+        a.set_actor_scale3d(unreal.Vector(size[0] / 100.0, size[1] / 100.0, size[2] / 100.0))
+    else:
+        a.set_actor_scale3d(unreal.Vector(size[1] * S / 100.0, size[0] * S / 100.0, size[2] * S / 100.0))
+    if label:
+        a.set_actor_label(label)
+    return a
+
+
+def box(x, y, z0, sx, sy, sz, mat, **k):
+    """box with its bottom at z0 (story units); sx along story x, sy along story y"""
+    return block("Cube", (x, y, z0 + sz / 2.0), (sx, sy, sz), mat, **k)
+
+
+def cyl(x, y, z0, d, h, mat, **k):
+    return block("Cylinder", (x, y, z0 + h / 2.0), (d, d, h), mat, **k)
+
+
+def empty(loc_cm, label):
+    a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, loc_cm, Rot())
+    a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    a.set_actor_label(label)
+    return a
+
+
+def attach(child, parent):
+    child.attach_to_actor(parent, "", unreal.AttachmentRule.KEEP_WORLD, unreal.AttachmentRule.KEEP_WORLD,
+                          unreal.AttachmentRule.KEEP_WORLD, False)
+
+
+def point_light(x, y, z, cd, color="ffd9a8", radius=30, shadows=False):
+    a = EAS.spawn_actor_from_class(unreal.PointLight, V(x, y, z), Rot())
+    lc = a.light_component
+    lc.set_mobility(unreal.ComponentMobility.MOVABLE)
+    setp(lc, "intensity", cd)
+    setp(lc, "light_color", C8(color))
+    setp(lc, "attenuation_radius", radius * S)
+    setp(lc, "cast_shadows", shadows)
+    return a
+
+
+def rect_light(x, y, z, cd, w=4, h=4, color="fff1dd", pitch=-90, yaw=0):
+    a = EAS.spawn_actor_from_class(unreal.RectLight, V(x, y, z), Rot(pitch=pitch, yaw=yaw))
+    lc = a.light_component
+    lc.set_mobility(unreal.ComponentMobility.MOVABLE)
+    setp(lc, "intensity", cd)
+    setp(lc, "light_color", C8(color))
+    setp(lc, "source_width", w * S, quiet=True)
+    setp(lc, "source_height", h * S, quiet=True)
+    setp(lc, "attenuation_radius", 40 * S, quiet=True)
+    return a
+
+
+# ============================================================ environment (sky, sun, fog, post)
+def environment(time_of_day, indoor, dark=False, fog=None):
+    t = time_of_day or "day"
+    sun = EAS.spawn_actor_from_class(unreal.DirectionalLight, V(0, 0, 20), Rot())
+    sun.set_actor_label("Sun")
+    lc = sun.light_component
+    lc.set_mobility(unreal.ComponentMobility.MOVABLE)
+    if t == "night":
+        sun.set_actor_rotation(Rot(pitch=-38, yaw=35), False)
+        setp(lc, "intensity", 0.35)
+        setp(lc, "light_color", C8("9fb6ff"))
+        setp(lc, "atmosphere_sun_light", False)
+    elif t == "sunset":
+        sun.set_actor_rotation(Rot(pitch=-9, yaw=40), False)
+        setp(lc, "intensity", 7.0)
+        setp(lc, "light_color", C8("ffc890"))
+        setp(lc, "atmosphere_sun_light", True)
+    else:
+        sun.set_actor_rotation(Rot(pitch=-42, yaw=30), False)
+        setp(lc, "intensity", 9.0)
+        setp(lc, "light_color", C8("fff4e8"))
+        setp(lc, "atmosphere_sun_light", True)
+    EAS.spawn_actor_from_class(unreal.SkyAtmosphere, V(0, 0, 0), Rot()).set_actor_label("Sky")
+    if t == "night":
+        rim = EAS.spawn_actor_from_class(unreal.DirectionalLight, V(0, 10, 20), Rot(pitch=-18, yaw=200))
+        rim.set_actor_label("NightRim")
+        rl = rim.light_component
+        rl.set_mobility(unreal.ComponentMobility.MOVABLE)
+        setp(rl, "intensity", 2.2)
+        setp(rl, "light_color", C8("a8c0ff"))
+        setp(rl, "cast_shadows", False)
+        setp(rl, "atmosphere_sun_light", False, quiet=True)
+    sky = EAS.spawn_actor_from_class(unreal.SkyLight, V(0, 0, 10), Rot())
+    sky.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    setp(sky.light_component, "real_time_capture", True)
+    setp(sky.light_component, "intensity", 1.0 if t != "night" else 3.0)
+    if t == "night":
+        setp(sky.light_component, "lower_hemisphere_color", unreal.LinearColor(0.01, 0.012, 0.03, 1), quiet=True)
+    if not indoor and t != "night":
+        try:
+            EAS.spawn_actor_from_class(unreal.VolumetricCloud, V(0, 0, 0), Rot())
+        except Exception:
+            pass
+    fogA = EAS.spawn_actor_from_class(unreal.ExponentialHeightFog, V(0, 0, 0), Rot())
+    fc = fogA.component
+    setp(fc, "fog_density", (0.06 if fog else (0.012 if indoor else 0.02)))
+    setp(fc, "fog_height_falloff", 0.2)
+    if t == "night":
+        setp(fc, "fog_inscattering_luminance", unreal.LinearColor(0.004, 0.006, 0.015, 1), quiet=True)
+    if fog:
+        try:
+            fc.set_volumetric_fog(True)
+        except Exception:
+            pass
+    ppv = EAS.spawn_actor_from_class(unreal.PostProcessVolume, V(0, 0, 0), Rot())
+    setp(ppv, "unbound", True)
+    st = ppv.get_editor_property("settings")
+    bias = {"night": -0.4, "sunset": 0.4}.get(t, 0.7)
+    if dark:
+        bias -= 1.3
+    for k, v in [("auto_exposure_bias", bias), ("bloom_intensity", 0.5), ("vignette_intensity", 0.45),
+                 ("film_grain_intensity", 0.06), ("auto_exposure_speed_up", 20.0), ("auto_exposure_speed_down", 20.0)]:
+        try:
+            st.set_editor_property("override_" + k, True)
+            st.set_editor_property(k, v)
+        except Exception as e:
+            warn("pp %s: %s" % (k, e))
+    ppv.set_editor_property("settings", st)
+    return sun
+
+
+# ============================================================ sets
+PASTEL = ["e9dcb5", "bcd6ea", "f1c9c4", "cfe6bf", "f3f0e8", "cdbbe6", "f5d59a", "a9d8d0"]
+ROOFS = ["7a2e2a", "3d4250", "5a4636", "2f4a5e", "6b3b5a"]
+
+
+def house(x, y, rng, night):
+    w, d, h = rng.uniform(8.5, 10.5), 8.0, rng.uniform(5.5, 7.0)
+    body = col(rng.choice(PASTEL), 0.85)
+    roof = col(rng.choice(ROOFS), 0.8)
+    trim = col("f4f1ea", 0.6)
+    box(x, y + d / 2, 0, w, d, h, body)
+    for side in (-1, 1):  # gable roof: two slabs pitched along depth
+        block("Cube", (x, y + d / 2 + side * d * 0.27, h + 1.25), (w + 1.0, d * 0.62, 0.45), roof, rot=(0, side * -33, 0))
+    box(x + w * 0.28, y + d * 0.6, h + 0.5, 1.0, 1.0, 2.6, col("8a5a44", 0.9))  # chimney
+    door = col(rng.choice(["b03a2e", "2e5fa8", "3f7a3a", "f2c14e", "6b4a8a"]), 0.6)
+    box(x - w * 0.18, y - 0.06, 0, 1.7, 0.3, 3.4, door)
+    box(x - w * 0.18, y - 0.08, 3.4, 2.1, 0.32, 0.25, trim)
+    winc = "ffd27a" if night else "9cc8e8"
+    wm = col(winc, 0.15, emit=("ffc46a" if night else None), es=(6.0 if night else 0.0))
+    for wx in (x + w * 0.22, x - w * 0.42 + 0.2):
+        if abs(wx - (x - w * 0.18)) < 1.6:
+            continue
+        box(wx, y - 0.05, 1.8, 2.0, 0.25, 1.8, wm)
+        box(wx, y - 0.09, 1.65, 2.3, 0.3, 0.2, trim)
+    box(x + w * 0.22, y - 0.05, h - 2.3, 1.8, 0.25, 1.5, wm)
+    box(x - w * 0.18, y - 1.0, 0, 2.6, 2.0, 0.25, col("b9b4aa", 0.9))  # step
+    if night:
+        point_light(x - w * 0.18, y - 1.2, 4.2, 25, "ffc98a", radius=12)
+
+
+def tree(x, y, s, rng):
+    cyl(x, y, 0, 0.7 * s, 3.2 * s, col("5a3f2a", 0.95))
+    g = col(rng.choice(["3f7a3a", "4d8a3f", "2f6a3a"]), 0.9)
+    block("Sphere", (x, y, 4.4 * s), (3.4 * s, 3.4 * s, 3.0 * s), g)
+    block("Sphere", (x + 0.8 * s, y + 0.3, 5.4 * s), (2.4 * s, 2.4 * s, 2.2 * s), g)
+
+
+def lamppost(x, y, night):
+    cyl(x, y, 0, 0.3, 7.5, col("2b2e33", 0.5))
+    box(x, y, 7.4, 1.2, 0.6, 0.35, col("2b2e33", 0.5))
+    box(x, y, 7.1, 0.7, 0.5, 0.3, col("fff2c8", 0.2, emit="ffe3a0", es=(25.0 if night else 1.0)))
+    if night:
+        point_light(x, y, 6.6, 60, "ffd9a0", radius=22, shadows=True)
+
+
+def set_town(spec, night):
+    rng = random.Random(spec.get("seed", 1) * 31 + 7)
+    box(0, 0, -0.3, 400, 400, 0.3, col("6f9a4a", 0.95), label="Grass")
+    box(0, -7, -0.25, 400, 8, 0.3, col("3a3c40", 0.9), label="Road")
+    for k in range(-20, 21):
+        box(k * 6.0, -7, 0.06, 2.6, 0.25, 0.02, col("f2d34a", 0.6))
+    box(0, -2.2, -0.15, 400, 2.4, 0.3, col("c9c6bf", 0.9), label="Sidewalk")
+    box(0, -3.45, -0.1, 400, 0.3, 0.35, col("9e9a92", 0.9))
+    for k in range(-8, 9):  # low white fence in front of the houses
+        box(k * 6.5 + 3, 7.6, 0, 5.8, 0.25, 0.2, col("f4f1ea", 0.6))
+        for p in range(4):
+            box(k * 6.5 + 0.5 + p * 1.6, 7.6, 0, 0.25, 0.25, 1.4, col("f4f1ea", 0.6))
+        box(k * 6.5 + 3, 7.6, 1.1, 5.8, 0.2, 0.2, col("f4f1ea", 0.6))
+    off = rng.uniform(-3, 3)
+    for k in range(-4, 5):
+        hx = k * 13.5 + off
+        for bx in (-3.2, 3.6):
+            block("Sphere", (hx + bx, 8.6, 0.7), (2.2, 1.6, 1.6), col(rng.choice(["3f7a3a", "4d8a3f", "5a9a48"]), 0.9))
+        box(hx - 5.6, 7.1, 0, 0.25, 0.25, 2.2, col("5a3f2a", 0.8))
+        box(hx - 5.6, 7.1, 2.2, 0.9, 1.3, 0.7, col(rng.choice(["2e5fa8", "b03a2e", "2b2b2b"]), 0.4))
+        house(hx, 9.0, rng, night)
+        tree(k * 13.5 + off + 6.6, 11 + rng.uniform(-1, 2), rng.uniform(0.9, 1.25), rng)
+    for k in range(-6, 7):
+        tree(k * 9 + rng.uniform(-2, 2), 26 + rng.uniform(0, 8), rng.uniform(1.3, 2.0), rng)
+    for k in range(-3, 4):
+        lamppost(k * 14 + 5, -1.3, night)
+    for k in range(3):  # parked cars on the far side of the road
+        cx = [-27, -16, 16, 27][(k + spec.get("seed", 1)) % 4] + k * 1.5
+        cc = col(rng.choice(["c0392b", "2e86c1", "f1c40f", "ecf0f1", "27ae60"]), 0.3)
+        box(cx, -9.5, 0.4, 6.5, 3.0, 1.6, cc)
+        box(cx - 0.4, -9.5, 2.0, 3.8, 2.8, 1.3, cc)
+        box(cx - 0.4, -9.5, 2.1, 3.9, 2.9, 1.0, col("2a3440", 0.1))
+        for wx in (-2.2, 2.2):
+            for wy in (-1.45, 1.45):
+                block("Cylinder", (cx + wx, -9.5 + wy, 0.65), (1.3, 1.3, 0.5), col("1c1c1c", 0.9), rot=(90, 0, 0))
+
+
+def room_shell(wall, floor, night, depth=6.0, half=10.0, hgt=12.0, window=True, backdrop=True):
+    box(0, -5, -0.3, 2 * half + 2, 24, 0.3, floor, label="Floor")
+    box(0, -5, hgt, 2 * half + 2, 24, 0.3, col("f4f1ea", 0.9, emit="f4f1ea", es=(0.05 if night else 0.6)), label="Ceiling", shadows=False)
+    for sx in (-1, 1):
+        box(sx * (half + 0.25), -5, 0, 0.5, 24, hgt, wall)
+    box(0, depth - 0.1, 0, 2 * half, 0.12, 0.6, col("e9e4da", 0.6))  # skirting
+    if window:  # back wall with a real opening x -2..2, z 3..7
+        wx0, wx1, wz0, wz1 = -2.0, 2.0, 3.0, 7.0
+        box((-half + wx0) / 2, depth + 0.25, 0, wx0 + half, 0.5, hgt, wall)
+        box((half + wx1) / 2, depth + 0.25, 0, half - wx1, 0.5, hgt, wall)
+        box(0, depth + 0.25, 0, wx1 - wx0, 0.5, wz0, wall)
+        box(0, depth + 0.25, wz1, wx1 - wx0, 0.5, hgt - wz1, wall)
+        fr = col("f4f1ea", 0.5)
+        box(0, depth - 0.05, wz0 - 0.25, wx1 - wx0 + 0.6, 0.4, 0.25, fr)
+        box(0, depth - 0.05, wz1, wx1 - wx0 + 0.6, 0.4, 0.25, fr)
+        for xx in (wx0 - 0.15, 0, wx1 + 0.15):
+            box(xx, depth - 0.05, wz0, 0.25, 0.4, wz1 - wz0, fr)
+        if backdrop:  # what you see through the window
+            skyc = "0b1020" if night else "bfe0ff"
+            box(0, depth + 14, -2, 60, 0.3, 30, col(skyc, 0.9, emit=skyc, es=(0.4 if night else 2.2)), shadows=False)
+            box(0, depth + 3, -0.3, 30, 8, 0.3, col("6f9a4a" if not night else "1d2a1a", 0.95))
+            if not night:
+                tree(-4, depth + 8, 1.2, random.Random(4))
+                tree(5, depth + 9, 1.4, random.Random(5))
+    else:
+        box(0, depth + 0.25, 0, 2 * half, 0.5, hgt, wall)
+
+
+def set_room(spec, night, dark):
+    v = spec.get("variant", "living")
+    rng = random.Random(spec.get("seed", 1) * 13 + 3)
+    if v == "bedroom":
+        wall = col("cdb8e6", 0.9)
+        floor = col("b08a62", 0.7)
+    elif v == "kitchen":
+        wall = col("cfe8dc", 0.9)
+        floor = col("d9d2c4", 0.5)
+    else:
+        wall = col("ead9b8", 0.9)
+        floor = col("9a6e48", 0.6)
+    room_shell(wall, floor, night)
+    lamp_on = night
+    if v == "bedroom":
+        box(-5.5, 3.0, 0, 5.5, 4.2, 1.4, col("6b4a3a", 0.8))  # bed frame x -8.25..-2.75, y 0.9..5.1
+        box(-5.5, 3.0, 1.4, 5.3, 4.0, 0.55, col("f2f2f2", 0.9))  # mattress top at 1.95
+        box(-5.5, 3.3, 1.95, 5.4, 3.4, 0.25, col("ff8fc4", 0.9))  # blanket
+        box(-5.5, 5.0, 0, 5.5, 0.4, 4.0, col("6b4a3a", 0.8))  # headboard
+        box(-6.8, 4.4, 2.0, 1.8, 1.0, 0.5, col("ffffff", 0.9))  # pillow
+        box(5.5, 5.0, 0, 4.5, 1.8, 2.6, col("e8e2d8", 0.6))  # desk
+        box(5.5, 5.3, 2.6, 2.0, 0.3, 1.4, col("1c1c22", 0.3, emit="7fb2ff", es=(3.0 if night else 0.8)))  # monitor
+        box(5.6, 3.6, 0, 1.6, 1.6, 1.7, col("ff6fa8", 0.7))  # chair
+        for px, pc in ((-6.5, "ffcf4a"), (-3.4, "4ac8ff"), (7.8, "8aff7a")):
+            box(px, 5.88, 6.5, 2.0, 0.08, 2.6, col(pc, 0.8))
+        box(8.5, 4.8, 0, 1.2, 1.2, 4.5, col("e6dcc8", 0.7))  # lamp stand
+        box(8.5, 4.8, 4.5, 1.6, 1.6, 1.2, col("fff3c8", 0.5, emit="ffd890", es=(8.0 if lamp_on else 0.3)))
+        if lamp_on:
+            point_light(8.0, 4.2, 5.2, 14 if dark else 35, "ffcf8f", radius=18, shadows=True)
+    elif v == "kitchen":
+        box(0, 5.0, 0, 18, 1.8, 3.0, col("f4f1ea", 0.5))  # counters
+        box(0, 5.0, 3.0, 18.4, 2.0, 0.25, col("3a3d44", 0.3))
+        box(-7.5, 4.6, 0, 3.0, 2.4, 9.0, col("dfe5ea", 0.25))  # fridge
+        for k in range(-3, 4):
+            box(k * 2.4 + 1, 5.6, 7.5, 2.2, 0.8, 2.5, col("a8d4c0", 0.6))  # cabinets
+        box(3.0, 1.5, 0, 4.0, 2.4, 2.4, col("8a6448", 0.6))  # table
+    else:  # living room
+        sofa = col(rng.choice(["3f6fb5", "b5533f", "4f8a5a", "7a5ab5"]), 0.9)
+        box(-1.5, 4.6, 0, 7.0, 2.2, 1.6, sofa)
+        box(-1.5, 5.5, 1.6, 7.0, 0.6, 2.0, sofa)
+        for sx in (-5.2, 2.2):
+            box(sx, 4.6, 1.6, 0.6, 2.2, 0.9, sofa)
+        box(6.5, 5.3, 0, 4.4, 1.2, 2.2, col("5a3f2a", 0.7))  # tv stand
+        box(6.5, 5.5, 2.2, 4.2, 0.25, 2.5, col("111114", 0.2, emit="3a5a8a", es=0.6))  # tv
+        box(-1.5, 1.5, 0.0, 9.0, 6.0, 0.06, col(rng.choice(["c9a27a", "a9b8c9", "c98a8a"]), 0.95))  # rug
+        box(-8.5, 5.0, 0, 1.4, 1.4, 1.6, col("b5683f", 0.8))  # plant pot
+        block("Sphere", (-8.5, 5.0, 2.8), (2.4, 2.4, 2.6), col("3f7a3a", 0.9))
+        for px, pc in ((-6.2, "e0a020"), (4.6, "2f9ed6")):
+            box(px, 5.88, 6.2, 2.4, 0.08, 1.8, col(pc, 0.8))
+        box(8.4, 3.0, 0, 1.0, 1.0, 5.0, col("2b2b2b", 0.5))
+        box(8.4, 3.0, 5.0, 1.8, 1.8, 1.0, col("fff3c8", 0.5, emit="ffd890", es=(8.0 if lamp_on else 0.5)))
+        if lamp_on:
+            point_light(8.0, 2.6, 5.4, 30, "ffcf8f", radius=18)
+    if night:
+        rect_light(0, 5.4, 5.5, 18 if not dark else 8, 4, 4, "8fa8ff", pitch=-15, yaw=180)
+    # ceiling lights
+    for lx in (-4.5, 4.5):
+        box(lx, 0.5, 11.85, 3.0, 3.0, 0.15, col("fffaf0", 0.5, emit="fff4e0", es=(4.0 if not dark else 0.2)), shadows=False)
+        if not (night and dark):
+            rect_light(lx, 0.5, 11.7, 6 if night else 14, 3, 3, "fff1dd")
+
+
+def set_school(spec, night, dark):
+    rng = random.Random(spec.get("seed", 1) * 17 + 5)
+    wall = col("e6e2d6", 0.9)
+    floor = col("cfcac0", 0.35)
+    room_shell(wall, floor, night, depth=5.0, half=16.0, hgt=11.0, window=False)
+    c1, c2 = rng.choice([("2e6fbf", "c0392b"), ("2f8a5a", "e0a020"), ("5a4fc7", "2e9ec2")])
+    x = -15.2
+    k = 0
+    while x < 15:
+        if k % 9 == 4:  # classroom door
+            box(x + 1.4, 4.75, 0, 3.0, 0.3, 7.5, col("8a5a3a", 0.7))
+            box(x + 1.4, 4.6, 4.5, 1.4, 0.1, 2.0, col("bfe0ff", 0.1, emit="bfe0ff", es=0.8))
+            x += 3.6
+        else:
+            c = c1 if (k // 3) % 2 == 0 else c2
+            box(x + 0.7, 4.6, 0, 1.36, 0.8, 6.6, col(c, 0.45))
+            for vz in (5.4, 5.7, 6.0):
+                box(x + 0.7, 4.17, vz, 0.8, 0.05, 0.08, col("1c1c1c", 0.5))
+            box(x + 1.1, 4.16, 3.3, 0.1, 0.06, 0.5, col("c0c0c0", 0.2))
+            x += 1.42
+        k += 1
+    for px, pc in ((-9, "ffcf4a"), (6, "ff6fa8"), (12, "6fd3ff")):
+        box(px, 4.9, 7.6, 2.6, 0.1, 1.8, col(pc, 0.8))
+    box(0, 4.9, 7.4, 7.0, 0.1, 2.2, col("f4f1ea", 0.8))  # banner
+    for lx in (-9, -3, 3, 9):
+        box(lx, -1.0, 10.85, 3.5, 1.2, 0.12, col("ffffff", 0.5, emit="f0f6ff", es=6.0), shadows=False)
+        rect_light(lx, -1.0, 10.7, 12, 3.5, 1.2, "f0f6ff")
+
+
+def set_void(spec, night, dark):
+    v = spec.get("variant", "")
+    box(0, 0, -0.3, 200, 200, 0.3, col("101014", 0.6))
+    a = EAS.spawn_actor_from_class(unreal.SpotLight, V(0, -4, 18), Rot(pitch=-70, yaw=0))
+    setp(a.light_component, "intensity", 600)
+    setp(a.light_component, "light_color", C8("ff6a5a" if v == "red" else "ffffff"))
+    setp(a.light_component, "outer_cone_angle", 28, quiet=True)
+
+
+def build_set(spec):
+    s = spec.get("set", "town")
+    t = spec.get("time", "day")
+    night = t == "night"
+    dark = "dark" in spec.get("fx", [])
+    indoor = s in ("room", "school", "store", "mansion", "cabin", "lab", "cave")
+    sun = environment(t, indoor and s != "void", dark, "fog" in spec.get("fx", []))
+    if s == "room":
+        set_room(spec, night, dark)
+    elif s == "school":
+        set_school(spec, night, dark)
+    elif s == "void":
+        set_void(spec, night, dark)
+    else:
+        if s != "town":
+            warn("set '%s' not built in Unreal yet - using town" % s)
+        set_town(spec, night)
+    return indoor
+
+
+# ============================================================ props
+def prop_cake(x, y, z=None, s=1.0, candles=8, **_):
+    tz = 2.35 if z is None else z
+    box(x, y, 0, 4.2, 2.0, tz, col("8a6448", 0.6))  # table under it
+    cyl(x, y, tz, 2.2 * s, 0.12, col("f2f2f2", 0.4))
+    cyl(x, y, tz + 0.12, 1.9 * s, 0.75 * s, col("ff9ec8", 0.6))
+    cyl(x, y, tz + 0.87 * s, 1.5 * s, 0.6 * s, col("fff4f8", 0.6))
+    n = min(int(candles), 16)
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        cx, cy = x + math.cos(a) * 0.55 * s, y + math.sin(a) * 0.55 * s
+        cyl(cx, cy, tz + 1.47 * s, 0.08, 0.4, col(["4ac8ff", "ffcf4a", "8aff7a"][k % 3], 0.5), shadows=False)
+        block("Sphere", (cx, cy, tz + 1.95 * s), (0.12, 0.12, 0.2), col("ffb347", 0.3, emit="ffb347", es=40.0), shadows=False)
+    point_light(x, y, tz + 2.6, 12, "ffb070", radius=8)
+
+
+def prop_table(x, y, **_):
+    box(x, y, 2.1, 4.4, 3.0, 0.25, col("8a6448", 0.6))
+    for dx in (-1.9, 1.9):
+        for dy in (-1.2, 1.2):
+            box(x + dx, y + dy, 0, 0.3, 0.3, 2.1, col("6a4a32", 0.7))
+
+
+def prop_phone(x, y, z=2.35, buzz=False, **_):
+    p = box(x, y, z, 0.9, 1.8, 0.1, col("15151a", 0.2), label="Phone")
+    scr = box(x, y, z + 0.1, 0.8, 1.6, 0.02, col("111111", 0.2, emit="9ad0ff", es=4.0), label="PhoneScreen", shadows=False)
+    attach(scr, p)
+    for k in range(4):  # notification bubbles
+        n = box(x, y + 0.55 - k * 0.32, z + 0.13, 0.7, 0.24, 0.01, col("ffffff", 0.3, emit="ffffff", es=3.0), shadows=False)
+        attach(n, p)
+    p.set_actor_rotation(Rot(yaw=-15), False)
+    if buzz:
+        PROPS_ANIM.append(("buzz", p))
+    return p
+
+
+def prop_truck(x, y, drive=0.0, **_):
+    root = empty(V(x, y, 0), "Truck")
+    parts = []
+    white = col("f2f0ea", 0.5)
+    parts.append(box(x - 1.5, y, 1.0, 12.0, 5.2, 6.4, white))                      # cargo box
+    parts.append(box(x - 1.5, y - 2.62, 3.2, 10.0, 0.06, 1.2, col("e8742c", 0.5)))  # side stripe
+    parts.append(box(x - 1.5, y - 2.63, 1.9, 10.0, 0.06, 0.4, col("2b5fb8", 0.5)))
+    parts.append(box(x + 6.2, y, 1.0, 3.4, 5.0, 4.2, col("d64545", 0.4)))          # cab
+    parts.append(box(x + 7.0, y, 3.0, 1.6, 4.6, 1.8, col("2a3440", 0.1)))          # windscreen
+    parts.append(box(x - 1.5, y, 0.6, 15.0, 4.6, 0.5, col("2b2b2b", 0.7)))         # chassis
+    for wx in (-5.5, -3.2, 6.0):
+        for wy in (-2.4, 2.4):
+            parts.append(block("Cylinder", (x + wx, y + wy, 1.0), (2.0, 2.0, 0.9), col("161616", 0.9), rot=(90, 0, 0)))
+    for p_ in parts:
+        attach(p_, root)
+    if drive:
+        PROPS_ANIM.append(("drive", root, float(drive)))
+    return root
+
+
+def prop_boxes(x, y, n=6, **_):
+    rng = random.Random(int(x * 10 + y))
+    cb = col("c08a50", 0.85)
+    tape = col("e6d2a0", 0.6)
+    k = 0
+    for i in range(n):
+        bx = x + (i % 3) * 1.7 + rng.uniform(-0.2, 0.2)
+        by = y + (i // 3) * 1.7
+        h = rng.uniform(1.2, 1.7)
+        box(bx, by, 0, 1.5, 1.5, h, cb, rot=(0, 0, rng.uniform(-12, 12)))
+        box(bx, by, h - 0.02, 0.35, 1.52, 0.04, tape)
+        if i % 2 == 0:
+            box(bx + 0.1, by, h, 1.2, 1.2, 1.1, cb, rot=(0, 0, rng.uniform(-20, 20)))
+
+
+CUR = {}
+PROPS = {"truck": prop_truck, "boxes": prop_boxes, "cake": prop_cake, "table": prop_table, "phone": prop_phone}
+PROPS_ANIM = []
+
+
+# ============================================================ characters
+SKIN = "f2c49a"
+
+
+class Rig:
+    pass
+
+
+def build_char(cid, outfit, ch, k):
+    o = dict(outfit)
+    o.update(ch.get("outfit", {}))
+    if o.get("silhouette"):
+        blk = "0a0a0e"
+        for k_ in ("skin", "shirt", "jacket", "pants", "shoes", "hat_color"):
+            o[k_] = blk
+        o["hair"] = blk if o.get("hair_style", "short") != "bald" else None
+        o["top"] = "tshirt"
+    rig = Rig()
+    rig.id = cid
+    sc = float(ch.get("scale", 1.0))
+    skin = col(o.get("skin", SKIN), 0.6)
+    top = o.get("top", "tshirt")
+    shirt = col(o.get("shirt", "3b6fd6"), 0.8)
+    jacket = col(o.get("jacket", o.get("shirt", "3b6fd6")), 0.8) if top in ("jacket", "hoodie", "suit") else shirt
+    pants = col(o.get("pants", "333344"), 0.85)
+    shoes = col(o.get("shoes", "2a2a2a"), 0.6)
+    L = "%s%d_" % (cid, k)
+    root = empty(unreal.Vector(0, 0, 0), L + "Root")
+    rig.root = root
+    U = S  # 1 stud
+    legs = {}
+    for side in (-1, 1):  # side -1 = character's right (screen left), side +1 = character's left
+        piv = empty(unreal.Vector(0, side * 0.5 * U, 2 * U), L + "Hip%d" % side)
+        attach(piv, root)
+        lg = block("Cube", (0, side * 0.5 * U, U), (U * 0.98, U * 0.98, 2 * U), pants, raw=True)
+        sh = block("Cube", (0, side * 0.5 * U, 0.12 * U), (U * 1.02, U * 1.0, 0.24 * U), shoes, raw=True)
+        attach(lg, piv)
+        attach(sh, piv)
+        legs[side] = piv
+    torso = block("Cube", (0, 0, 3 * U), (U, 2 * U, 2 * U), jacket, raw=True, label=L + "Torso")
+    attach(torso, root)
+    if top in ("jacket", "hoodie"):
+        stripe = block("Cube", (-0.52 * U, 0, 3 * U), (2, 0.5 * U if top == "jacket" else 0.12 * U, 1.96 * U),
+                       shirt if top == "jacket" else col("ffffff", 0.6), raw=True)
+        attach(stripe, torso)
+        if top == "hoodie":
+            pocket = block("Cube", (-0.52 * U, 0, 2.45 * U), (2, 1.2 * U, 0.5 * U), col(o.get("jacket", o.get("shirt", "888888")), 0.9), raw=True)
+            attach(pocket, torso)
+    if o.get("tie"):
+        t_ = block("Cube", (-0.52 * U, 0, 3.2 * U), (2, 0.22 * U, 1.3 * U), col(o["tie"], 0.5), raw=True)
+        attach(t_, torso)
+    if top == "dress":
+        sk = block("Cube", (0, 0, 1.6 * U), (1.3 * U, 2.3 * U, 0.9 * U), shirt, raw=True)
+        attach(sk, root)
+    arms = {}
+    for side in (-1, 1):
+        piv = empty(unreal.Vector(0, side * 1.5 * U, 3.85 * U), L + "Shoulder%d" % side)
+        attach(piv, root)
+        arm = block("Cube", (0, side * 1.5 * U, 3 * U), (U * 0.98, U * 0.98, 2 * U), jacket if top != "tshirt" else shirt, raw=True)
+        attach(arm, piv)
+        if top in ("tshirt", "dress", "overalls"):  # skin forearm
+            fa = block("Cube", (0, side * 1.5 * U, 2.45 * U), (U * 1.0, U * 1.0, 0.9 * U), skin, raw=True)
+            attach(fa, piv)
+        hand = block("Cube", (0, side * 1.5 * U, 2.06 * U), (U * 1.01, U * 1.01, 0.14 * U), skin, raw=True)
+        attach(hand, piv)
+        arms[side] = piv
+    neck = empty(unreal.Vector(0, 0, 4 * U), L + "Neck")
+    attach(neck, root)
+    hs = 1.2 * U
+    hz = 4 * U + hs / 2 + 0.5
+    head = block("Cube", (0, 0, hz), (hs, hs * 1.05, hs), skin, raw=True, label=L + "Head")
+    attach(head, neck)
+    rig.head = head
+    hair = o.get("hair")
+    hstyle = o.get("hair_style", "short")
+    if hair and hstyle != "bald" and not o.get("hood"):
+        hm = col(hair, 0.85)
+        parts = [((2, 0, hz + hs / 2 + 2.5), (hs * 1.08, hs * 1.12, 6)),               # top
+                 ((-hs / 2 + 1.5, 0, hz + hs / 2 - 3), (5, hs * 1.12, 8)),              # fringe
+                 ((hs * 0.2, 0, hz + 2), (hs * 0.7, hs * 1.14, hs * 0.75))]             # sides/back
+        if hstyle in ("long", "ponytail"):
+            parts.append(((hs * 0.38, 0, hz - hs * 0.55), (hs * 0.35, hs * 1.12, hs * 1.3)))
+        if hstyle == "long":
+            for sd in (-1, 1):
+                parts.append(((0, sd * hs * 0.56, hz - hs * 0.25), (hs * 0.75, 5, hs * 1.05)))
+        if hstyle == "bun":
+            parts.append(((hs * 0.62, 0, hz + hs * 0.32), (hs * 0.36, hs * 0.38, hs * 0.38)))
+        if hstyle == "ponytail":
+            parts.append(((hs * 0.62, 0, hz - hs * 0.1), (hs * 0.3, hs * 0.3, hs * 0.9)))
+        if hstyle == "spiky":
+            for sx in (-1, 0, 1):
+                parts.append(((0, sx * hs * 0.3, hz + hs * 0.7), (hs * 0.3, hs * 0.25, hs * 0.35)))
+        for (px, py, pz), sz in parts:
+            hb = block("Cube", (px, py, pz), sz, hm, raw=True)
+            attach(hb, neck)
+    if o.get("hood"):
+        hm = col(o.get("jacket", o.get("shirt", "333333")), 0.9)
+        for (px, py, pz), sz in [((hs * 0.15, 0, hz + hs * 0.56), (hs * 1.2, hs * 1.25, 6)),
+                                 ((hs * 0.56, 0, hz), (6, hs * 1.25, hs * 1.15)),
+                                 ((0, hs * 0.58, hz), (hs * 1.15, 5, hs * 1.15)),
+                                 ((0, -hs * 0.58, hz), (hs * 1.15, 5, hs * 1.15))]:
+            hb = block("Cube", (px, py, pz), sz, hm, raw=True)
+            attach(hb, neck)
+    hat = o.get("hat")
+    if hat == "cap":
+        hc = col(o.get("hat_color", "d64545"), 0.8)
+        for (px, py, pz), sz in [((1, 0, hz + hs / 2 + 3), (hs * 1.1, hs * 1.12, 7)), ((-hs * 0.62, 0, hz + hs / 2 + 0.5), (hs * 0.55, hs * 0.9, 2))]:
+            hb = block("Cube", (px, py, pz), sz, hc, raw=True)
+            attach(hb, neck)
+    elif hat == "beanie":
+        hb = block("Cube", (1, 0, hz + hs / 2 + 3), (hs * 1.1, hs * 1.12, 10), col(o.get("hat_color", "222222"), 0.9), raw=True)
+        attach(hb, neck)
+    if o.get("glasses"):
+        g = block("Cube", (-hs / 2 - 0.8, 0, hz + 3), (1, hs * 0.85, 4), col("111111", 0.3), raw=True)
+        attach(g, neck)
+    # face planes (one per expression variant, hidden ones pushed inside the head)
+    rig.face_front = unreal.Vector(-hs / 2 - 0.35, 0, hs / 2 + 0.5)   # relative to neck
+    rig.face_hidden = unreal.Vector(-hs / 2 + 4.0, 0, hs / 2 + 0.5)
+    rig.faces = {}
+    rig.face_size = hs * 0.96
+    rig.neck, rig.arms, rig.legs, rig.torso, rig.scale = neck, arms, legs, torso, sc
+    rig.glow = 1.2 if ch.get("glow") else 0.0
+    rig.silhouette = bool(o.get("silhouette"))
+    return rig
+
+
+def face_plane(rig, name):
+    if name in rig.faces:
+        return rig.faces[name]
+    if not os.path.exists(os.path.join(ASSETS, "faces_rot", name + ".png")):
+        base = name.replace("_blink", "").replace("_talk", "")
+        if name != base:
+            return face_plane(rig, base)
+        warn("face %s missing - using smile" % name)
+        return face_plane(rig, "smile")
+    glow = rig.glow or (1.0 if name.startswith(("blank", "creepy_blank", "angry_glow")) else (0.18 if CUR.get("night") else 0.0))
+    a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0), Rot(pitch=90))
+    c = a.static_mesh_component
+    c.set_mobility(unreal.ComponentMobility.MOVABLE)
+    c.set_static_mesh(mesh("Plane"))
+    c.set_material(0, face_mi(name, glow))
+    c.set_editor_property("cast_shadow", False)
+    a.set_actor_scale3d(unreal.Vector(rig.face_size / 100.0, rig.face_size / 100.0, 1))
+    a.attach_to_actor(rig.neck, "", unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.KEEP_WORLD,
+                      unreal.AttachmentRule.KEEP_WORLD, False)
+    a.set_actor_relative_location(rig.face_hidden, False, False)
+    a.set_actor_relative_rotation(Rot(pitch=90), False, False)
+    if name.split("_blink")[0].split("_talk")[0] in ("blank", "creepy_blank", "angry_glow"):
+        gh = (rig.spec.get("glow") or ("ff3030" if name.startswith("angry") else ("e8fbff" if getattr(rig, "silhouette", False) else "7ffcff"))).lstrip("#")
+        sc = rig.face_size / 100.0
+        for sd in (-1, 1):
+            e = EAS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0), Rot())
+            ec = e.static_mesh_component
+            ec.set_mobility(unreal.ComponentMobility.MOVABLE)
+            ec.set_static_mesh(mesh("Sphere"))
+            ec.set_material(0, col(gh, 0.2, emit=gh, es=40.0))
+            ec.set_editor_property("cast_shadow", False)
+            e.attach_to_actor(a, "", unreal.AttachmentRule.SNAP_TO_TARGET, unreal.AttachmentRule.SNAP_TO_TARGET,
+                              unreal.AttachmentRule.KEEP_WORLD, False)
+            e.set_actor_relative_location(unreal.Vector(9, sd * 19, 1.5), False, False)
+            e.set_actor_relative_scale3d(unreal.Vector(0.075 / sc, 0.045 / sc, 0.02))
+    rig.faces[name] = a
+    return a
+
+
+# ============================================================ animation keys
+class Track:
+    """collects keys for one actor: loc/rot per frame (relative to parent). Missing channels use rest values."""
+
+    def __init__(self, actor, rest_loc, rest_rot=(0, 0, 0)):
+        self.actor, self.rest_loc, self.rest_rot = actor, rest_loc, rest_rot
+        self.keys = {}
+        self.const = False
+
+    def key(self, f, loc=None, rot=None):
+        f = int(round(f))
+        lo, ro = self.keys.get(f, (None, None))
+        self.keys[f] = (loc if loc is not None else lo, rot if rot is not None else ro)
+
+
+def rest_tracks(rig):
+    U = S
+    t = {"root": Track(rig.root, None), "neck": Track(rig.neck, (0, 0, 4 * U))}
+    for sd in (-1, 1):
+        t["arm%d" % sd] = Track(rig.arms[sd], (0, sd * 1.5 * U, 3.85 * U))
+        t["leg%d" % sd] = Track(rig.legs[sd], (0, sd * 0.5 * U, 2 * U))
+    return t
+
+
+def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
+    """keyframe one action between frames f0..f1 (60 fps). Rotations are (roll, pitch, yaw) degrees.
+    Arm/leg pivots: pitch -90 = forward, roll -90*side = sideways out; neck pitch + = look down."""
+    U = S
+    R_, Lf = T["arm-1"], T["arm1"]   # character's right / left arm
+    rnd = random.Random(k * 31 + f0)
+    span = max(1, f1 - f0)
+
+    def arms(f, r, l):
+        R_.key(f, rot=r)
+        Lf.key(f, rot=l)
+
+    def head(f, pitch=0, yaw_=0, roll=0):
+        T["neck"].key(f, rot=(roll, pitch, yaw_))
+
+    def bob(f, dz, dx=0.0, pitch=0.0, dy=0.0):
+        T["root"].key(f, loc=(start[0] + dx, start[1] + dy, start[2] + dz), rot=(0, pitch, yaw))
+
+    if name in ("walk", "run"):
+        per = 24 if name == "run" else 32
+        amp = 45 if name == "run" else 28
+        tgt = to or start
+        f = f0
+        while f <= f1:
+            ph = math.sin(2 * math.pi * (f - f0) / per)
+            u = (f - f0) / span
+            T["root"].key(f, loc=(start[0] + (tgt[0] - start[0]) * u, start[1] + (tgt[1] - start[1]) * u,
+                                  start[2] + abs(ph) * (0.18 if name == "run" else 0.08) * U), rot=(0, 6 if name == "run" else 2, yaw))
+            T["leg-1"].key(f, rot=(0, amp * ph, 0))
+            T["leg1"].key(f, rot=(0, -amp * ph, 0))
+            arms(f, (0, -amp * ph * 0.9, 0), (0, amp * ph * 0.9, 0))
+            f += per // 4
+        return
+    if name == "wave":
+        arms(f0, (0, 0, 0), (0, 0, 0))
+        f = f0 + 10
+        i = 0
+        while f < f1:
+            arms(f, (150 + (12 if i % 2 else -12), 0, 0), (0, 0, 0))   # right arm (side -1) out: roll +
+            f += 12
+            i += 1
+        head(f0, 0, 0, -6)
+        bob(f0, 0)
+        return
+    if name == "point":
+        arms(f0, (0, 0, 0), (0, 0, 0))
+        arms(f0 + 10, (0, -88, -8), (0, -5, 0))
+        arms(f1, (0, -86, -8), (0, -5, 0))
+        head(f0 + 10, -3, 0)
+        return
+    if name == "arms_up":
+        arms(f0, (0, 0, 0), (0, 0, 0))
+        f = f0 + 10
+        i = 0
+        while f <= f1:
+            w = 8 if i % 2 else -8
+            arms(f, (160 + w, 0, 0), (-160 + w, 0, 0))
+            f += 14
+            i += 1
+        head(f0 + 10, -12)
+        return
+    if name == "cheer":
+        f = f0
+        i = 0
+        while f <= f1:
+            up = i % 2 == 0
+            arms(f, (165 if up else 140, 0, 0), (-165 if up else -140, 0, 0))
+            bob(f, 0.45 * U if up else 0)
+            f += 10
+            i += 1
+        head(f0, -10)
+        return
+    if name in ("jump",):
+        f = f0
+        while f + 40 <= f1 + 1:
+            bob(f, 0)
+            bob(f + 20, 1.6 * U)
+            bob(f + 40, 0)
+            arms(f + 20, (150, 0, 0), (-150, 0, 0))
+            arms(f + 40, (20, 0, 0), (-20, 0, 0))
+            f += 44
+        return
+    if name in ("scared", "nervous"):
+        a = 1.2 if name == "scared" else 0.6
+        f = f0
+        i = 0
+        while f <= f1:
+            bob(f, 0, dy=(a if i % 2 else -a))
+            f += 3
+            i += 1
+        if name == "scared":
+            arms(f0 + 8, (25, -120, 0), (-25, -120, 0))
+            arms(f1, (25, -125, 0), (-25, -125, 0))
+            head(f0 + 8, 8)
+        else:
+            arms(f0 + 8, (8, -35, 10), (-8, -35, -10))
+            for j, f in enumerate(range(f0 + 8, f1, 24)):
+                head(f, 4, (12 if j % 2 else -12))
+        return
+    if name == "sit":
+        bob(f0, -0.05 * U)
+        for sd in (-1, 1):
+            T["leg%d" % sd].key(f0, rot=(0, -88, 0))
+        arms(f0, (0, -22, 0), (0, -22, 0))
+        return
+    if name == "look":
+        head(f0, 0, 0)
+        head(f0 + span * 0.3, -2, 35)
+        head(f0 + span * 0.65, -2, -35)
+        head(f1, 0, 0)
+        return
+    if name == "fall":
+        bob(f0, 0)
+        T["root"].key(min(f1, f0 + 20), loc=(start[0], start[1] + 0.5 * U, start[2]), rot=(0, -80, yaw))
+        return
+    if name in ("sad", "cry"):
+        bob(f0, 0, pitch=4)
+        head(f0, 22)
+        if name == "cry":
+            arms(f0 + 10, (-20, -150, 0), (20, -150, 0))
+            for j, f in enumerate(range(f0 + 10, f1, 8)):
+                bob(f, (0.03 * U if j % 2 else 0), pitch=6)
+        else:
+            arms(f0, (0, 4, 0), (0, 4, 0))
+        return
+    if name == "shocked":
+        bob(f0, 0)
+        bob(f0 + 8, 0.35 * U, dx=0.25 * U, pitch=-6)
+        bob(f0 + 18, 0, dx=0.3 * U, pitch=-3)
+        arms(f0, (0, 0, 0), (0, 0, 0))
+        arms(f0 + 8, (60, -30, 0), (-60, -30, 0))
+        arms(f1, (55, -25, 0), (-55, -25, 0))
+        head(f0 + 8, -12)
+        return
+    if name == "facepalm":
+        arms(f0 + 10, (-25, -150, 0), (0, 0, 0))
+        head(f0 + 10, 20)
+        return
+    if name == "shrug":
+        for j, f in enumerate(range(f0, f1, 30)):
+            up = j % 2 == 0
+            arms(f, (30 if up else 12, -40 if up else -10, 0), (-30 if up else -12, -40 if up else -10, 0))
+            head(f, 0, 0, 10 if up else 0)
+        return
+    if name == "angry":
+        bob(f0, 0, pitch=5)
+        for j, f in enumerate(range(f0, f1, 6)):
+            arms(f, (12 + (4 if j % 2 else 0), 0, 0), (-12 - (4 if j % 2 else 0), 0, 0))
+        head(f0, 6)
+        return
+    if name == "think":
+        arms(f0 + 10, (-20, -140, 0), (0, -30, 0))
+        head(f0 + 10, -6, 12, 8)
+        head(f1, -8, 8, 10)
+        return
+    if name == "laugh":
+        arms(f0, (0, -35, 0), (0, -35, 0))
+        for j, f in enumerate(range(f0, f1, 8)):
+            head(f, -14 if j % 2 else -6)
+            bob(f, 0.05 * U if j % 2 else 0)
+        return
+    if name == "hug":
+        arms(f0, (0, 0, 0), (0, 0, 0))
+        arms(f0 + 14, (-25, -80, 0), (25, -80, 0))
+        arms(f1, (-28, -82, 0), (28, -82, 0))
+        return
+    if name == "talk":
+        for j, f in enumerate(range(f0, f1, 20)):
+            a = -25 - 25 * rnd.random()
+            if j % 2:
+                arms(f, (0, a, 0), (0, -5, 0))
+            else:
+                arms(f, (0, -5, 0), (0, a, 0))
+            head(f, (4 if j % 2 else -2), rnd.uniform(-8, 8))
+        return
+    # idle
+    for j, f in enumerate(range(f0, f1 + 1, 45)):
+        bob(f, (0.02 * U if j % 2 else 0))
+        arms(f, (0, (3 if j % 2 else -2), 0), (0, (-2 if j % 2 else 3), 0))
+
+
+def face_states(nf, face, face_to, face_at, talk, blink, seed):
+    r = random.Random(seed)
+    sw = int(nf * face_at) if face_to else nf + 1
+    if talk is True:
+        talk = (0.05, 0.92)
+    glowy = {"blank", "creepy_blank", "angry_glow", "cool"}
+    blinks = set()
+    f = r.randint(30, 120)
+    while f < nf:
+        for q in range(8):
+            blinks.add(f + q)
+        f += r.randint(130, 250)
+    out = []
+    for fr in range(nf):
+        base = face if fr < sw else face_to
+        v = base
+        if talk and talk[0] * nf <= fr <= talk[1] * nf and ((fr // 8) % 2 == 0):
+            v = base + "_talk"
+        elif blink and fr in blinks and base not in glowy:
+            v = base + "_blink"
+        out.append(v)
+    return out
+
+
+# ============================================================ sequencer helpers
+def channels(sec):
+    for fn in ("get_all_channels", "get_channels"):
+        f = getattr(sec, fn, None)
+        if f:
+            try:
+                return f()
+            except TypeError:
+                pass
+    raise RuntimeError("no channels")
+
+
+_INTERP = {"ok": None}
+
+
+def add_key(ch, f, v, constant=False):
+    if constant and _INTERP["ok"] is not False:
+        try:
+            ch.add_key(unreal.FrameNumber(int(f)), float(v), 0.0, unreal.MovieSceneTimeUnit.DISPLAY_RATE,
+                       unreal.MovieSceneKeyInterpolation.CONSTANT)
+            _INTERP["ok"] = True
+            return
+        except Exception as e:
+            if _INTERP["ok"] is None:
+                warn("constant keys unsupported (%s) - using step pairs" % e)
+            _INTERP["ok"] = False
+    ch.add_key(unreal.FrameNumber(int(f)), float(v))
+
+
+def write_track(seq, tr, nf, scale=(1, 1, 1)):
+    if not tr.keys:
+        return
+    b = seq.add_possessable(tr.actor)
+    t = b.add_track(unreal.MovieScene3DTransformTrack)
+    sec = t.add_section()
+    sec.set_range(0, nf)
+    ch = channels(sec)
+    last_loc = tr.rest_loc
+    last_rot = tr.rest_rot
+    frames = sorted(tr.keys)
+    for f in frames:
+        lo, ro = tr.keys[f]
+        lo = lo if lo is not None else last_loc
+        ro = ro if ro is not None else last_rot
+        last_loc, last_rot = lo, ro
+        vals = list(lo) + [ro[0], ro[1], ro[2]] + list(scale)
+        for i, v in enumerate(vals):
+            add_key(ch[i], max(0, min(nf, f)), v, tr.const)
+    return b
+
+
+def write_face_track(seq, actor, nf, vis_frames, front, hidden, scale):
+    """vis_frames: list of (frame, visible) changes"""
+    b = seq.add_possessable(actor)
+    t = b.add_track(unreal.MovieScene3DTransformTrack)
+    sec = t.add_section()
+    sec.set_range(0, nf)
+    ch = channels(sec)
+    prev = None
+    for f, vis in vis_frames:
+        p = front if vis else hidden
+        vals = [p.x, p.y, p.z, 0, 90, 0, scale, scale, 1]
+        if _INTERP["ok"] is False and prev is not None and f > 0:   # hold previous value until this frame
+            pp = front if prev else hidden
+            for i, v in enumerate([pp.x, pp.y, pp.z, 0, 90, 0, scale, scale, 1]):
+                ch[i].add_key(unreal.FrameNumber(int(f) - 1), float(v))
+        for i, v in enumerate(vals):
+            add_key(ch[i], f, v, True)
+        prev = vis
+
+
+# ============================================================ camera
+SHOTS = {"wide": (21, 8, 26, 3.2), "medium": (15, 5.5, 32, 3.6), "closeup": (7.5, 5.0, 40, 4.7),
+         "low": (12, 1.4, 26, 4.2), "high": (13, 17, 30, 1.0), "extreme_closeup": (4.5, 4.8, 45, 4.7)}
+
+
+def cam_pos(f, d, h, yaw):
+    a = math.radians(yaw)
+    return (f[0] + math.sin(a) * d, f[1] - math.cos(a) * d, h)
+
+
+def build_camera(spec, nf, chars, indoor, paths):
+    c = spec.get("camera", {})
+    kind = c.get("shot", "medium")
+    move = c.get("move", "push")
+    dutch = float(c.get("dutch", 0))
+    cam = EAS.spawn_actor_from_class(unreal.CineCameraActor, V(0, -10, 5), Rot())
+    cam.set_actor_label("ShotCam")
+    cc = cam.get_cine_camera_component()
+    fb = cc.get_editor_property("filmback")
+    fb.set_editor_property("sensor_width", 20.25)
+    fb.set_editor_property("sensor_height", 36.0)
+    cc.set_editor_property("filmback", fb)
+    focus = EAS.spawn_actor_from_class(unreal.StaticMeshActor, V(0, 0, 4), Rot())
+    focus.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    focus.set_actor_label("FocusTarget")
+    keys = []  # (frame, cam_story_pos, target_story_pos)
+    if kind in ("insert", "pov"):
+        if kind == "insert":
+            f = c.get("focus", [0, 0, 2])
+            f = (f[0], f[1], f[2] if len(f) > 2 else 2)
+            d = float(c.get("dist", 3.2))
+            a = math.radians(c.get("angle", 0))
+            el = float(c.get("height", 0.6))
+            frm = (f[0] + math.sin(a) * d, f[1] - math.cos(a) * d, f[2] + el)
+            to = f
+            lens = c.get("lens", 35)
+            fstop = 1.4
+        else:
+            on = c.get("on")
+            if on and on in chars:
+                st = paths[on][0]
+                frm = (st[0], st[1] - 0.5, 4.7)
+            else:
+                frm = tuple(c.get("from", [0, -4, 4.6]))
+            to = tuple(c.get("to", [0, 6, 4]))
+            lens = c.get("lens", 24)
+            fstop = 4.0
+        k = {"push": 0.7, "pull": 1.3}.get(move, 0.95)
+        frm1 = tuple(to[i] + (frm[i] - to[i]) * k for i in range(3))
+        if move == "pull":
+            frm, frm1 = tuple(to[i] + (frm[i] - to[i]) * 0.75 for i in range(3)), frm
+        keys = [(0, frm, to), (nf, frm1, to)]
+        if kind == "pov":
+            r = random.Random(5)
+            keys = [(f_, tuple(frm[i] + (frm1[i] - frm[i]) * f_ / nf + (r.uniform(-0.05, 0.05) if i != 1 else 0) for i in range(3)), to)
+                    for f_ in range(0, nf + 1, 12)]
+    else:
+        dist, h, lens, tz = SHOTS.get(kind, SHOTS["medium"])
+        fx, fy = (c.get("focus", [0, 0]) + [0, 0])[:2]
+        on = c.get("on")
+        if on and on in paths:
+            fx, fy = paths[on][0][0], paths[on][0][1]
+            sc = chars[on].scale
+            if kind in ("closeup", "extreme_closeup"):
+                tz *= sc
+        if indoor:
+            if kind == "wide":
+                dist, h, lens = 13, 7, 20
+            dist = min(dist, 13)
+            h = min(h, 9)
+        yaw = float(c.get("angle", 0))
+        d0 = d1 = dist
+        y0 = y1 = yaw
+        h0 = h1 = h
+        f0 = [fx, fy]
+        f1 = [fx, fy]
+        if move == "push":
+            d1 = dist * 0.72
+        elif move == "pull":
+            d0 = dist * 0.72
+        elif move == "orbit":
+            y0, y1 = yaw - 18, yaw + 18
+        elif move == "pan":
+            f0 = [fx - 3, fy]
+            f1 = [fx + 3, fy]
+        elif move == "rise":
+            h1 = h + 5
+        elif move == "drop":
+            h0 = h + 6
+        elif move == "snap":
+            d0 = dist * 1.6
+        elif move in ("hold", "static"):
+            pass
+        else:
+            d1 = dist * 0.96
+        steps = 8
+        for i in range(steps + 1):
+            u = i / steps
+            fr = int(round(u * nf))
+            if move == "snap":
+                us = min(1.0, fr / 12.0)
+                d = d0 + (dist - d0) * (1 - (1 - us) ** 3) if fr <= 12 else dist + (dist * 0.92 - dist) * ((fr - 12) / max(1, nf - 12))
+            else:
+                d = d0 + (d1 - d0) * u
+            yy = y0 + (y1 - y0) * u
+            hh = h0 + (h1 - h0) * u
+            ff = [f0[0] + (f1[0] - f0[0]) * u, f0[1] + (f1[1] - f0[1]) * u]
+            if move == "track" and on in paths:
+                p = paths[on]
+                ff = [p[0][0] + (p[1][0] - p[0][0]) * u, p[0][1] + (p[1][1] - p[0][1]) * u]
+            keys.append((fr, cam_pos(ff, d, hh, yy), (ff[0], ff[1], tz)))
+        if move == "snap":
+            keys.insert(1, (4, cam_pos(f0, d0 + (dist - d0) * 0.6, h0, y0), (fx, fy, tz)))
+            keys.insert(2, (8, cam_pos(f0, d0 + (dist - d0) * 0.9, h0, y0), (fx, fy, tz)))
+            keys = sorted({k_[0]: k_ for k_ in keys}.values())
+        fstop = {"extreme_closeup": 1.4, "closeup": 1.6, "medium": 2.8, "low": 2.8}.get(kind, 6.0)
+    setp(cc, "current_focal_length", float(lens))
+    setp(cc, "current_aperture", float(fstop))
+    try:
+        fs = cc.get_editor_property("focus_settings")
+        fs.set_editor_property("focus_method", unreal.CameraFocusMethod.TRACKING)
+        tfs = fs.get_editor_property("tracking_focus_settings")
+        tfs.set_editor_property("actor_to_track", focus)
+        fs.set_editor_property("tracking_focus_settings", tfs)
+        cc.set_editor_property("focus_settings", fs)
+    except Exception as e:
+        warn("focus: %s" % e)
+    ct = Track(cam, None)
+    ft = Track(focus, None)
+    for fr, cp, tp in keys:
+        r = unreal.MathLibrary.find_look_at_rotation(V(*cp), V(*tp))
+        ct.key(fr, loc=(V(*cp).x, V(*cp).y, V(*cp).z), rot=(dutch, r.pitch, r.yaw))
+        ft.key(fr, loc=(V(*tp).x, V(*tp).y, V(*tp).z), rot=(0, 0, 0))
+    cp0, tp0 = keys[0][1], keys[0][2]
+    cam.set_actor_location(V(*cp0), False, False)
+    r0 = unreal.MathLibrary.find_look_at_rotation(V(*cp0), V(*tp0))
+    cam.set_actor_rotation(Rot(dutch, r0.pitch, r0.yaw), False)
+    return cam, ct, ft, r0
+
+
+def fill_light(rot, t, indoor):
+    a = EAS.spawn_actor_from_class(unreal.DirectionalLight, V(0, -20, 10), Rot(pitch=rot.pitch - 12, yaw=rot.yaw + 15))
+    a.set_actor_label("CameraFill")
+    lc = a.light_component
+    lc.set_mobility(unreal.ComponentMobility.MOVABLE)
+    setp(lc, "intensity", {"night": 1.8}.get(t, 2.2 if indoor else 2.6))
+    setp(lc, "light_color", C8("aab8ff" if t == "night" else "fff1e2"))
+    setp(lc, "cast_shadows", False)
+    setp(lc, "atmosphere_sun_light", False, quiet=True)
+    setp(lc, "affects_world", True, quiet=True)
+
+
+CARD_FX = {"snow": ("snowflakes", [(110, 1.0, 0.55, 0.75), (300, 1.8, 0.4, 0.8), (900, 3.0, 0.3, 0.7)], 1.5),
+           "confetti": ("confetti", [(120, 1.2, 0.45, 1.0), (350, 2.0, 0.32, 0.95)], 1.2),
+           "sparkles": ("sparkles", [(130, 0.8, 0.10, 0.55), (380, 1.3, 0.07, 0.45)], 2.2)}
+
+
+def card_fx(cam, rot0, name):
+    texname, layers, bright = CARD_FX[name]
+    tex = import_tex(os.path.join(ASSETS, texname + ".png"), BASE + "/Tex")
+    cl = cam.get_actor_location()
+    fwd = unreal.MathLibrary.get_forward_vector(rot0)
+    for i, (d, til, speed, op) in enumerate(layers):
+        inst = mi(M["card"], "FX_%s_%d" % (name, i),
+                  {"Tiling": unreal.LinearColor(til, til * H / W, 0, 0),
+                   "Pan": unreal.LinearColor(0.02 * (1 if i % 2 else -1), -speed, 0, 0)},
+                  {"Opacity": op, "Brightness": bright}, {"Tex": tex})
+        size = d * 4.0
+        loc = cl + fwd * d
+        a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, loc, Rot(roll=0, pitch=rot0.pitch + 90, yaw=rot0.yaw))
+        c = a.static_mesh_component
+        c.set_mobility(unreal.ComponentMobility.MOVABLE)
+        c.set_static_mesh(mesh("Plane"))
+        c.set_material(0, inst)
+        c.set_editor_property("cast_shadow", False)
+        a.set_actor_scale3d(unreal.Vector(size / 100.0, size / 100.0, 1))
+        attach(a, cam)
+
+
+# ============================================================ one shot
+def frame_ranges(timing, n):
+    sc = timing["scenes"]
+    out = []
+    for i in range(n):
+        f0 = 0 if i == 0 else round(sc[i]["s"] * FPS)
+        f1 = round(timing["total"] * FPS) if i == n - 1 else round(sc[i + 1]["s"] * FPS)
+        out.append((f0, f1))
+    return out
+
+
+def build_shot(story, i, nf):
+    spec = story["shots"][i]
+    cast = story.get("cast", {})
+    lvl = "%s/L_%03d" % (PKG, i)
+    LES.new_level(lvl)
+    CUR["night"] = spec.get("time") == "night"
+    _MI_cache_keep = len(_MI)
+    indoor = build_set(spec)
+    for p in spec.get("props", []):
+        p = dict(p)
+        t = p.pop("type")
+        fn = PROPS.get(t)
+        if fn:
+            try:
+                fn(**p)
+            except Exception as e:
+                warn("shot %d prop %s: %s" % (i, t, e))
+        else:
+            warn("shot %d prop '%s' not built in Unreal yet" % (i, t))
+    # characters
+    chars, tracks, paths, faces = {}, {}, {}, {}
+    specs = spec.get("chars", [])
+    for k, ch in enumerate(specs):
+        cid = ch["id"]
+        if spec.get("speaker") == cid and "talk" not in ch:
+            ch = dict(ch, talk=True)
+        if (spec.get("camera", {}).get("shot") == "pov" and spec.get("camera", {}).get("on") == cid):
+            paths[cid] = ((ch.get("x", 0), ch.get("y", 0), 0), (ch.get("x", 0), ch.get("y", 0), 0))
+            continue
+        outfit = {kk: vv for kk, vv in cast.get(cid, {}).items() if kk != "voice"}
+        rig = build_char(cid, outfit, ch, k)
+        x, y, z = ch.get("x", 0), ch.get("y", 0), ch.get("z", 0)
+        to = ch.get("to")
+        acts = ch.get("action", "idle")
+        acts = [acts] if isinstance(acts, str) else acts
+        rig.sitting = any(a.split("@")[0] == "sit" for a in acts)
+        if ch.get("turn") is not None:
+            yaw = -float(ch["turn"])
+        elif to:
+            yaw = math.degrees(math.atan2(-(to[0] - x), -(to[1] - y)))
+        else:
+            yaw = 0.0
+        rig.yaw = yaw
+        rig.spec = ch
+        start = (y * S, x * S, z * S)
+        tgt = (to[1] * S, to[0] * S, z * S) if to else None
+        paths[cid] = ((x, y, z), (to[0], to[1], z) if to else (x, y, z))
+        chars[cid] = rig
+        tracks[cid] = (rest_tracks(rig), start, tgt)
+    # look_at: cheat 55% toward the partner
+    for cid, rig in chars.items():
+        tg = rig.spec.get("look_at")
+        if tg and tg in paths and not rig.spec.get("to") and rig.spec.get("turn") is None:
+            (x, y, _), (ox, oy, _) = paths[cid][0], paths[tg][0]
+            ang = math.degrees(math.atan2(-(ox - x), -(oy - y)))
+            if ang > 180:
+                ang -= 360
+            if ang < -180:
+                ang += 360
+            rig.yaw = ang * float(rig.spec.get("cheat", 0.55))
+    cam_spec = spec.get("camera", {})
+    close_on = cam_spec.get("on") if cam_spec.get("shot") in ("closeup", "extreme_closeup") else None
+    for cid, rig in chars.items():
+        if cid == close_on and rig.spec.get("look_at") and rig.spec.get("turn") is None:
+            rig.yaw *= 0.5
+    for k, (cid, rig) in enumerate(chars.items()):
+        T, start, tgt = tracks[cid]
+        ch = rig.spec
+        sc = rig.scale
+        rig.root.set_actor_location(unreal.Vector(*start), False, False)
+        rig.root.set_actor_rotation(Rot(yaw=rig.yaw), False)
+        rig.root.set_actor_scale3d(unreal.Vector(sc, sc, sc))
+        T["root"].key(0, loc=start, rot=(0, 0, rig.yaw))
+        acts = ch.get("action", "idle")
+        acts = [acts] if isinstance(acts, str) else acts
+        parsed = []
+        for a_ in acts:
+            nm, _, fr = a_.partition("@")
+            parsed.append([nm, float(fr) if fr else (0.0 if not parsed else None)])
+        for j, p in enumerate(parsed):
+            if p[1] is None:
+                p[1] = j / len(parsed)
+        for j, (nm, fr) in enumerate(parsed):
+            a0 = int(fr * nf)
+            a1 = nf if j == len(parsed) - 1 else max(a0 + 1, int(parsed[j + 1][1] * nf))
+            act(rig, T, nm, a0, a1, nf, k, start, rig.yaw, tgt if nm in ("walk", "run") else None)
+        if ch.get("talk") and not any(p[0] in ("talk", "walk", "run") for p in parsed):
+            tr = ch["talk"] if isinstance(ch["talk"], list) else [0.05, 0.92]
+            act(rig, T, "talk", int(tr[0] * nf), int(tr[1] * nf), nf, k + 7, start, rig.yaw)
+        if cid == close_on:   # keep raised arms from swinging across the lens in close shots
+            for nm_ in ("arm-1", "arm1"):
+                tr_ = T[nm_]
+                tr_.keys = {f: (lo, tuple(v * 0.4 for v in ro) if ro else ro) for f, (lo, ro) in tr_.keys.items()}
+        states = face_states(nf, ch.get("face", "smile"), ch.get("face_to"), ch.get("face_at", 0.5),
+                             ch.get("talk"), ch.get("blink", True), seed=k * 17 + nf)
+        names = sorted(set(states))
+        planes = {n_: face_plane(rig, n_) for n_ in names}
+        vis = {}
+        prev = None
+        for fr, v in enumerate(states):
+            if v != prev:
+                for n_ in names:
+                    vis.setdefault(n_, []).append((fr, n_ == v))
+                prev = v
+        faces[cid] = (planes, vis)
+    cam, ct, ft, rot0 = build_camera(spec, nf, chars, indoor, paths)
+    fill_light(rot0, spec.get("time", "day"), indoor)
+    for name in CARD_FX:
+        if name in spec.get("fx", []):
+            card_fx(cam, rot0, name)
+    # sequence
+    seq = AT.create_asset("SEQ_%03d" % i, PKG, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    seq.set_display_rate(unreal.FrameRate(FPS, 1))
+    seq.set_playback_start(0)
+    seq.set_playback_end(nf)
+    cb = write_track(seq, ct, nf)
+    write_track(seq, ft, nf)
+    for cid, (T, start, tgt) in tracks.items():
+        sc = chars[cid].scale
+        for nm, tr in T.items():
+            if nm == "root":
+                write_track(seq, tr, nf, (sc, sc, sc))
+            elif tr.keys:
+                if 0 not in tr.keys:
+                    tr.key(0, loc=tr.rest_loc, rot=tr.rest_rot)
+                tr.keys = {f: (lo if lo is not None else tr.rest_loc, ro) for f, (lo, ro) in tr.keys.items()}
+                write_track(seq, tr, nf)
+        planes, vis = faces[cid]
+        rig = chars[cid]
+        for n_, a in planes.items():
+            write_face_track(seq, a, nf, vis.get(n_, [(0, False)]), rig.face_front, rig.face_hidden, rig.face_size / 100.0)
+    for it in PROPS_ANIM:
+        kind, a = it[0], it[1]
+        if kind == "drive":
+            tr = Track(a, None)
+            L0 = a.get_actor_location()
+            for f in range(0, nf + 1, max(1, nf // 6)):
+                u = f / nf
+                tr.key(f, loc=(L0.x, L0.y + it[2] * S * u * u, L0.z), rot=(0, 0, 0))
+            tr.key(nf, loc=(L0.x, L0.y + it[2] * S, L0.z), rot=(0, 0, 0))
+            write_track(seq, tr, nf)
+        if kind == "buzz":
+            tr = Track(a, None)
+            L0 = a.get_actor_location()
+            r = random.Random(i)
+            for f in range(0, nf + 1, 2):
+                on = (f // 40) % 3 != 2
+                j = (r.uniform(-1.2, 1.2) if on else 0)
+                tr.key(f, loc=(L0.x + j, L0.y + (r.uniform(-1.2, 1.2) if on else 0), L0.z), rot=(0, 0, -15 + (j * 2 if on else 0)))
+            sc3 = a.get_actor_scale3d()
+            write_track(seq, tr, nf, (sc3.x, sc3.y, sc3.z))
+    del PROPS_ANIM[:]
+    try:
+        cut = seq.add_track(unreal.MovieSceneCameraCutTrack)
+    except Exception:
+        cut = seq.add_master_track(unreal.MovieSceneCameraCutTrack)
+    cs = cut.add_section()
+    cs.set_range(0, nf)
+    try:
+        bid = unreal.MovieSceneSequenceExtensions.get_portable_binding_id(seq, seq, cb)
+    except Exception:
+        bid = seq.get_binding_id(cb)
+    cs.set_camera_binding_id(bid)
+    LES.save_current_level()
+    EAL.save_loaded_asset(seq)
+    return lvl, seq
+
+
+# ============================================================ render
+def output_setting(cfg):
+    """ProRes Proxy .mov per shot if available (small enough to copy back), else PNG frames."""
+    order = {"prores": ("MoviePipelineAppleProResOutput", "MoviePipelineAvidDNxOutput"),
+             "dnx": ("MoviePipelineAvidDNxOutput", "MoviePipelineAppleProResOutput"), "png": ()}.get(CODEC, ())
+    for cls_name in order:
+        cls = getattr(unreal, cls_name, None)
+        if not cls:
+            continue
+        o = cfg.find_or_add_setting_by_class(cls)
+        if cls_name.endswith("ProResOutput"):
+            enum = getattr(unreal, "AppleProResEncoderCodec", None)
+            if enum:
+                for n in dir(enum):
+                    if "PROXY" in n.upper():
+                        setp(o, "codec", getattr(enum, n))
+                        break
+        R["output"] = cls_name
+        return "mov"
+    cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    R["output"] = "png"
+    return "png"
+
+
+def render(jobs):
+    sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+    q = sub.get_queue()
+    q.delete_all_jobs()
+    os.makedirs(OUT, exist_ok=True)
+    for i, lvl, seq in jobs:
+        job = q.allocate_new_job(unreal.MoviePipelineExecutorJob)
+        job.set_editor_property("job_name", "shot_%03d" % i)
+        job.set_editor_property("sequence", unreal.SoftObjectPath(seq.get_path_name()))
+        job.set_editor_property("map", unreal.SoftObjectPath(lvl + "." + lvl.split("/")[-1]))
+        cfg = job.get_configuration()
+        out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
+        dp = unreal.DirectoryPath()
+        dp.set_editor_property("path", OUT.replace("\\", "/"))
+        out.set_editor_property("output_directory", dp)
+        out.set_editor_property("output_resolution", unreal.IntPoint(W, H))
+        setp(out, "use_custom_frame_rate", True)
+        setp(out, "output_frame_rate", unreal.FrameRate(FPS, 1))
+        setp(out, "override_existing_output", True)
+        setp(out, "zero_pad_frame_numbers", 4)
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
+        kind = output_setting(cfg)
+        out.set_editor_property("file_name_format", ("shot_%03d" % i) if kind == "mov" else ("shot_%03d/{frame_number}" % i))
+        aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
+        setp(aa, "spatial_sample_count", 1)
+        setp(aa, "temporal_sample_count", int(os.environ.get("VF_TSAMPLES", "4")))
+        setp(aa, "engine_warm_up_count", 40)
+        setp(aa, "render_warm_up_count", 24)
+        try:
+            cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
+        except Exception:
+            pass
+    R["t_render_start"] = time.time()
+    log("render: %d jobs -> %s (%s)" % (len(jobs), OUT, R.get("output")))
+
+    def on_job(job, success=None, *a):
+        try:
+            nm = job.get_editor_property("job_name")
+            with open(DONE, "a") as f:
+                f.write(nm.split("_")[-1] + "\n")
+            R["shots_done"] = R.get("shots_done", 0) + 1
+            log("job done %s (%d/%d)" % (job.get_editor_property("job_name"), R["shots_done"], len(jobs)))
+        except Exception:
+            pass
+
+    def on_finished(executor, success):
+        dt = time.time() - R["t_render_start"]
+        R.update(render_success=bool(success), render_seconds=round(dt, 1), total_seconds=round(time.time() - T0, 1))
+        log("RENDER_DONE success=%s in %.1fs" % (success, dt))
+        quit_editor()
+
+    def on_error(executor, pipeline, is_fatal, error_text):
+        fail("MRQ error (fatal=%s): %s" % (is_fatal, error_text))
+
+    ex = sub.render_queue_with_executor(unreal.MoviePipelinePIEExecutor)
+    ex.on_executor_finished_delegate.add_callable_unique(on_finished)
+    ex.on_executor_errored_delegate.add_callable_unique(on_error)
+    try:
+        ex.on_individual_job_finished_delegate.add_callable_unique(on_job)
+    except Exception:
+        pass
+    KEEP.extend([ex, on_finished, on_error, on_job])
+
+
+def main():
+    try:
+        story = json.load(open(os.path.join(JOBDIR, "story.json"), encoding="utf-8"))
+        timing = json.load(open(os.path.join(JOBDIR, "timing.json"), encoding="utf-8"))
+        n = len(story["shots"])
+        fr = frame_ranges(timing, n)
+        R["frames"] = {i: b - a for i, (a, b) in enumerate(fr)}
+        log("job %s: %d shots, %.1fs, %d frames" % (JOB, n, timing["total"], sum(R["frames"].values())))
+        R["proRes"] = bool(getattr(unreal, "MoviePipelineAppleProResOutput", None))
+        if EAL.does_directory_exist(PKG):
+            EAL.delete_directory(PKG)
+        M["solid"] = mat_solid()
+        M["face"] = mat_face()
+        M["card"] = mat_card()
+        log("base materials ok")
+        jobs = []
+        shots = ONLY or list(range(n))
+        if os.environ.get("VF_SKIP_DONE") and os.path.exists(DONE):
+            done = {int(x) for x in open(DONE).read().split() if x.strip().isdigit()}
+            shots = [i for i in shots if i not in done]
+            log("resume: %d shots already done, %d to render" % (len(done), len(shots)))
+        for i in shots:
+            nf = fr[i][1] - fr[i][0]
+            try:
+                lvl, seq = build_shot(story, i, nf)
+                jobs.append((i, lvl, seq))
+                R["shots"][str(i)] = {"frames": nf, "built": True}
+                log("built shot %d (%d frames)" % (i, nf))
+            except Exception:
+                fail("shot %d: %s" % (i, traceback.format_exc()))
+        EAL.save_directory(BASE, only_if_is_dirty=True, recursive=True)
+        R["build_seconds"] = round(time.time() - T0, 1)
+        if not jobs:
+            return quit_editor()
+        if os.environ.get("VF_NORENDER"):
+            return quit_editor()
+        render(jobs)
+    except Exception:
+        fail(traceback.format_exc())
+        quit_editor()
+
+
+main()

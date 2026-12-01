@@ -1,0 +1,1032 @@
+{
+ "title": "Everyone Gets 3 Wishes at 16\u2026 But Every Wish Has a Catch #shorts",
+ "slug": "izzy-three-wishes",
+ "description": "In Izzy's town, everyone gets three wishes on their 16th birthday. She wished to be famous\u2026 and found out what every wish costs. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "wishes"
+ ],
+ "mood": "mysterious",
+ "grade": "cinematic",
+ "tempo": 0.97,
+ "gap": 0.36,
+ "cast": {
+  "izzy": {
+   "shirt": "ff4f9a",
+   "top": "hoodie",
+   "jacket": "ff4f9a",
+   "pants": "3a4a8a",
+   "hair": "8a4a22",
+   "hair_style": "long",
+   "shoes": "ffffff",
+   "voice": "B4wUDSZmHFnxqY60nxXm"
+  },
+  "mom": {
+   "shirt": "7a4fc7",
+   "pants": "333344",
+   "hair": "3b2414",
+   "hair_style": "bun",
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "leo": {
+   "shirt": "35b34a",
+   "pants": "3a3a44",
+   "hair": "2b1d14",
+   "hair_style": "short",
+   "hat": "cap",
+   "hat_color": "d64545",
+   "voice": "loY1uopAz31XyhAEhNSa"
+  },
+  "fan": {
+   "shirt": "3b3f4a",
+   "top": "hoodie",
+   "jacket": "3b3f4a",
+   "hood": true,
+   "pants": "22242a",
+   "hair": null,
+   "voice": "B6uUx2p7cRgxseOUyP6P"
+  },
+  "fan2": {
+   "shirt": "e0a020",
+   "pants": "3a3a44",
+   "hair": "a0522d",
+   "hair_style": "ponytail"
+  },
+  "fan3": {
+   "shirt": "2f9ed6",
+   "pants": "2b2b33",
+   "hair": "1a1a1a",
+   "hair_style": "spiky"
+  },
+  "fan4": {
+   "shirt": "c0392b",
+   "top": "jacket",
+   "jacket": "6b2a22",
+   "pants": "333344",
+   "hair": "d8b46a",
+   "hair_style": "short",
+   "hat": "beanie",
+   "hat_color": "222222"
+  }
+ },
+ "shots": [
+  {
+   "text": "In my town, when you turn sixteen, you get three wishes. Real ones.",
+   "mood": "mysterious",
+   "set": "town",
+   "time": "sunset",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -1.2,
+     "y": 0.5,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      0.8,
+      -0.5
+     ]
+    },
+    {
+     "id": "leo",
+     "x": 3.2,
+     "y": 2.2,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -12
+   }
+  },
+  {
+   "text": "But every single wish comes with a catch.",
+   "set": "town",
+   "time": "sunset",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0,
+     "face": "smile",
+     "face_to": "worried",
+     "face_at": 0.45,
+     "action": [
+      "idle",
+      "look@0.4"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "izzy",
+    "move": "push",
+    "dutch": 8
+   }
+  },
+  {
+   "text": "This morning, it was Izzy's sixteenth birthday, and she already knew her first wish.",
+   "mood": "happy",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -1.3,
+     "y": 0.6,
+     "face": "grin",
+     "action": "cheer"
+    },
+    {
+     "id": "mom",
+     "x": 2.0,
+     "y": 0.9,
+     "face": "happy",
+     "look_at": "izzy",
+     "action": "laugh"
+    }
+   ],
+   "props": [
+    {
+     "type": "cake",
+     "x": 0.4,
+     "y": -1.0,
+     "candles": 16
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 8
+   },
+   "fx": [
+    "confetti"
+   ]
+  },
+  {
+   "text": "[excited] I want to be famous. Like, really famous!",
+   "speaker": "izzy",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -1.3,
+     "y": 0.6,
+     "face": "grin",
+     "look_at": "mom",
+     "action": "talk"
+    },
+    {
+     "id": "mom",
+     "x": 2.0,
+     "y": 0.9,
+     "face": "happy"
+    }
+   ],
+   "props": [
+    {
+     "type": "cake",
+     "x": 0.4,
+     "y": -1.0,
+     "candles": 16
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "izzy",
+    "move": "snap",
+    "angle": -10
+   }
+  },
+  {
+   "text": "Sweetie, be careful. Every wish takes something back.",
+   "speaker": "mom",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -1.3,
+     "y": 0.6,
+     "face": "grin"
+    },
+    {
+     "id": "mom",
+     "x": 2.0,
+     "y": 0.9,
+     "face": "worried",
+     "look_at": "izzy",
+     "action": "talk"
+    }
+   ],
+   "props": [
+    {
+     "type": "cake",
+     "x": 0.4,
+     "y": -1.0,
+     "candles": 16
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 12
+   }
+  },
+  {
+   "text": "I wish... I was the most famous girl in the world!",
+   "speaker": "izzy",
+   "mood": "wonder",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.4,
+     "face": "determined",
+     "face_to": "shocked",
+     "face_at": 0.75,
+     "action": [
+      "think",
+      "arms_up@0.55",
+      "shocked@0.75"
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cake",
+     "x": 1.2,
+     "y": -1.3,
+     "candles": 16
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "on": "izzy",
+    "move": "push"
+   },
+   "fx": [
+    "sparkles",
+    "flash"
+   ]
+  },
+  {
+   "text": "Her phone started buzzing. And it did not stop.",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [],
+   "props": [
+    {
+     "type": "table",
+     "x": 0.4,
+     "y": 0
+    },
+    {
+     "type": "phone",
+     "x": 0.4,
+     "y": -0.2,
+     "z": 2.36,
+     "buzz": true
+    }
+   ],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0.4,
+     -0.2,
+     2.4
+    ],
+    "dist": 3.0,
+    "angle": -20,
+    "move": "push",
+    "height": 2.2
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "A thousand followers. Then a million. Then... everyone.",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.4,
+     "face": "shocked",
+     "face_to": "grin",
+     "face_at": 0.5,
+     "action": [
+      "shocked",
+      "cheer@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "izzy",
+    "move": "push",
+    "angle": 10
+   }
+  },
+  {
+   "text": "At school, everybody wanted to be near her.",
+   "mood": "happy",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 4,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0,
+     "face": "cool",
+     "action": "walk",
+     "to": [
+      0,
+      -1.5
+     ]
+    },
+    {
+     "id": "fan2",
+     "x": -3.2,
+     "y": 1.2,
+     "face": "happy",
+     "look_at": "izzy",
+     "action": "point"
+    },
+    {
+     "id": "fan3",
+     "x": 3.2,
+     "y": 1.0,
+     "face": "surprised",
+     "look_at": "izzy",
+     "action": "wave"
+    },
+    {
+     "id": "leo",
+     "x": 2.0,
+     "y": 3.2,
+     "face": "grin",
+     "look_at": "izzy",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 6
+   }
+  },
+  {
+   "text": "[shouting] Izzy! Izzy! Can I get a selfie?!",
+   "speaker": "leo",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 4,
+   "chars": [
+    {
+     "id": "leo",
+     "x": 0,
+     "y": 0,
+     "face": "grin",
+     "action": "jump"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "snap",
+    "angle": -14
+   }
+  },
+  {
+   "text": "For one whole day, it was the best feeling in the world.",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 4,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.5,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "fan2",
+     "x": -2.8,
+     "y": 1.6,
+     "face": "grin",
+     "action": "cheer"
+    },
+    {
+     "id": "fan4",
+     "x": 2.8,
+     "y": 1.6,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "on": "izzy",
+    "move": "orbit"
+   },
+   "fx": [
+    "confetti"
+   ]
+  },
+  {
+   "text": "But the next morning, she looked out of her window.",
+   "mood": "tense",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "day",
+   "seed": 1,
+   "grade": "cold",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0.5,
+     "y": 2.5,
+     "turn": 160,
+     "face": "suspicious",
+     "action": "look"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -15
+   }
+  },
+  {
+   "text": "Forty people were standing on her lawn. Just staring.",
+   "set": "town",
+   "time": "day",
+   "seed": 3,
+   "grade": "cold",
+   "chars": [
+    {
+     "id": "fan",
+     "x": -2.6,
+     "y": 1,
+     "face": "creepy",
+     "action": "idle"
+    },
+    {
+     "id": "fan2",
+     "x": 0.2,
+     "y": 2.0,
+     "face": "blank",
+     "action": "idle"
+    },
+    {
+     "id": "fan3",
+     "x": 2.8,
+     "y": 1.2,
+     "face": "creepy",
+     "action": "idle"
+    },
+    {
+     "id": "fan4",
+     "x": -0.2,
+     "y": 4.2,
+     "face": "neutral",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "push",
+    "angle": 4,
+    "dutch": 10
+   }
+  },
+  {
+   "text": "They followed her to school. They followed her home.",
+   "set": "town",
+   "time": "sunset",
+   "seed": 5,
+   "grade": "cold",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0.4,
+     "y": 1.5,
+     "face": "worried",
+     "action": "walk",
+     "to": [
+      0.4,
+      -2.2
+     ]
+    },
+    {
+     "id": "fan",
+     "x": -2.4,
+     "y": 4.6,
+     "face": "creepy",
+     "action": "walk",
+     "to": [
+      -1.8,
+      1.6
+     ]
+    },
+    {
+     "id": "fan3",
+     "x": 2.6,
+     "y": 4.8,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      2.2,
+      1.8
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pull",
+    "angle": 10
+   }
+  },
+  {
+   "text": "[whispers] We just want to be close to you, Izzy.",
+   "speaker": "fan",
+   "mood": "tense",
+   "set": "town",
+   "time": "night",
+   "seed": 5,
+   "grade": "horror",
+   "chars": [
+    {
+     "id": "fan",
+     "x": 0,
+     "y": 0,
+     "face": "creepy",
+     "action": "talk"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "fan",
+    "move": "push",
+    "dutch": 14
+   }
+  },
+  {
+   "text": "Somebody even knew what she ate for breakfast.",
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 6,
+   "grade": "cold",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.5,
+     "face": "worried",
+     "face_to": "terrified",
+     "face_at": 0.6,
+     "action": [
+      "nervous",
+      "scared@0.6"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "izzy",
+    "move": "snap",
+    "dutch": -10
+   }
+  },
+  {
+   "text": "That night, there was a face at her bedroom window.",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "horror",
+   "chars": [
+    {
+     "id": "fan",
+     "x": 1.0,
+     "y": 6.6,
+     "face": "creepy_blank",
+     "glow": "ffffff",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     1.0,
+     5.6,
+     4.6
+    ],
+    "dist": 6.5,
+    "angle": 0,
+    "height": -0.6,
+    "move": "push"
+   },
+   "fx": [
+    "dark"
+   ]
+  },
+  {
+   "text": "[crying] I can't do this anymore. I just want my life back.",
+   "speaker": "izzy",
+   "mood": "sad",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "crying",
+     "action": [
+      "sit",
+      "cry@0.2"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "izzy",
+    "move": "push",
+    "angle": -8
+   }
+  },
+  {
+   "text": "She still had two wishes left.",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "sad",
+     "face_to": "determined",
+     "face_at": 0.6,
+     "action": "sit"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 14,
+    "on": "izzy"
+   }
+  },
+  {
+   "text": "I wish... nobody knew who I was.",
+   "speaker": "izzy",
+   "mood": "wonder",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.5,
+     "face": "determined",
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "izzy",
+    "move": "push"
+   },
+   "fx": [
+    "sparkles",
+    "flash"
+   ]
+  },
+  {
+   "text": "And just like that, the crowd vanished. Finally... silence.",
+   "mood": "calm",
+   "set": "town",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.5,
+     "face": "relieved",
+     "action": [
+      "look",
+      "arms_up@0.6"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "rise",
+    "angle": -8
+   }
+  },
+  {
+   "text": "She ran home to tell her mom everything.",
+   "set": "town",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -3.5,
+     "y": 2.5,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      2.5,
+      -0.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "izzy",
+    "angle": -20
+   }
+  },
+  {
+   "text": "[nervous laugh] Um... sorry, sweetie. Do I know you?",
+   "speaker": "mom",
+   "mood": "tense",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "chars": [
+    {
+     "id": "mom",
+     "x": 1.4,
+     "y": 0.6,
+     "face": "suspicious",
+     "look_at": "izzy",
+     "action": "shrug"
+    },
+    {
+     "id": "izzy",
+     "x": -1.6,
+     "y": 0.4,
+     "face": "happy",
+     "face_to": "shocked",
+     "face_at": 0.55,
+     "look_at": "mom",
+     "action": [
+      "idle",
+      "shocked@0.55"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 10
+   }
+  },
+  {
+   "text": "Nobody knew who she was. Not even her own mom.",
+   "mood": "sad",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "grade": "dark",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0,
+     "face": "terrified",
+     "action": "scared"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "izzy",
+    "move": "snap",
+    "dutch": 12
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "One wish left. And this time, she had to get it right.",
+   "mood": "tense",
+   "set": "town",
+   "time": "night",
+   "seed": 5,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.5,
+     "face": "sad",
+     "face_to": "determined",
+     "face_at": 0.55,
+     "action": [
+      "sad",
+      "think@0.55"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "on": "izzy",
+    "move": "push",
+    "angle": 16
+   }
+  },
+  {
+   "text": "I wish everything was normal again. Just... me.",
+   "speaker": "izzy",
+   "mood": "wonder",
+   "set": "town",
+   "time": "night",
+   "seed": 5,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.5,
+     "face": "determined",
+     "face_to": "relieved",
+     "face_at": 0.7,
+     "action": [
+      "idle",
+      "arms_up@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "izzy",
+    "move": "orbit"
+   },
+   "fx": [
+    "sparkles",
+    "flash"
+   ]
+  },
+  {
+   "text": "The catch? She could never make another wish. Ever.",
+   "set": "town",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "izzy",
+     "x": 0,
+     "y": 0.4,
+     "face": "smirk",
+     "action": "shrug"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "izzy",
+    "move": "push",
+    "angle": -12
+   }
+  },
+  {
+   "text": "Izzy! There's my birthday girl!",
+   "speaker": "mom",
+   "mood": "happy",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 1.2,
+     "y": 0.6,
+     "face": "happy",
+     "look_at": "izzy",
+     "action": "hug"
+    },
+    {
+     "id": "izzy",
+     "x": -1.2,
+     "y": 0.4,
+     "face": "relieved",
+     "face_to": "happy",
+     "face_at": 0.4,
+     "look_at": "mom",
+     "action": "hug"
+    }
+   ],
+   "props": [
+    {
+     "type": "cake",
+     "x": 0.1,
+     "y": -1.0,
+     "candles": 16
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -6
+   }
+  },
+  {
+   "text": "And honestly? It was the best wish she ever made.",
+   "set": "room",
+   "variant": "living",
+   "time": "day",
+   "seed": 2,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "izzy",
+     "x": -1.0,
+     "y": 0.4,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "mom",
+     "x": 1.4,
+     "y": 0.8,
+     "face": "grin",
+     "action": "laugh"
+    },
+    {
+     "id": "leo",
+     "x": 3.6,
+     "y": 2.4,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "props": [
+    {
+     "type": "cake",
+     "x": 0.2,
+     "y": -1.0,
+     "candles": 16
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 6
+   },
+   "fx": [
+    "confetti"
+   ]
+  }
+ ]
+}

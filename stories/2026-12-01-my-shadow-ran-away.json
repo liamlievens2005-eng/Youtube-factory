@@ -1,0 +1,1053 @@
+{
+ "title": "In My Town, Your Shadow Can't Lie\u2026 Mine Ran Away #shorts",
+ "slug": "my-shadow-ran-away",
+ "description": "In my town, your shadow shows how you really feel. When my best friend said he was moving, I said I didn't care\u2026 and my shadow ran away. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "friendship"
+ ],
+ "mood": "mysterious",
+ "grade": "cinematic",
+ "tempo": 0.93,
+ "gap": 0.55,
+ "cast": {
+  "me": {
+   "shirt": "f2f2f2",
+   "top": "jacket",
+   "jacket": "2b5fb8",
+   "pants": "3a3a44",
+   "hair": "4a2c18",
+   "hair_style": "spiky",
+   "shoes": "e8742c"
+  },
+  "leo": {
+   "shirt": "35b34a",
+   "pants": "3a3a44",
+   "hair": "2b1d14",
+   "hair_style": "short",
+   "hat": "cap",
+   "hat_color": "d64545",
+   "shoes": "ffffff",
+   "voice": "loY1uopAz31XyhAEhNSa"
+  },
+  "mom": {
+   "shirt": "7a4fc7",
+   "pants": "333344",
+   "hair": "3b2414",
+   "hair_style": "bun",
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "mia": {
+   "shirt": "ffcf4a",
+   "top": "jacket",
+   "jacket": "e04a7a",
+   "pants": "2b2b33",
+   "hair": "151515",
+   "hair_style": "ponytail",
+   "voice": "BlgEcC0TfWpBak7FmvHW"
+  },
+  "kid2": {
+   "shirt": "2f9ed6",
+   "pants": "2b2b33",
+   "hair": "a0522d",
+   "hair_style": "short"
+  },
+  "kid3": {
+   "shirt": "c0392b",
+   "pants": "333344",
+   "hair": "d8b46a",
+   "hair_style": "long"
+  },
+  "shadow": {
+   "silhouette": true,
+   "hair": "000000",
+   "hair_style": "spiky"
+  },
+  "shadow2": {
+   "silhouette": true,
+   "hair": "000000",
+   "hair_style": "short",
+   "hat": "cap"
+  },
+  "shadow3": {
+   "silhouette": true,
+   "hair": "000000",
+   "hair_style": "long"
+  }
+ },
+ "shots": [
+  {
+   "text": "In my town, your shadow can't lie. It shows how you really feel.",
+   "mood": "mysterious",
+   "set": "town",
+   "time": "sunset",
+   "seed": 7,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.0,
+     "y": 1.5,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      0.6,
+      -0.8
+     ]
+    },
+    {
+     "id": "shadow",
+     "x": 1.4,
+     "y": 2.6,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      3.0,
+      0.3
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -10
+   }
+  },
+  {
+   "text": "Happy people's shadows dance. But liars' shadows run away.",
+   "set": "town",
+   "time": "day",
+   "seed": 7,
+   "chars": [
+    {
+     "id": "kid3",
+     "x": -2.4,
+     "y": 1.0,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "shadow3",
+     "x": -0.2,
+     "y": 2.0,
+     "face": "blank",
+     "action": "cheer"
+    },
+    {
+     "id": "kid2",
+     "x": 3.0,
+     "y": 1.2,
+     "face": "suspicious",
+     "action": "nervous"
+    },
+    {
+     "id": "shadow",
+     "x": 4.5,
+     "y": 2.4,
+     "face": "blank",
+     "action": "run",
+     "to": [
+      8.5,
+      5.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "pan",
+    "focus": [
+     0.4,
+     1.5
+    ]
+   }
+  },
+  {
+   "text": "I'm Max. And for fourteen years, my shadow was my best friend.",
+   "mood": "happy",
+   "set": "town",
+   "time": "day",
+   "seed": 7,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.3,
+     "y": 0.6,
+     "face": "grin",
+     "look_at": "shadow",
+     "action": "wave"
+    },
+    {
+     "id": "shadow",
+     "x": 1.6,
+     "y": 1.0,
+     "face": "blank",
+     "look_at": "me",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "text": "Then my actual best friend, Leo, told me the news.",
+   "mood": "calm",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.4,
+     "y": 0.6,
+     "face": "happy",
+     "look_at": "leo",
+     "action": "laugh"
+    },
+    {
+     "id": "leo",
+     "x": 1.6,
+     "y": 0.8,
+     "face": "sad",
+     "look_at": "me",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -8
+   }
+  },
+  {
+   "text": "My family's moving away. On Saturday.",
+   "speaker": "leo",
+   "mood": "sad",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "leo",
+     "x": 0,
+     "y": 0.5,
+     "face": "sad",
+     "action": "talk"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": 10
+   }
+  },
+  {
+   "text": "[laughs] Cool. Whatever. I don't even care.",
+   "speaker": "me",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "smirk",
+     "action": "shrug"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "snap",
+    "angle": -12
+   }
+  },
+  {
+   "text": "But behind me, my shadow froze.",
+   "mood": "tense",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.2,
+     "y": 0.2,
+     "face": "smirk",
+     "action": "idle"
+    },
+    {
+     "id": "shadow",
+     "x": 1.0,
+     "y": 3.2,
+     "face": "blank",
+     "action": "shocked"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 12,
+    "dutch": 6
+   }
+  },
+  {
+   "text": "That night, it peeled itself off my bedroom wall...",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "suspicious",
+     "action": "sit",
+     "look_at": "shadow"
+    },
+    {
+     "id": "shadow",
+     "x": -0.5,
+     "y": 4.4,
+     "face": "blank",
+     "action": "walk",
+     "to": [
+      0.4,
+      5.6
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "focus": [
+     -2.5,
+     2.2
+    ],
+    "angle": -6
+   }
+  },
+  {
+   "text": "...and ran all the way to Leo's house.",
+   "set": "town",
+   "time": "night",
+   "seed": 9,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "shadow",
+     "x": -5.0,
+     "y": 2.0,
+     "face": "blank",
+     "action": "run",
+     "to": [
+      3.5,
+      0.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "shadow",
+    "angle": -18
+   }
+  },
+  {
+   "text": "Every single night, it just stood there. Staring at his window.",
+   "set": "town",
+   "time": "night",
+   "seed": 9,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "shadow",
+     "x": 0,
+     "y": 5.0,
+     "turn": 180,
+     "face": "blank",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "focus": [
+     0,
+     5.0
+    ],
+    "angle": 8
+   }
+  },
+  {
+   "text": "At school, everyone noticed.",
+   "mood": "tense",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.3,
+     "face": "worried",
+     "action": "walk",
+     "to": [
+      0,
+      -1.2
+     ]
+    },
+    {
+     "id": "mia",
+     "x": -3.0,
+     "y": 1.6,
+     "face": "suspicious",
+     "look_at": "me",
+     "action": "point"
+    },
+    {
+     "id": "kid2",
+     "x": 3.0,
+     "y": 1.4,
+     "face": "shocked",
+     "look_at": "me",
+     "action": "idle"
+    },
+    {
+     "id": "kid3",
+     "x": 1.8,
+     "y": 3.4,
+     "face": "suspicious",
+     "look_at": "me",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": 4
+   }
+  },
+  {
+   "text": "[gasps] Max! Your shadow's gone! What are you hiding?",
+   "speaker": "mia",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "mia",
+     "x": 0,
+     "y": 0.5,
+     "face": "shocked",
+     "action": "point"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mia",
+    "move": "snap",
+    "angle": 12
+   }
+  },
+  {
+   "text": "Nothing! I'm totally fine!",
+   "speaker": "me",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "embarrassed",
+     "action": "nervous"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": -10
+   }
+  },
+  {
+   "text": "But I wasn't fine. I just didn't want to say it out loud.",
+   "mood": "sad",
+   "set": "school",
+   "variant": "hallway",
+   "time": "day",
+   "seed": 3,
+   "grade": "cold",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "sad",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 8
+   }
+  },
+  {
+   "text": "Saturday morning, the moving truck showed up.",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "leo",
+     "x": 1.5,
+     "y": 2.0,
+     "face": "sad",
+     "action": "idle"
+    }
+   ],
+   "props": [
+    {
+     "type": "truck",
+     "x": -8.0,
+     "y": 4.0
+    },
+    {
+     "type": "boxes",
+     "x": 3.8,
+     "y": 2.0
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -14
+   }
+  },
+  {
+   "text": "So... I guess this is goodbye?",
+   "speaker": "leo",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "leo",
+     "x": 1.4,
+     "y": 0.8,
+     "face": "sad",
+     "look_at": "me",
+     "action": "talk"
+    },
+    {
+     "id": "me",
+     "x": -1.4,
+     "y": 0.6,
+     "face": "neutral",
+     "look_at": "leo",
+     "action": "idle"
+    }
+   ],
+   "props": [
+    {
+     "type": "boxes",
+     "x": 4.2,
+     "y": 2.4
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 10
+   }
+  },
+  {
+   "text": "Yeah. See ya.",
+   "speaker": "me",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "turn": 25,
+     "face": "annoyed",
+     "action": "shrug"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "hold",
+    "angle": -6
+   }
+  },
+  {
+   "text": "And that's when my shadow disappeared. Completely.",
+   "mood": "tense",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "grade": "dark",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "worried",
+     "face_to": "terrified",
+     "face_at": 0.45,
+     "action": [
+      "look",
+      "scared@0.45"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "snap",
+    "dutch": 12
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "No shadow means you've lied to yourself so much, there's nothing true left.",
+   "set": "town",
+   "variant": "moving",
+   "time": "sunset",
+   "seed": 9,
+   "grade": "dark",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.5,
+     "face": "sad",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "pull",
+    "angle": 6
+   }
+  },
+  {
+   "text": "That night, my room felt colder than ever.",
+   "mood": "sad",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "sad",
+     "action": "sit"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "me",
+    "move": "push",
+    "angle": 12
+   }
+  },
+  {
+   "text": "Sweetie... it's okay to miss him, you know.",
+   "speaker": "mom",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "mom",
+     "x": -1.8,
+     "y": 0.4,
+     "face": "worried",
+     "look_at": "me",
+     "action": "talk"
+    },
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "sad",
+     "action": "sit"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": -14
+   }
+  },
+  {
+   "text": "[crying] I'm gonna miss him so much.",
+   "speaker": "me",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "crying",
+     "action": [
+      "sit",
+      "cry@0.15"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   }
+  },
+  {
+   "text": "And right then, on the wall... something moved.",
+   "mood": "wonder",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 0.6,
+     "face": "crying",
+     "face_to": "surprised",
+     "face_at": 0.6,
+     "action": "sit",
+     "look_at": "shadow"
+    },
+    {
+     "id": "shadow",
+     "x": -0.6,
+     "y": 4.6,
+     "face": "blank",
+     "action": [
+      "idle",
+      "wave@0.5"
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "focus": [
+     -2.8,
+     2.4
+    ],
+    "angle": 4
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "My shadow was back. And it was pointing at the door.",
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 1,
+   "grade": "night",
+   "chars": [
+    {
+     "id": "shadow",
+     "x": -0.6,
+     "y": 4.6,
+     "turn": -40,
+     "face": "blank",
+     "action": "point"
+    },
+    {
+     "id": "me",
+     "x": -3.6,
+     "y": 0.4,
+     "face": "surprised",
+     "face_to": "determined",
+     "face_at": 0.6,
+     "look_at": "shadow",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "on": "me",
+    "move": "push",
+    "angle": 14
+   }
+  },
+  {
+   "text": "The truck was already pulling away.",
+   "mood": "action",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "me",
+     "x": -6.0,
+     "y": 2.0,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      3.0,
+      -0.6
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "truck",
+     "x": 7.0,
+     "y": 4.5,
+     "drive": 16
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": -22
+   }
+  },
+  {
+   "text": "[shouting] Leo! Wait!",
+   "speaker": "me",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 0.4,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      0,
+      -1.2
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "on": "me",
+    "move": "pull"
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "text": "So I finally told him the truth. That he's my best friend, and I'll miss him every single day.",
+   "mood": "wonder",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.3,
+     "y": 0.6,
+     "face": "sad",
+     "face_to": "relieved",
+     "face_at": 0.5,
+     "look_at": "leo",
+     "action": "talk"
+    },
+    {
+     "id": "leo",
+     "x": 1.4,
+     "y": 0.8,
+     "face": "surprised",
+     "face_to": "happy",
+     "face_at": 0.6,
+     "look_at": "me",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 0
+   }
+  },
+  {
+   "text": "[crying] I'll miss you too, Max.",
+   "speaker": "leo",
+   "set": "town",
+   "variant": "moving",
+   "time": "day",
+   "seed": 9,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 0,
+     "y": 0.5,
+     "face": "crying",
+     "face_to": "happy",
+     "face_at": 0.6,
+     "action": "talk"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": 10
+   }
+  },
+  {
+   "text": "And right behind us... our shadows hugged first.",
+   "mood": "happy",
+   "set": "town",
+   "variant": "moving",
+   "time": "sunset",
+   "seed": 9,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "me",
+     "x": -2.8,
+     "y": 0.4,
+     "turn": 150,
+     "face": "happy",
+     "action": "idle"
+    },
+    {
+     "id": "leo",
+     "x": 2.8,
+     "y": 0.4,
+     "turn": -150,
+     "face": "happy",
+     "action": "idle"
+    },
+    {
+     "id": "shadow",
+     "x": -0.75,
+     "y": 2.8,
+     "turn": -70,
+     "face": "blank",
+     "action": "hug"
+    },
+    {
+     "id": "shadow2",
+     "x": 0.75,
+     "y": 2.8,
+     "turn": 70,
+     "face": "blank",
+     "action": "hug"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "focus": [
+     0,
+     2.2
+    ],
+    "angle": 0
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "text": "Turns out, the truth is the only thing that keeps you whole.",
+   "set": "town",
+   "variant": "moving",
+   "time": "sunset",
+   "seed": 9,
+   "grade": "warm",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.0,
+     "y": 0.6,
+     "face": "happy",
+     "look_at": "leo",
+     "action": "hug"
+    },
+    {
+     "id": "leo",
+     "x": 1.0,
+     "y": 0.6,
+     "face": "happy",
+     "look_at": "me",
+     "action": "hug"
+    },
+    {
+     "id": "shadow",
+     "x": -2.6,
+     "y": 2.6,
+     "face": "blank",
+     "action": "cheer"
+    },
+    {
+     "id": "shadow2",
+     "x": 2.6,
+     "y": 2.6,
+     "face": "blank",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": -6
+   },
+   "fx": [
+    "confetti"
+   ]
+  }
+ ]
+}
