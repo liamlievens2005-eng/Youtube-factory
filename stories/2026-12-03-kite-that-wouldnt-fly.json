@@ -1,0 +1,2311 @@
+{
+ "title": "In My Town, Your Kite Shows Your Future\u2026 Mine Wouldn't Fly #shorts",
+ "slug": "kite-that-wouldnt-fly",
+ "description": "In my town, on your 12th birthday, your kite shows how happy your future will be. Mine wouldn't even leave the ground\u2026 #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "siblings"
+ ],
+ "mood": "wonder",
+ "grade": "golden",
+ "tempo": 0.97,
+ "gap": 0.32,
+ "cast": {
+  "me": {
+   "top": "tshirt",
+   "shirt": "ff8a3d",
+   "print": "dino",
+   "pants": "2f5fb0",
+   "hair": "6b3a1e",
+   "hair_style": "ponytail",
+   "shoes": "f2f2f2",
+   "voice": "BlgEcC0TfWpBak7FmvHW"
+  },
+  "leo": {
+   "top": "jacket",
+   "jacket": "2b6fd6",
+   "shirt": "f2f2f2",
+   "pants": "3a3a44",
+   "hair": "8a4a22",
+   "hair_style": "spiky",
+   "shoes": "e8742c",
+   "voice": "B6uUx2p7cRgxseOUyP6P"
+  },
+  "mom": {
+   "top": "jacket",
+   "jacket": "8a5ac8",
+   "shirt": "f4efe6",
+   "pants": "333344",
+   "hair": "3b2414",
+   "hair_style": "bun",
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "zoe": {
+   "top": "dress",
+   "shirt": "ffcf4a",
+   "print": "heart",
+   "pants": "ffcf4a",
+   "hair": "151515",
+   "hair_style": "long",
+   "voice": "B4wUDSZmHFnxqY60nxXm"
+  },
+  "sam": {
+   "shirt": "35b34a",
+   "print": "star",
+   "pants": "2f4a7a",
+   "hair": "2b1d14",
+   "hair_style": "short",
+   "hat": "cap",
+   "hat_color": "d64545",
+   "shoes": "ffffff",
+   "voice": "loY1uopAz31XyhAEhNSa"
+  },
+  "kid2": {
+   "shirt": "2f9ed6",
+   "print": "stripe",
+   "pants": "2b2b33",
+   "hair": "d8b46a",
+   "hair_style": "short"
+  }
+ },
+ "shots": [
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "In my town, on your twelfth birthday, you fly a kite for the first time.",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": -3,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -25
+    },
+    {
+     "id": "sam",
+     "x": 2,
+     "y": 2,
+     "face": "grin",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "aerial",
+    "move": "push",
+    "focus": [
+     0,
+     2
+    ],
+    "angle": -20
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 10,
+     "z": 15,
+     "color": "e8443a",
+     "rise": 0.0,
+     "sway": 0.4
+    },
+    {
+     "type": "kite",
+     "x": -6,
+     "y": 12,
+     "z": 17,
+     "color": "3aa0ff",
+     "rise": 0.0,
+     "sway": 0.4
+    }
+   ],
+   "fx": [
+    "leaves"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "In my town, on your twelfth birthday, you fly a kite for the first time.",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": -3,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -25
+    },
+    {
+     "id": "sam",
+     "x": 2,
+     "y": 2,
+     "face": "grin",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "zoe",
+    "move": "push",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 10,
+     "z": 22,
+     "color": "e8443a",
+     "rise": 0.0,
+     "sway": 0.4
+    },
+    {
+     "type": "kite",
+     "x": -6,
+     "y": 12,
+     "z": 26,
+     "color": "3aa0ff",
+     "rise": 0.0,
+     "sway": 0.4
+    }
+   ],
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "And how high it flies shows how happy your future will be.",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": -20,
+    "focus": [
+     2,
+     3,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 9,
+     "z": 20,
+     "color": "ffcf4a",
+     "rise": 1.5,
+     "sway": 0.25,
+     "hand": [
+      0.8,
+      0.2,
+      3.6
+     ]
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "And how high it flies shows how happy your future will be.",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     3,
+     9,
+     20.5
+    ],
+    "dist": 6,
+    "height": -1.5,
+    "move": "push",
+    "angle": -15
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 9,
+     "z": 20.75,
+     "color": "ffcf4a",
+     "rise": 0.75,
+     "sway": 0.25
+    }
+   ],
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Every kid on my street did it at sunset.",
+   "chars": [
+    {
+     "id": "sam",
+     "x": -16,
+     "y": 1,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      -2,
+      1
+     ]
+    },
+    {
+     "id": "kid2",
+     "x": -19,
+     "y": 3,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      -6,
+      3
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "track",
+    "on": "sam",
+    "angle": -15
+   },
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Zoe's kite flew over the rooftops.",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -30
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": -25,
+    "focus": [
+     2,
+     3,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 9,
+     "z": 21,
+     "color": "ffcf4a",
+     "rise": 2,
+     "sway": 0.25,
+     "hand": [
+      0.8,
+      0.2,
+      3.6
+     ]
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Sam's flew so high, we lost it in the clouds.",
+   "chars": [
+    {
+     "id": "sam",
+     "x": 0,
+     "y": 1,
+     "face": "shocked",
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": 15,
+    "focus": [
+     1,
+     4,
+     9
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 14,
+     "z": 24,
+     "color": "35b34a",
+     "rise": 6,
+     "sway": 0.5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Sam's flew so high, we lost it in the clouds.",
+   "chars": [
+    {
+     "id": "sam",
+     "x": 0,
+     "y": 1,
+     "face": "shocked",
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "sam",
+    "move": "push",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 14,
+     "z": 27.0,
+     "color": "35b34a",
+     "rise": 3.0,
+     "sway": 0.5
+    }
+   ],
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "I'm Mia. And today, it was my turn.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "determined",
+     "action": "idle",
+     "look_at": "sam"
+    },
+    {
+     "id": "sam",
+     "x": 3,
+     "y": 3.5,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 8
+   },
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "But my big brother Leo wasn't coming.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 1.5,
+     "y": 1.5,
+     "face": "sad",
+     "action": "sad",
+     "look_at": "leo"
+    },
+    {
+     "id": "leo",
+     "x": -4,
+     "y": 3,
+     "face": "neutral",
+     "action": "sit",
+     "z": -0.05,
+     "turn": 60
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 6
+   },
+   "mood": "sad"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "We hadn't talked in a whole year.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 1.5,
+     "y": 1.5,
+     "face": "sad",
+     "action": "idle",
+     "look_at": "leo"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "angle": -8
+   },
+   "grade": "cold"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "night",
+   "text": "Not since he broke Mom's vase... and blamed it on me.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": -1.5,
+     "y": 1.5,
+     "face": "scared",
+     "action": "point",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 2,
+     "y": 1.2,
+     "face": "shocked",
+     "action": "shocked",
+     "look_at": "leo"
+    },
+    {
+     "id": "mom",
+     "x": 4.5,
+     "y": 3.5,
+     "face": "angry",
+     "action": "angry",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap",
+    "angle": 8,
+    "focus": [
+     0.8,
+     2.0
+    ]
+   },
+   "props": [
+    {
+     "type": "vase",
+     "x": 0.2,
+     "y": 2.5,
+     "broken": false
+    }
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "night",
+   "text": "Not since he broke Mom's vase... and blamed it on me.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": -1.5,
+     "y": 1.5,
+     "face": "scared",
+     "action": "point",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 2,
+     "y": 1.2,
+     "face": "shocked",
+     "action": "shocked",
+     "look_at": "leo"
+    },
+    {
+     "id": "mom",
+     "x": 4.5,
+     "y": 3.5,
+     "face": "angry",
+     "action": "angry",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "vase",
+     "x": 0.2,
+     "y": 2.5,
+     "broken": false
+    }
+   ],
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Mia, sweetie! It's time!",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "wave",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "mom"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "I grabbed my kite and ran outside.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -10,
+     "y": 6,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      0,
+      0.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me",
+    "dist": 7
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "The whole street was watching.",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": -4,
+     "y": 2,
+     "face": "smile",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "sam",
+     "x": -1,
+     "y": 3.2,
+     "face": "grin",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "kid2",
+     "x": 2,
+     "y": 2.2,
+     "face": "suspicious",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 5.5,
+     "y": 0.2,
+     "face": "worried",
+     "action": "idle",
+     "turn": 90
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -10,
+    "focus": [
+     0,
+     2
+    ]
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "I held the string tight... and ran.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -12,
+     "y": 0.8,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      4,
+      0.8
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "track",
+    "on": "me",
+    "angle": 0
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Faster!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -6,
+     "y": 1,
+     "face": "angry",
+     "action": "run",
+     "to": [
+      2.35,
+      1.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me",
+    "height": 1.4
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "But my kite just dragged along the ground.",
+   "chars": [],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     1.5,
+     1.2,
+     0.2
+    ],
+    "dist": 5,
+    "height": 2.5,
+    "move": "pull",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 0.5,
+     "y": 1.2,
+     "color": "8a5ac8",
+     "flat": true
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Her kite won't even fly!",
+   "chars": [
+    {
+     "id": "sam",
+     "x": 0,
+     "y": 1,
+     "face": "grin",
+     "action": "laugh",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "sad",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "sam",
+    "move": "snap",
+    "angle": -10
+   },
+   "speaker": "sam"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Everyone started laughing.",
+   "chars": [
+    {
+     "id": "sam",
+     "x": -3,
+     "y": 2,
+     "face": "happy",
+     "action": "laugh"
+    },
+    {
+     "id": "kid2",
+     "x": 0,
+     "y": 3,
+     "face": "grin",
+     "action": "laugh"
+    },
+    {
+     "id": "zoe",
+     "x": 3,
+     "y": 2.2,
+     "face": "embarrassed",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 0,
+     "y": -1.5,
+     "face": "sad",
+     "action": "sad",
+     "turn": 180
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "me",
+    "at": "kid2"
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "I tried again. And again.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -8,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      2,
+      1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "top",
+    "on": "me",
+    "height": 20
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Nothing.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "sad",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "pull",
+    "angle": 0,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 1.8,
+     "y": 0.6,
+     "color": "8a5ac8",
+     "flat": true
+    }
+   ],
+   "grade": "cold"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Does that mean I won't have a happy future?",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "crying",
+     "action": "cry"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 8
+   },
+   "speaker": "me",
+   "grade": "cold"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I ran home and slammed my door.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 3,
+     "y": -1,
+     "face": "crying",
+     "action": "run",
+     "to": [
+      -3,
+      3
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "hold",
+    "angle": -6
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "And that's when Leo knocked.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "sad",
+     "action": "sit",
+     "z": -0.05,
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "focus": [
+     -5.5,
+     2.5
+    ],
+    "angle": 10
+   },
+   "mood": "tense"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "Mia... can I come in?",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 4,
+     "y": 0.5,
+     "face": "worried",
+     "action": "nervous",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "sad",
+     "action": "sit",
+     "z": -0.05
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": -10
+   },
+   "speaker": "leo"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "Go away! This is all your fault!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "angry",
+     "action": "sit",
+     "z": -0.05,
+     "look_at": "leo"
+    },
+    {
+     "id": "leo",
+     "x": 2,
+     "y": 0.5,
+     "face": "worried",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "snap",
+    "angle": 12
+   },
+   "speaker": "me"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "Go away! This is all your fault!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "angry",
+     "action": "sit",
+     "z": -0.05,
+     "look_at": "leo"
+    },
+    {
+     "id": "leo",
+     "x": 2,
+     "y": 0.5,
+     "face": "worried",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -12,
+    "focus": [
+     -5.5,
+     2.5
+    ]
+   },
+   "speaker": "me",
+   "fx": []
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I know. And I'm sorry.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 2,
+     "y": 0.8,
+     "face": "sad",
+     "action": "sad",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "angry",
+     "action": "sit",
+     "z": -0.05
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "me",
+    "at": "leo"
+   },
+   "speaker": "leo"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I broke the vase. I got scared, so I blamed you.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 1,
+     "y": 0.8,
+     "face": "crying",
+     "action": "talk",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "surprised",
+     "action": "sit",
+     "z": -0.05
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": 8
+   },
+   "speaker": "leo"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I broke the vase. I got scared, so I blamed you.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 1,
+     "y": 0.8,
+     "face": "crying",
+     "action": "talk",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "surprised",
+     "action": "sit",
+     "z": -0.05
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -8,
+    "focus": [
+     1,
+     0.8
+    ]
+   },
+   "speaker": "leo",
+   "fx": []
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I've wanted to tell you for a whole year.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 1,
+     "y": 0.8,
+     "face": "sad",
+     "action": "talk",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": -6
+   },
+   "speaker": "leo"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I wanted to stay mad at him.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "annoyed",
+     "action": "sit",
+     "z": -0.05,
+     "look_at": "leo"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "But I was so tired of being mad.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "sad",
+     "action": "sit",
+     "z": -0.05
+    },
+    {
+     "id": "leo",
+     "x": -1.5,
+     "y": 1.2,
+     "face": "sad",
+     "action": "idle",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "focus": [
+     -3.5,
+     1.9
+    ],
+    "angle": 0
+   }
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "I forgive you.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 1.5,
+     "face": "relieved",
+     "action": "hug",
+     "look_at": "leo"
+    },
+    {
+     "id": "leo",
+     "x": 0.8,
+     "y": 1.5,
+     "face": "crying",
+     "action": "hug",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "focus": [
+     -0.4,
+     1.5
+    ],
+    "angle": 6
+   },
+   "speaker": "me",
+   "grade": "warm",
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "golden",
+   "seed": 3,
+   "text": "Then the window started to glow.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 2,
+     "face": "surprised",
+     "action": "idle",
+     "look_at": "leo",
+     "turn": 180
+    },
+    {
+     "id": "leo",
+     "x": 1.5,
+     "y": 2,
+     "face": "surprised",
+     "action": "idle",
+     "turn": 180
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 0,
+    "focus": [
+     0,
+     4
+    ]
+   },
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Outside, my kite was floating... all by itself.",
+   "chars": [],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "focus": [
+     0,
+     4
+    ],
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 0,
+     "y": 4,
+     "z": 6,
+     "color": "8a5ac8",
+     "rise": 3,
+     "sway": 0.4
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Outside, my kite was floating... all by itself.",
+   "chars": [],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "focus": [
+     0,
+     4
+    ],
+    "angle": -30
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 0,
+     "y": 4,
+     "z": 7.5,
+     "color": "8a5ac8",
+     "rise": 1.5,
+     "sway": 0.4
+    }
+   ],
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "We ran outside together.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -12,
+     "y": 3,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      -1,
+      1
+     ]
+    },
+    {
+     "id": "leo",
+     "x": -13,
+     "y": 5,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      -2,
+      3.2
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me",
+    "dist": 8
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Come on, Mia! Run!",
+   "chars": [
+    {
+     "id": "leo",
+     "x": 0,
+     "y": 1,
+     "face": "grin",
+     "action": "point",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "happy",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "snap",
+    "angle": 10
+   },
+   "speaker": "leo"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "We ran down the street...",
+   "chars": [
+    {
+     "id": "me",
+     "x": -14,
+     "y": 0.5,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      0,
+      0.5
+     ]
+    },
+    {
+     "id": "leo",
+     "x": -15,
+     "y": 2.6,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      -1,
+      2.6
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": 0
+   },
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "...and my kite shot up into the sky!",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -30
+    },
+    {
+     "id": "leo",
+     "x": 2.6,
+     "y": 2.4,
+     "face": "grin",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": -20,
+    "focus": [
+     2,
+     3,
+     7
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 9,
+     "z": 17,
+     "color": "8a5ac8",
+     "rise": 5,
+     "sway": 0.3,
+     "hand": [
+      0.8,
+      0.2,
+      3.6
+     ]
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Past the rooftops.",
+   "chars": [],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "focus": [
+     4,
+     12,
+     18
+    ],
+    "angle": -10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 12,
+     "z": 20,
+     "color": "8a5ac8",
+     "rise": 6,
+     "sway": 0.3
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Past the trees.",
+   "chars": [],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "focus": [
+     4,
+     10,
+     22
+    ],
+    "angle": 30
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 10,
+     "z": 28,
+     "color": "8a5ac8",
+     "rise": 4,
+     "sway": 0.3
+    }
+   ],
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Higher than anyone's!",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "grin",
+     "action": "arms_up"
+    }
+   ],
+   "camera": {
+    "shot": "top",
+    "on": "me",
+    "height": 24
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 4,
+     "z": 10,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.4
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Everyone stopped laughing.",
+   "chars": [
+    {
+     "id": "sam",
+     "x": -3,
+     "y": 2,
+     "face": "shocked",
+     "action": "shocked"
+    },
+    {
+     "id": "kid2",
+     "x": 0,
+     "y": 3,
+     "face": "surprised",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "zoe",
+     "x": 3,
+     "y": 2.2,
+     "face": "happy",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Whoa... how?!",
+   "chars": [
+    {
+     "id": "zoe",
+     "x": 0,
+     "y": 1,
+     "face": "shocked",
+     "action": "shocked",
+     "look_at": "me"
+    },
+    {
+     "id": "sam",
+     "x": 3,
+     "y": 2.5,
+     "face": "surprised",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "zoe",
+    "move": "snap",
+    "angle": -8
+   },
+   "speaker": "zoe"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Kites can't fly when your heart is heavy, sweetie.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 1,
+     "face": "smile",
+     "action": "talk",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "surprised",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "mom",
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "You just had to let go of something first.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 1.5,
+     "y": 2.2,
+     "face": "happy",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -1,
+     "y": 0,
+     "face": "relieved",
+     "action": "idle",
+     "look_at": "mom"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": -10
+   },
+   "speaker": "mom"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Then, way up high, the kite showed me my future.",
+   "chars": [],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "focus": [
+     3,
+     10,
+     20
+    ],
+    "angle": -15
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 10,
+     "z": 22,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.3
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Then, way up high, the kite showed me my future.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "surprised",
+     "action": "idle",
+     "turn": -20
+    },
+    {
+     "id": "leo",
+     "x": 2.6,
+     "y": 1.6,
+     "face": "happy",
+     "action": "point",
+     "turn": -25
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": -10,
+    "focus": [
+     1.2,
+     1.4,
+     5
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 10,
+     "z": 22,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.3
+    }
+   ],
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "It was me and Leo...",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.4,
+     "y": 1,
+     "face": "happy",
+     "action": "point",
+     "turn": -20,
+     "scale": 1.15
+    },
+    {
+     "id": "leo",
+     "x": 1.4,
+     "y": 1.2,
+     "face": "grin",
+     "action": "point",
+     "turn": -20,
+     "scale": 1.25
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 4
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 9,
+     "z": 21,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.3,
+     "hand": [
+      -0.6,
+      0.2,
+      4.0
+     ]
+    }
+   ],
+   "grade": "dream",
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "...all grown up, still flying kites together.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.4,
+     "y": 1,
+     "face": "happy",
+     "action": "cheer",
+     "scale": 1.15
+    },
+    {
+     "id": "leo",
+     "x": 1.4,
+     "y": 1.2,
+     "face": "happy",
+     "action": "cheer",
+     "scale": 1.25
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": -8
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 9,
+     "z": 20,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.4
+    },
+    {
+     "type": "kite",
+     "x": -4,
+     "y": 10,
+     "z": 22,
+     "color": "3aa0ff",
+     "rise": 0.0,
+     "sway": 0.4
+    }
+   ],
+   "grade": "dream",
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "...all grown up, still flying kites together.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.4,
+     "y": 1,
+     "face": "happy",
+     "action": "idle",
+     "scale": 1.15
+    },
+    {
+     "id": "leo",
+     "x": 1.4,
+     "y": 1.2,
+     "face": "happy",
+     "action": "idle",
+     "scale": 1.25
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 9,
+     "z": 20,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.4
+    },
+    {
+     "type": "kite",
+     "x": -4,
+     "y": 10,
+     "z": 22,
+     "color": "3aa0ff",
+     "rise": 0.0,
+     "sway": 0.4
+    }
+   ],
+   "grade": "dream",
+   "fx": []
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "That night, Leo fixed Mom's vase with glue.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": -2.4,
+     "y": 1.5,
+     "face": "smile",
+     "action": "think"
+    },
+    {
+     "id": "me",
+     "x": 2.6,
+     "y": 1.5,
+     "face": "happy",
+     "action": "idle",
+     "look_at": "leo"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   },
+   "props": [
+    {
+     "type": "vase",
+     "x": 0.2,
+     "y": 2.0,
+     "broken": true
+    }
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "That night, Leo fixed Mom's vase with glue.",
+   "chars": [
+    {
+     "id": "leo",
+     "x": -1.5,
+     "y": 1.5,
+     "face": "smile",
+     "action": "think"
+    },
+    {
+     "id": "me",
+     "x": 2,
+     "y": 1.5,
+     "face": "happy",
+     "action": "idle",
+     "look_at": "leo"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "leo",
+    "move": "push",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "vase",
+     "x": 0.2,
+     "y": 2.0,
+     "broken": true
+    }
+   ],
+   "fx": []
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "It was a little crooked.",
+   "chars": [],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0.2,
+     2.0,
+     4.2
+    ],
+    "dist": 4.5,
+    "height": 0.4,
+    "move": "push"
+   },
+   "props": [
+    {
+     "type": "vase",
+     "x": 0.2,
+     "y": 2.0,
+     "broken": true
+    }
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "But so are we.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.2,
+     "y": 1.5,
+     "face": "happy",
+     "action": "hug",
+     "look_at": "leo"
+    },
+    {
+     "id": "leo",
+     "x": 1.2,
+     "y": 1.5,
+     "face": "grin",
+     "action": "hug",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "focus": [
+     0,
+     1.5
+    ],
+    "angle": 0
+   },
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "And honestly? That's perfect.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 1,
+     "face": "grin",
+     "action": "point",
+     "turn": -25
+    },
+    {
+     "id": "leo",
+     "x": 1.5,
+     "y": 1.4,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "aerial",
+    "move": "pull",
+    "angle": -15,
+    "focus": [
+     0,
+     2
+    ]
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 4,
+     "y": 9,
+     "z": 14,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.4,
+     "hand": [
+      -0.7,
+      0.2,
+      3.6
+     ]
+    }
+   ],
+   "fx": [
+    "leaves",
+    "sparkles"
+   ],
+   "mood": "happy"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "And honestly? That's perfect.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 1,
+     "face": "grin",
+     "action": "point",
+     "turn": -25
+    },
+    {
+     "id": "leo",
+     "x": 1.5,
+     "y": 1.4,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   },
+   "props": [
+    {
+     "type": "kite",
+     "x": 3,
+     "y": 9,
+     "z": 22,
+     "color": "8a5ac8",
+     "rise": 0.0,
+     "sway": 0.4,
+     "hand": [
+      -0.7,
+      0.2,
+      3.6
+     ]
+    }
+   ],
+   "fx": [
+    "leaves"
+   ]
+  }
+ ]
+}

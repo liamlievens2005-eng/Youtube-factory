@@ -6,5 +6,6 @@ GRADES = {
     "night": "colorbalance=rs=-0.08:bs=0.12:rm=-0.05:bm=0.08,eq=brightness=-0.05:contrast=1.1:saturation=0.8,vignette=angle=0.6",
     "horror": "colorbalance=rs=-0.04:gs=0.03:bs=0.05,eq=brightness=-0.08:contrast=1.18:saturation=0.55,vignette=angle=0.75",
     "dream": "gblur=sigma=0.6,eq=brightness=0.04:saturation=1.15,vignette=angle=0.4",
+    "golden": "eq=brightness=0.03:contrast=1.04:saturation=1.22:gamma=1.06,colorbalance=rs=0.05:bs=-0.05:rh=0.04:bh=-0.03,vignette=angle=0.35",
     "none": None,
 }

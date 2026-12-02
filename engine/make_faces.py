@@ -8,17 +8,50 @@ S = 512  # supersampled, saved at 256
 K = (25, 22, 24, 255)
 W = (255, 255, 255, 255)
 
+SS = 2  # draw at 2x and downsample for smooth edges at the 512 px output
+
+
+class _D2:
+    """ImageDraw proxy: takes coordinates in the 512 px design space, draws on the 2x canvas"""
+    def __init__(self, im):
+        self.d = ImageDraw.Draw(im)
+
+    def __getattr__(self, n):
+        f = getattr(self.d, n)
+
+        def call(xy, *a, **k):
+            if isinstance(xy, (list, tuple)) and xy and isinstance(xy[0], (list, tuple)):
+                xy = [(x * SS, y * SS) for x, y in xy]
+            else:
+                xy = [v * SS for v in xy]
+            for key in ("width", "radius"):
+                if key in k:
+                    k[key] = int(k[key] * SS)
+            if n == "rounded_rectangle" and a:
+                a = (a[0] * SS,) + tuple(a[1:])
+            return f(xy, *a, **k)
+        return call
+
+
 def canvas():
-    im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
+    im = Image.new("RGBA", (S * SS, S * SS), (0, 0, 0, 0)); return im, _D2(im)
 
 BLINK = False
 
-def eye(d, cx, cy, w=26, h=52, glint=True):
+def eye(d, cx, cy, w=58, h=66, glint=True, wet=False):
+    """big cartoon eye: white sclera with a thick outline, large pupil, glint (reference style)"""
+    cy += 14   # keep the bigger eyes clear of the brows
     if BLINK:
-        arc(d, [cx - 30, cy - 18, cx + 30, cy + 18], 20, 160, 10); return
-    d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=K)
+        arc(d, [cx - 38, cy - 20, cx + 38, cy + 20], 20, 160, 11); return
+    h = max(h * 1.25, 52)
+    d.ellipse([cx - w, cy - h, cx + w, cy + h], fill=W, outline=K, width=9)
+    if wet:   # watery lower half
+        d.chord([cx - w + 7, cy - h * 0.1, cx + w - 7, cy + h - 7], 0, 180, fill=(110, 190, 255, 255))
+    pw, ph = w * 0.56, h * 0.6
+    d.ellipse([cx - pw, cy - ph + h * 0.12, cx + pw, cy + ph + h * 0.12], fill=K)
     if glint:
-        d.ellipse([cx - w * 0.45, cy - h * 0.7, cx + w * 0.15, cy - h * 0.15], fill=W)
+        d.ellipse([cx - pw * 0.55, cy - ph * 0.55, cx - pw * 0.05, cy - ph * 0.05], fill=W)
+        d.ellipse([cx + pw * 0.2, cy + ph * 0.35, cx + pw * 0.45, cy + ph * 0.6], fill=W)
 
 def brow(d, cx, cy, ang=0, length=70, th=13):
     a = math.radians(ang); dx, dy = math.cos(a) * length / 2, math.sin(a) * length / 2
@@ -60,7 +93,7 @@ def wobbly(d, c, y, amp=7, w=55, th=11):
 def closed_eye(d, cx, cy, up=True):
     arc(d, [cx - 32, cy - 22, cx + 32, cy + 22], 200 if up else 20, 340 if up else 160, 11)
 
-EX, EY, MY = 95, 215, 330   # eye x-offset, eye y, mouth y
+EX, EY, MY = 120, 215, 345   # eye x-offset, eye y, mouth y
 
 def face(name):
     im, d = canvas(); c = S // 2
@@ -116,10 +149,11 @@ def face(name):
         brow(d, L, EY - 70, -20); brow(d, R, EY - 70, 20)
         arc(d, [c - 55, MY + 5, c + 55, MY + 65], 200, 340)
     elif name == "crying":
-        closed_eye(d, L, EY, up=False); closed_eye(d, R, EY, up=False)
-        brow(d, L, EY - 60, -22); brow(d, R, EY - 60, 22)
+        eye(d, L, EY, wet=True); eye(d, R, EY, wet=True)
+        cbrow(d, L, EY - 78, 26, -4); cbrow(d, R, EY - 78, -26, -4)
         for x in (L, R):
-            d.rounded_rectangle([x - 14, EY + 20, x + 14, EY + 150], 14, fill=(110, 190, 255, 230))
+            d.rounded_rectangle([x - 15, EY + 40, x + 15, EY + 175], 15, fill=(90, 175, 255, 240))
+            d.ellipse([x - 22, EY + 160, x + 22, EY + 205], fill=(90, 175, 255, 240))
         d.chord([c - 70, MY - 10, c + 70, MY + 80], 180, 360, fill=K)
         d.rectangle([c - 55, MY + 18, c + 55, MY + 32], fill=W)
     elif name == "closed":
@@ -201,7 +235,7 @@ def face(name):
         cbrow(d, L, EY - 44, -30, -4, 88, 20); cbrow(d, R, EY - 44, 30, -4, 88, 20)
         d.chord([c - 95, MY - 55, c + 95, MY + 55], 0, 180, fill=K)
         d.chord([c - 80, MY - 45, c + 80, MY + 38], 0, 180, fill=W)
-    im = im.resize((256, 256), Image.LANCZOS)
+    im = im.resize((S, S), Image.LANCZOS)
     im.save(os.path.join(OUT, f"{name}.png"))
 
 HAPPY = {"smile", "happy", "grin", "wink", "cool", "smirk", "relieved", "evil"}
@@ -212,7 +246,7 @@ CREEPY = {"creepy", "creepy_blank"}
 
 def talk_mouth(im, name):
     """Replace the mouth with an open, speaking mouth that keeps the emotion."""
-    d = ImageDraw.Draw(im); c = S // 2
+    d = ImageDraw.Draw(im); c = S // 2   # works on the 512 px image
     d.rectangle([c - 118, MY - 75, c + 118, MY + 95], fill=(0, 0, 0, 0))
     if name in HAPPY:
         d.chord([c - 70, MY - 40, c + 70, MY + 70], 0, 180, fill=K)
@@ -244,11 +278,11 @@ if __name__ == "__main__":
     # regenerate cleanly: base, blink, talk
     for n in NAMES:
         globals()["BLINK"] = False; face(n)
-        base = Image.open(os.path.join(OUT, f"{n}.png")).convert("RGBA").resize((S, S))
+        base = Image.open(os.path.join(OUT, f"{n}.png")).convert("RGBA")
         globals()["BLINK"] = True; face(n); globals()["BLINK"] = False
         os.replace(os.path.join(OUT, f"{n}.png"), os.path.join(OUT, f"{n}_blink.png"))
-        base.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, f"{n}.png"))
-        t = base.copy(); talk_mouth(t, n); t.resize((256, 256), Image.LANCZOS).save(os.path.join(OUT, f"{n}_talk.png"))
+        base.save(os.path.join(OUT, f"{n}.png"))
+        t = base.copy(); talk_mouth(t, n); t.save(os.path.join(OUT, f"{n}_talk.png"))
     sheet = Image.new("RGBA", (128 * 9, 128 * 10), (242, 196, 154, 255))
     k = 0
     for n in NAMES:

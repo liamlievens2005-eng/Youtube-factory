@@ -22,6 +22,7 @@ FPS = 60
 W, H = [int(v) for v in os.environ.get("VF_RES", "1440x2560").split("x")]
 S = 28.0
 BASE = "/Game/VF2"
+SKY_BRIGHT = float(os.environ.get("VF_SKY", "1.5"))
 PKG = "/Game/Jobs/" + re.sub(r"[^A-Za-z0-9_]", "_", JOB)
 
 R = {"job": JOB, "steps": [], "errors": [], "warnings": [], "shots": {}}
@@ -241,6 +242,42 @@ def mat_face():
     return m
 
 
+def mat_sky():
+    """unlit two-sided gradient dome: warm peach at the horizon to pale blue overhead (the atmosphere alone looked beige)"""
+    m = load_or_none(BASE + "/M_SkyGrad")
+    if m:
+        return m
+    m = new_mat("M_SkyGrad")
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    m.set_editor_property("two_sided", True)
+    wp = expr(m, unreal.MaterialExpressionWorldPosition, -1200, 0)
+    wz = expr(m, unreal.MaterialExpressionComponentMask, -1000, 0, r=False, g=False, b=True, a=False)
+    con(wp, "", wz, "")
+    hh = expr(m, unreal.MaterialExpressionScalarParameter, -1000, 150, parameter_name="Height", default_value=40000.0)
+    dv = expr(m, unreal.MaterialExpressionDivide, -800, 50)
+    con(wz, "", dv, "A")
+    con(hh, "", dv, "B")
+    sat = expr(m, unreal.MaterialExpressionSaturate, -650, 50)
+    con(dv, "", sat, "")
+    pw = expr(m, unreal.MaterialExpressionPower, -500, 50)
+    con(sat, "", pw, "Base")
+    ex = expr(m, unreal.MaterialExpressionConstant, -650, 200, r=0.6)
+    con(ex, "", pw, "Exp", [("", "Exponent")])
+    lo = expr(m, unreal.MaterialExpressionVectorParameter, -500, -250, parameter_name="Bottom", default_value=unreal.LinearColor(1.0, 0.68, 0.42, 1))
+    hi = expr(m, unreal.MaterialExpressionVectorParameter, -500, -100, parameter_name="Top", default_value=unreal.LinearColor(0.42, 0.62, 0.95, 1))
+    lp = expr(m, unreal.MaterialExpressionLinearInterpolate, -300, -100)
+    con(lo, "", lp, "A")
+    con(hi, "", lp, "B")
+    con(pw, "", lp, "Alpha")
+    br = expr(m, unreal.MaterialExpressionScalarParameter, -300, 150, parameter_name="Brightness", default_value=1.5)
+    mu = expr(m, unreal.MaterialExpressionMultiply, -120, 0)
+    con(lp, "", mu, "A")
+    con(br, "", mu, "B")
+    MEL.connect_material_property(mu, "", MP.MP_EMISSIVE_COLOR)
+    MEL.recompile_material(m)
+    return m
+
+
 def mat_card():
     """translucent unlit layer sampled in screen space, panned over time (snow / confetti / sparkles)"""
     m = load_or_none(BASE + "/M_Card2")
@@ -321,8 +358,8 @@ def col(hexs, rough=0.7, emit=None, es=0.0):
 
 
 def face_mi(name, glow=0.0):
-    key = "F_%s_g%d" % (name, int(glow * 10))
-    tex = import_tex(os.path.join(ASSETS, "faces_rot", name + ".png"), BASE + "/Faces")
+    key = "F2_%s_g%d" % (name, int(glow * 10))
+    tex = import_tex(os.path.join(ASSETS, "faces_rot", name + ".png"), BASE + "/Faces2")   # big-eye set
     return mi(M["face"], key, scalars={"Glow": glow}, textures={"Face": tex})
 
 
@@ -450,7 +487,7 @@ def environment(time_of_day, indoor, dark=False, fog=None):
         setp(lc, "light_color", C8("9fb6ff"))
         setp(lc, "atmosphere_sun_light", False)
     elif t in ("sunset", "golden"):   # golden hour: low warm sun from behind-left, light shafts
-        sun.set_actor_rotation(Rot(pitch=-12, yaw=110), False)
+        sun.set_actor_rotation(Rot(pitch=-18, yaw=110), False)
         setp(lc, "intensity", 8.0)
         setp(lc, "light_color", C8("ffb878"))
         setp(lc, "atmosphere_sun_light", True)
@@ -476,10 +513,10 @@ def environment(time_of_day, indoor, dark=False, fog=None):
     sky = EAS.spawn_actor_from_class(unreal.SkyLight, V(0, 0, 10), Rot())
     sky.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
     setp(sky.light_component, "real_time_capture", True)
-    setp(sky.light_component, "intensity", 1.0 if t != "night" else 3.0)
+    setp(sky.light_component, "intensity", {"night": 3.0, "golden": 1.7, "sunset": 1.7}.get(t, 1.0))
     if t == "night":
         setp(sky.light_component, "lower_hemisphere_color", unreal.LinearColor(0.01, 0.012, 0.03, 1), quiet=True)
-    if not indoor and t != "night":
+    if not indoor and t not in ("night", "golden", "sunset"):   # golden hour uses the puffy sphere clouds; the cloud layer turned the sky brown
         try:
             EAS.spawn_actor_from_class(unreal.VolumetricCloud, V(0, 0, 0), Rot())
         except Exception:
@@ -490,8 +527,11 @@ def environment(time_of_day, indoor, dark=False, fog=None):
     setp(fc, "fog_height_falloff", 0.2)
     golden = t in ("sunset", "golden")
     if golden and not indoor:
-        setp(fc, "fog_density", 0.035)
-        setp(fc, "fog_inscattering_luminance", unreal.LinearColor(0.55, 0.36, 0.22, 1), quiet=True)
+        dome = block("Sphere", (0, 0, 0), (6000, 6000, 6000), mi(M["sky"], "SKY_golden_%d" % int(SKY_BRIGHT * 10), scalars={"Brightness": SKY_BRIGHT}), shadows=False, label="SkyDome")
+        setp(dome.static_mesh_component, "cast_shadow", False, quiet=True)
+        setp(fc, "fog_cutoff_distance", 60000.0, quiet=True)   # keep the haze off the dome
+        setp(fc, "fog_density", 0.008)   # thin haze: thicker fog painted the sky beige
+        setp(fc, "fog_inscattering_luminance", unreal.LinearColor(1.0, 0.72, 0.5, 1), quiet=True)
         setp(fc, "directional_inscattering_luminance", unreal.LinearColor(1.0, 0.6, 0.3, 1), quiet=True)
         setp(fc, "directional_inscattering_exponent", 6.0, quiet=True)
         try:
@@ -508,10 +548,10 @@ def environment(time_of_day, indoor, dark=False, fog=None):
     ppv = EAS.spawn_actor_from_class(unreal.PostProcessVolume, V(0, 0, 0), Rot())
     setp(ppv, "unbound", True)
     st = ppv.get_editor_property("settings")
-    bias = {"night": -0.4, "sunset": 0.5, "golden": 0.5}.get(t, 0.7)
+    bias = {"night": -0.4, "sunset": 1.0, "golden": 1.0}.get(t, 0.7)
     if dark:
         bias -= 1.3
-    for k, v in [("auto_exposure_bias", bias), ("bloom_intensity", 1.1 if golden else 0.7), ("vignette_intensity", 0.45),
+    for k, v in [("auto_exposure_bias", bias), ("bloom_intensity", 1.4 if golden else 0.7), ("vignette_intensity", 0.45),
                  ("film_grain_intensity", 0.06), ("auto_exposure_speed_up", 20.0), ("auto_exposure_speed_down", 20.0)]:
         try:
             st.set_editor_property("override_" + k, True)
@@ -570,10 +610,10 @@ SUMMER = ["3f7a3a", "4d8a3f", "2f6a3a", "5a9a48"]
 def tree(x, y, s, rng, season="autumn"):
     cyl(x, y, 0, 1.1 * s, 7.0 * s, col("5a3f2a", 0.95))
     pal = AUTUMN if season == "autumn" else SUMMER
-    for _ in range(6):
-        g = col(rng.choice(pal), 0.85)
-        r = rng.uniform(4.2, 6.0) * s
-        block("Sphere", (x + rng.uniform(-2.6, 2.6) * s, y + rng.uniform(-2.0, 2.0) * s, rng.uniform(8.5, 12.5) * s),
+    for _ in range(11):   # many small textured clumps read as foliage, a few big smooth balls read as plastic
+        g = tcol(rng.choice(pal), "grass", 90, 1, 1.0)
+        r = rng.uniform(3.0, 4.6) * s
+        block("Sphere", (x + rng.uniform(-3.2, 3.2) * s, y + rng.uniform(-2.6, 2.6) * s, rng.uniform(8.0, 13.0) * s),
               (r, r, r * 0.9), g)
 
 
@@ -647,6 +687,10 @@ def set_town(spec, night):
         car(cx, -9.3, rng)
     if season == "autumn":
         leaf = [col(c, 0.8) for c in AUTUMN]
+        for _ in range(26):   # raked leaf piles along the curb and on the lawns
+            px, py = rng.uniform(-70, 70), rng.uniform(5.6, 7.6)
+            r = rng.uniform(1.6, 3.2)
+            block("Sphere", (px, py, 0.0), (r * 1.4, r, r * 0.55), tcol(rng.choice(AUTUMN), "grass", 70, 0, 1.0), shadows=False)
         for _ in range(90):
             box(rng.uniform(-60, 60), rng.uniform(-3.3, 11), 0.0, rng.uniform(0.4, 0.7), rng.uniform(0.3, 0.5), 0.06, rng.choice(leaf), shadows=False)
     if not night:
@@ -897,7 +941,45 @@ def prop_leaf(x, y, z=6.0, fall=0.0, **_):
     return a
 
 
-PROPS = {"truck": prop_truck, "boxes": prop_boxes, "cake": prop_cake, "table": prop_table, "phone": prop_phone,
+def prop_kite(x, y, z=14.0, color="e8443a", hand=None, rise=0.0, sway=0.25, flat=False, **_):
+    """diamond kite with a bow tail; hand=[x,y,z] draws the string from there; rise = studs it climbs over the shot;
+    flat = lying on the ground"""
+    if flat:
+        k = block("Cube", (x, y, 0.08), (2.2, 2.2, 0.12), col(color, 0.5), rot=(0, 0, 45))
+        for j, c2 in enumerate((color, "ffd23a", color, "3aa0ff", color)):
+            box(x + 1.8 + j * 0.75, y + 0.25 * (j % 2), 0.0, 0.3, 0.5, 0.12, col(c2, 0.6))
+        return k
+    k = block("Cube", (x, y, z), (2.2, 0.12, 2.2), col(color, 0.5, emit=color, es=0.3), rot=(45, 0, 0), shadows=False)
+    for j, c2 in enumerate((color, "ffd23a", color, "3aa0ff", color)):   # tail of little bows
+        t = block("Cube", (x + 0.25 * (j % 2), y, z - 2.0 - j * 0.75), (0.5, 0.12, 0.3), col(c2, 0.6), shadows=False)
+        attach(t, k)
+    if hand:
+        a, b = V(*hand), V(x, y, z - 1.4)
+        r = unreal.MathLibrary.find_look_at_rotation(a, b)
+        L = unreal.MathLibrary.vector_distance(a, b)
+        st = block("Cube", ((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), (L, 0.6, 0.6), col("f4f1ea", 0.6),
+                   rot=(0, r.pitch, r.yaw), raw=True, shadows=False)
+    if rise or sway:
+        PROPS_ANIM.append(("fall", k, -float(rise), float(sway)))
+    return k
+
+
+def prop_vase(x, y, z=0.0, broken=False, **_):
+    """on a little side table; broken = glued back together a bit crooked"""
+    box(x, y, 0, 2.4, 2.0, 2.6, tcol("8a6448", "wood", 200, 1, 0.6))
+    z = max(z, 2.6)
+    vm = col("3a7bd5", 0.25)
+    cyl(x, y, z, 1.2, 1.1, vm)
+    if broken:   # upper half glued on askew, with a white glue seam
+        block("Cylinder", (x + 0.12, y, z + 1.55), (1.15, 1.15, 0.9), vm, rot=(0, 9, 0))
+        block("Cylinder", (x + 0.22, y, z + 2.25), (0.7, 0.7, 0.6), vm, rot=(0, 9, 0))
+        cyl(x, y, z + 1.05, 1.24, 0.1, col("f4f1ea", 0.4))
+    else:
+        cyl(x, y, z + 1.1, 1.2, 0.9, vm)
+        cyl(x, y, z + 2.0, 0.7, 0.6, vm)
+
+
+PROPS = {"kite": prop_kite, "vase": prop_vase, "truck": prop_truck, "boxes": prop_boxes, "cake": prop_cake, "table": prop_table, "phone": prop_phone,
          "oak": prop_oak, "leaf": prop_leaf}
 PROPS_ANIM = []
 
@@ -1498,7 +1580,7 @@ def write_face_track(seq, actor, nf, vis_frames, front, hidden, scale):
 
 # ============================================================ camera
 SHOTS = {"wide": (21, 8, 26, 3.2), "medium": (15, 5.5, 32, 3.6), "closeup": (7.5, 5.0, 40, 4.7),
-         "low": (12, 1.4, 26, 4.2), "high": (13, 17, 30, 1.0), "extreme_closeup": (4.5, 4.7, 45, 4.5)}
+         "low": (11, 1.0, 22, 4.0), "high": (13, 17, 30, 1.0), "aerial": (34, 30, 24, 2.0), "extreme_closeup": (4.5, 4.7, 45, 4.5)}
 
 
 def cam_pos(f, d, h, yaw):
@@ -1593,6 +1675,8 @@ def build_camera(spec, nf, chars, indoor, paths):
     else:
         dist, h, lens, tz = SHOTS.get(kind, SHOTS["medium"])
         fx, fy = (c.get("focus", [0, 0]) + [0, 0])[:2]
+        if len(c.get("focus", [])) > 2:   # explicit look-at height (e.g. a kite high in the sky)
+            tz = float(c["focus"][2])
         on = c.get("on")
         if on and on in paths:
             fx, fy = paths[on][0][0], paths[on][0][1]
@@ -1956,6 +2040,11 @@ def build_shot(story, i, nf):
             L0 = a.get_actor_location()
             for f in range(0, nf + 1, 6):
                 u = f / float(nf)
+                amp = it[3] if len(it) > 3 else 1.0
+                if len(it) > 3:   # kite: gentle sway, keeps its 45 degree roll, no spin
+                    tr.key(f, loc=(L0.x, L0.y + math.sin(u * 7) * amp * S, L0.z - it[2] * S * u + math.sin(u * 11) * 0.3 * amp * S),
+                           rot=(45 + math.sin(u * 7) * 12 * amp, 0, 0))
+                    continue
                 tr.key(f, loc=(L0.x + math.sin(u * 9) * 0.6 * S, L0.y + math.sin(u * 4.5) * 1.5 * S, L0.z - it[2] * S * u),
                        rot=(math.sin(u * 9) * 35, 0, u * 200))
             sc3 = a.get_actor_scale3d()
@@ -2103,6 +2192,7 @@ def main():
         M["solid"] = mat_solid()
         M["face"] = mat_face()
         M["card"] = mat_card()
+        M["sky"] = mat_sky()
         M["wtex"] = mat_worldtex()
         log("base materials ok")
         jobs = []
