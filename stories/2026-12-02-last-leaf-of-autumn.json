@@ -52,7 +52,6 @@
    "pants": "5a5068",
    "hair": "d8d8d8",
    "hair_style": "bun",
-   "glasses": true,
    "skin": "f0c8a4",
    "voice": "mtV3PLomLvma8XKmZIju"
   },
@@ -126,16 +125,17 @@
     },
     {
      "type": "leaf",
-     "x": 0,
+     "x": 4.5,
      "y": 4,
-     "z": 15
+     "z": 11.5
     }
    ],
    "fx": [
     "leaves",
     "sparkles"
    ],
-   "mood": "wonder"
+   "mood": "wonder",
+   "nocars": true
   },
   {
    "set": "town",
@@ -146,13 +146,14 @@
    "camera": {
     "shot": "insert",
     "focus": [
-     0,
+     4.5,
      4,
-     13.5
+     9.5
     ],
-    "dist": 4,
-    "height": -0.5,
-    "move": "push"
+    "dist": 4.5,
+    "height": -0.8,
+    "move": "push",
+    "angle": 15
    },
    "props": [
     {
@@ -162,15 +163,16 @@
     },
     {
      "type": "leaf",
-     "x": 0,
+     "x": 4.5,
      "y": 4,
-     "z": 15,
-     "fall": 2.5
+     "z": 10.5,
+     "fall": 2.0
     }
    ],
    "fx": [
     "sparkles"
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -230,7 +232,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -282,7 +285,8 @@
    ],
    "fx": [
     "sparkles"
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -318,7 +322,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -328,28 +333,40 @@
    "chars": [
     {
      "id": "kid2",
-     "x": -2,
-     "y": -0.5,
+     "x": -1.5,
+     "y": 0.5,
      "face": "suspicious",
      "action": "idle",
-     "look_at": "jax"
+     "look_at": "kid3"
+    },
+    {
+     "id": "kid3",
+     "x": 1.5,
+     "y": 0.8,
+     "face": "worried",
+     "action": "talk",
+     "look_at": "kid2"
     },
     {
      "id": "jax",
-     "x": 2,
-     "y": 3.5,
+     "x": -6,
+     "y": 4.5,
      "face": "neutral",
      "action": "walk",
      "to": [
-      7,
-      4
+      -12,
+      4.8
      ]
     }
    ],
    "camera": {
-    "shot": "ots",
-    "on": "kid2",
-    "at": "jax"
+    "shot": "medium",
+    "move": "push",
+    "angle": 8,
+    "focus": [
+     0,
+     1
+    ]
    },
    "mood": "mysterious",
    "props": [
@@ -358,7 +375,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -397,7 +415,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "room",
@@ -548,7 +567,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -578,7 +598,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -610,7 +631,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -620,12 +642,12 @@
    "chars": [
     {
      "id": "me",
-     "x": -8,
+     "x": -34,
      "y": -1.5,
      "face": "angry",
      "action": "run",
      "to": [
-      0.44,
+      -25.56,
       -0.01
      ]
     }
@@ -644,7 +666,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -687,7 +710,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -716,7 +740,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -780,7 +805,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -824,7 +850,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -861,7 +888,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -898,7 +926,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -907,13 +936,13 @@
    "text": "The sun touched the rooftops...",
    "chars": [],
    "camera": {
-    "shot": "low",
+    "shot": "wide",
     "move": "rise",
     "focus": [
-     6,
-     10
+     12,
+     8
     ],
-    "angle": -20
+    "angle": -25
    },
    "fx": [
     "sparkles"
@@ -925,7 +954,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -936,13 +966,14 @@
    "camera": {
     "shot": "insert",
     "focus": [
-     0,
+     4.5,
      4,
-     15
+     9.5
     ],
-    "dist": 4.5,
-    "height": 0.5,
-    "move": "pull"
+    "dist": 5,
+    "height": 0.3,
+    "move": "pull",
+    "angle": -15
    },
    "props": [
     {
@@ -952,15 +983,16 @@
     },
     {
      "type": "leaf",
-     "x": 0,
+     "x": 4.5,
      "y": 4,
-     "z": 17,
-     "fall": 3
+     "z": 11,
+     "fall": 2.5
     }
    ],
    "fx": [
     "sparkles"
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1009,7 +1041,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1077,7 +1110,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1108,7 +1142,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1151,7 +1186,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1194,7 +1230,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1236,7 +1273,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1282,7 +1320,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1293,13 +1332,14 @@
    "camera": {
     "shot": "insert",
     "focus": [
-     0,
-     4,
-     6.5
+     4.5,
+     3,
+     5.8
     ],
-    "dist": 3.5,
+    "dist": 3.8,
     "height": 0.3,
-    "move": "push"
+    "move": "push",
+    "angle": 10
    },
    "props": [
     {
@@ -1309,15 +1349,16 @@
     },
     {
      "type": "leaf",
-     "x": 0,
-     "y": 4,
-     "z": 8,
+     "x": 4.5,
+     "y": 3,
+     "z": 7,
      "fall": 1.5
     }
    ],
    "fx": [
     "sparkles"
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1350,7 +1391,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1360,7 +1402,7 @@
    "chars": [
     {
      "id": "lily",
-     "x": -22,
+     "x": -18.5,
      "y": 0,
      "face": "crying",
      "action": "cry"
@@ -1380,7 +1422,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1390,7 +1433,7 @@
    "chars": [
     {
      "id": "lily",
-     "x": -22,
+     "x": -18.5,
      "y": 0,
      "face": "crying",
      "action": "cry"
@@ -1408,7 +1451,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1436,7 +1480,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1451,7 +1496,7 @@
      "face": "determined",
      "action": "run",
      "to": [
-      -17.71,
+      -16.5,
       0.02
      ]
     }
@@ -1466,7 +1511,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1476,7 +1522,7 @@
    "chars": [
     {
      "id": "me",
-     "x": -20,
+     "x": -20.6,
      "y": 0.5,
      "face": "smile",
      "action": "hug",
@@ -1484,7 +1530,7 @@
     },
     {
      "id": "lily",
-     "x": -17.6,
+     "x": -18.2,
      "y": 0.8,
      "face": "crying",
      "action": "hug",
@@ -1495,7 +1541,7 @@
     "shot": "medium",
     "move": "orbit",
     "focus": [
-     -18.8,
+     -19.4,
      0.6
     ],
     "angle": 0
@@ -1508,7 +1554,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1565,7 +1612,8 @@
    ],
    "fx": [
     "confetti"
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1601,7 +1649,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1638,7 +1687,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1685,7 +1735,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1724,7 +1775,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1756,10 +1808,10 @@
      0.6,
      3.6
     ],
-    "dist": 3.2,
-    "height": 0.6,
+    "dist": 5.0,
+    "height": 1.2,
     "move": "push",
-    "angle": 20
+    "angle": 0
    },
    "props": [
     {
@@ -1777,7 +1829,8 @@
    "fx": [
     "sparkles"
    ],
-   "mood": "wonder"
+   "mood": "wonder",
+   "nocars": true
   },
   {
    "set": "town",
@@ -1814,7 +1867,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1851,7 +1905,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1891,7 +1946,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -1915,7 +1971,8 @@
    "camera": {
     "shot": "track_front",
     "on": "me"
-   }
+   },
+   "nocars": true
   },
   {
    "set": "room",
@@ -1966,10 +2023,10 @@
     "focus": [
      0.5,
      0.5,
-     5
+     4.4
     ],
-    "dist": 4.5,
-    "height": -0.8,
+    "dist": 5.5,
+    "height": -0.5,
     "move": "pull"
    },
    "props": [
@@ -1978,7 +2035,7 @@
      "x": 0.5,
      "y": 0.5,
      "z": 3.2,
-     "fall": -4
+     "fall": -2.5
     }
    ],
    "fx": [
@@ -2145,7 +2202,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -2184,7 +2242,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   },
   {
    "set": "town",
@@ -2234,7 +2293,8 @@
      "x": 0,
      "y": 5
     }
-   ]
+   ],
+   "nocars": true
   }
  ]
 }

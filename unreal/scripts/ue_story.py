@@ -642,7 +642,7 @@ def set_town(spec, night):
         tree(kk * 14 + rng.uniform(-3, 3), 44 + rng.uniform(0, 14), rng.uniform(1.3, 1.8), rng, season)
     for kk in range(-3, 4):
         lamppost(kk * 28 + 6, -1.3, night)
-    for kk in range(3):  # parked cars on the far side of the road
+    for kk in range(0 if spec.get("nocars") else 3):  # parked cars on the far side of the road
         cx = [-34, -18, 18, 34][(kk + spec.get("seed", 1)) % 4] + kk * 2.0
         car(cx, -9.3, rng)
     if season == "autumn":
@@ -1498,7 +1498,7 @@ def write_face_track(seq, actor, nf, vis_frames, front, hidden, scale):
 
 # ============================================================ camera
 SHOTS = {"wide": (21, 8, 26, 3.2), "medium": (15, 5.5, 32, 3.6), "closeup": (7.5, 5.0, 40, 4.7),
-         "low": (12, 1.4, 26, 4.2), "high": (13, 17, 30, 1.0), "extreme_closeup": (4.5, 4.8, 45, 4.7)}
+         "low": (12, 1.4, 26, 4.2), "high": (13, 17, 30, 1.0), "extreme_closeup": (4.5, 4.7, 45, 4.5)}
 
 
 def cam_pos(f, d, h, yaw):
@@ -1578,9 +1578,9 @@ def build_camera(spec, nf, chars, indoor, paths):
             Ln = math.hypot(vx, vy) or 1.0
             vx, vy = vx / Ln, vy / Ln
             sd = float(c.get("side", 1))
-            back = 2.6
-            for j, b_ in ((0, back), (nf, back * 0.85)):
-                keys.append((j, (pa[0] + vx * b_ + vy * 1.4 * sd, pa[1] + vy * b_ - vx * 1.4 * sd, 5.3 * sc_), (pb[0], pb[1], 4.5)))
+            back = 3.6
+            for j, b_ in ((0, back), (nf, back * 0.88)):
+                keys.append((j, (pa[0] + vx * b_ + vy * 2.0 * sd, pa[1] + vy * b_ - vx * 2.0 * sd, 5.0 * sc_), (pb[0], pb[1], 4.4)))
             lens = c.get("lens", 35)
             fstop = 2.0
         else:   # straight down
@@ -1712,7 +1712,7 @@ def fill_light(rot, t, indoor):
 CARD_FX = {"snow": ("snowflakes", [(110, 1.0, 0.55, 0.75), (300, 1.8, 0.4, 0.8), (900, 3.0, 0.3, 0.7)], 1.5),
            "confetti": ("confetti", [(120, 1.2, 0.45, 1.0), (350, 2.0, 0.32, 0.95)], 1.2),
            "sparkles": ("sparkles", [(130, 0.7, 0.10, 0.3), (380, 1.1, 0.07, 0.22)], 2.0),
-           "leaves": ("leaves", [(160, 0.55, 0.16, 0.9), (450, 0.9, 0.11, 0.7)], 1.0)}
+           "leaves": ("leaves", [(200, 0.5, 0.14, 0.55)], 1.0)}
 
 
 def card_fx(cam, rot0, name):
@@ -1721,7 +1721,7 @@ def card_fx(cam, rot0, name):
     cl = cam.get_actor_location()
     fwd = unreal.MathLibrary.get_forward_vector(rot0)
     for i, (d, til, speed, op) in enumerate(layers):
-        inst = mi(M["card"], "FX2_%s_%d" % (name, i),
+        inst = mi(M["card"], "FX3_%s_%d" % (name, i),
                   {"Tiling": unreal.LinearColor(til, til * H / W, 0, 0),
                    "Pan": unreal.LinearColor(0.02 * (1 if i % 2 else -1), -speed, 0, 0)},
                   {"Opacity": op, "Brightness": bright}, {"Tex": tex})
