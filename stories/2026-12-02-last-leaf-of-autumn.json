@@ -1,0 +1,2240 @@
+{
+ "title": "In My Town, The Last Leaf of Autumn Grants a Wish\u2026 #shorts",
+ "slug": "last-leaf-of-autumn",
+ "description": "In my town, whoever catches the last leaf of autumn gets one wish. I needed it for my grandma\u2026 but then my little sister fell. #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "autumn"
+ ],
+ "mood": "wonder",
+ "grade": "cinematic",
+ "tempo": 0.97,
+ "gap": 0.32,
+ "cast": {
+  "me": {
+   "shirt": "f2f2f2",
+   "top": "jacket",
+   "jacket": "2b6fd6",
+   "print": "bolt",
+   "pants": "3a3a44",
+   "hair": "4a2c18",
+   "hair_style": "spiky",
+   "shoes": "e8742c"
+  },
+  "jax": {
+   "top": "hoodie",
+   "jacket": "26262e",
+   "shirt": "26262e",
+   "print": "star",
+   "pants": "6b6b78",
+   "hair": "e8c870",
+   "hair_style": "short",
+   "shoes": "d63a3a",
+   "voice": "B6uUx2p7cRgxseOUyP6P"
+  },
+  "lily": {
+   "top": "dress",
+   "shirt": "ff8fc4",
+   "print": "heart",
+   "pants": "ff8fc4",
+   "hair": "6b3a1e",
+   "hair_style": "ponytail",
+   "shoes": "ffffff",
+   "voice": "B4wUDSZmHFnxqY60nxXm"
+  },
+  "grandma": {
+   "top": "jacket",
+   "jacket": "b07aa8",
+   "shirt": "f4efe6",
+   "pants": "5a5068",
+   "hair": "d8d8d8",
+   "hair_style": "bun",
+   "glasses": true,
+   "skin": "f0c8a4",
+   "voice": "mtV3PLomLvma8XKmZIju"
+  },
+  "kid2": {
+   "shirt": "2f9ed6",
+   "print": "dino",
+   "pants": "2b2b33",
+   "hair": "a0522d",
+   "hair_style": "short"
+  },
+  "kid3": {
+   "shirt": "35b34a",
+   "print": "stripe",
+   "pants": "333344",
+   "hair": "d8b46a",
+   "hair_style": "long"
+  },
+  "kid4": {
+   "shirt": "ffcf4a",
+   "pants": "2f4a7a",
+   "hair": "151515",
+   "hair_style": "short",
+   "hat": "cap",
+   "hat_color": "d64545"
+  }
+ },
+ "shots": [
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "In my town, the last leaf of autumn grants one wish.",
+   "chars": [
+    {
+     "id": "kid2",
+     "x": -5,
+     "y": 1,
+     "face": "surprised",
+     "action": "idle",
+     "look_at": "kid3"
+    },
+    {
+     "id": "kid3",
+     "x": -2,
+     "y": 2,
+     "face": "happy",
+     "action": "point"
+    },
+    {
+     "id": "kid4",
+     "x": 4,
+     "y": 1.5,
+     "face": "surprised",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "push",
+    "angle": -8,
+    "focus": [
+     0,
+     4
+    ]
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": 0,
+     "y": 4,
+     "z": 15
+    }
+   ],
+   "fx": [
+    "leaves",
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "But you have to catch it before it hits the ground.",
+   "chars": [],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0,
+     4,
+     13.5
+    ],
+    "dist": 4,
+    "height": -0.5,
+    "move": "push"
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": 0,
+     "y": 4,
+     "z": 15,
+     "fall": 2.5
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Every year at sunset, the whole street races for it.",
+   "chars": [
+    {
+     "id": "kid2",
+     "x": -24,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -8,
+      1
+     ]
+    },
+    {
+     "id": "kid3",
+     "x": -27,
+     "y": 3,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      -11,
+      3
+     ]
+    },
+    {
+     "id": "kid4",
+     "x": -22,
+     "y": -1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -7,
+      -1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "push",
+    "focus": [
+     -12,
+     1
+    ],
+    "angle": -20
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "And every year, the same kid wins.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": -1,
+     "y": 1,
+     "face": "cool",
+     "action": "arms_up"
+    },
+    {
+     "id": "kid2",
+     "x": -5,
+     "y": 2,
+     "face": "annoyed",
+     "action": "idle",
+     "look_at": "jax"
+    },
+    {
+     "id": "kid4",
+     "x": 3.5,
+     "y": 2.5,
+     "face": "sad",
+     "action": "idle",
+     "look_at": "jax"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": -1,
+     "y": 0.6,
+     "z": 7.2
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Jax. Three years in a row.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 0,
+     "y": 1,
+     "face": "smirk",
+     "action": "idle",
+     "look_at": "kid2"
+    },
+    {
+     "id": "kid2",
+     "x": -3.5,
+     "y": -1,
+     "face": "annoyed",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jax",
+    "move": "snap",
+    "angle": -10
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Nobody knows what he wishes for.",
+   "chars": [
+    {
+     "id": "kid2",
+     "x": -2,
+     "y": -0.5,
+     "face": "suspicious",
+     "action": "idle",
+     "look_at": "jax"
+    },
+    {
+     "id": "jax",
+     "x": 2,
+     "y": 3.5,
+     "face": "neutral",
+     "action": "walk",
+     "to": [
+      7,
+      4
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "kid2",
+    "at": "jax"
+   },
+   "mood": "mysterious",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I'm Noah. And this year, I need that leaf.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "determined",
+     "action": "idle",
+     "look_at": "kid4"
+    },
+    {
+     "id": "kid4",
+     "x": 3,
+     "y": 3,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 8
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "Because my grandma has started forgetting things.",
+   "chars": [
+    {
+     "id": "grandma",
+     "x": -1.5,
+     "y": 4.4,
+     "face": "neutral",
+     "action": "sit",
+     "z": -0.4
+    },
+    {
+     "id": "me",
+     "x": 3,
+     "y": 1.5,
+     "face": "worried",
+     "action": "idle",
+     "look_at": "grandma"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 6
+   },
+   "mood": "sad"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "Oh, hello sweetie. Are you the new mailman?",
+   "chars": [
+    {
+     "id": "grandma",
+     "x": -1.5,
+     "y": 4.4,
+     "face": "happy",
+     "action": "sit",
+     "z": -0.4,
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 3,
+     "y": 1.5,
+     "face": "worried",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "grandma",
+    "move": "push",
+    "angle": 12
+   },
+   "speaker": "grandma"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "Grandma... it's me. Noah.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 1,
+     "y": 1.5,
+     "face": "sad",
+     "action": "idle",
+     "look_at": "grandma"
+    },
+    {
+     "id": "grandma",
+     "x": -2.5,
+     "y": 4.4,
+     "face": "neutral",
+     "action": "sit",
+     "z": -0.4
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": -12
+   },
+   "speaker": "me"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "cold",
+   "text": "She used to know every single thing about me.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 1,
+     "y": 1.5,
+     "face": "sad",
+     "action": "sad"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "So I made a plan.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "determined",
+     "action": "think"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap",
+    "angle": -6
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Every day after school, I trained.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -14,
+     "y": 0.5,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      4,
+      0.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me"
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Faster.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -10,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -2.96,
+      1.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "track",
+    "on": "me",
+    "angle": 0
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "And faster!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -8,
+     "y": -1.5,
+     "face": "angry",
+     "action": "run",
+     "to": [
+      0.44,
+      -0.01
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "top",
+    "on": "me",
+    "height": 22
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Even my little sister Lily tried to keep up.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -12,
+     "y": 0,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      4,
+      0
+     ]
+    },
+    {
+     "id": "lily",
+     "x": -17,
+     "y": 1.5,
+     "face": "happy",
+     "action": "run",
+     "to": [
+      -3,
+      1.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "track",
+    "on": "me",
+    "angle": -12
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Wait for me, Noah!",
+   "chars": [
+    {
+     "id": "lily",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "wave"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "lily",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "lily",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Then race day finally came.",
+   "chars": [
+    {
+     "id": "kid2",
+     "x": -30.0,
+     "y": -1.0,
+     "face": "determined",
+     "action": "idle"
+    },
+    {
+     "id": "me",
+     "x": -30.0,
+     "y": 1.0,
+     "face": "determined",
+     "action": "idle"
+    },
+    {
+     "id": "jax",
+     "x": -30.0,
+     "y": 3.0,
+     "face": "determined",
+     "action": "idle"
+    },
+    {
+     "id": "kid3",
+     "x": -30.0,
+     "y": 5.0,
+     "face": "determined",
+     "action": "idle"
+    },
+    {
+     "id": "kid4",
+     "x": -30.0,
+     "y": 7.0,
+     "face": "determined",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "pull",
+    "focus": [
+     -28,
+     3
+    ],
+    "angle": 15
+   },
+   "fx": [
+    "leaves",
+    "sparkles"
+   ],
+   "mood": "action",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Everyone lined up at the end of the street.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 1,
+     "face": "determined",
+     "action": "idle",
+     "turn": -90
+    },
+    {
+     "id": "jax",
+     "x": 1.5,
+     "y": 1.3,
+     "face": "smirk",
+     "action": "idle",
+     "turn": -90
+    },
+    {
+     "id": "kid2",
+     "x": -4.5,
+     "y": 0.6,
+     "face": "worried",
+     "action": "idle",
+     "turn": -90
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 30
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Good luck, Noah. You'll need it.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 0,
+     "y": 1,
+     "face": "smirk",
+     "action": "talk",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "annoyed",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jax",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "jax",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I don't need luck. I need that leaf.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 2,
+     "y": 2,
+     "face": "smirk",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": -0.5,
+     "face": "determined",
+     "action": "idle",
+     "look_at": "jax"
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "jax",
+    "at": "me"
+   },
+   "speaker": "me",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "The sun touched the rooftops...",
+   "chars": [],
+   "camera": {
+    "shot": "low",
+    "move": "rise",
+    "focus": [
+     6,
+     10
+    ],
+    "angle": -20
+   },
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "tense",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "...and the last leaf let go.",
+   "chars": [],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0,
+     4,
+     15
+    ],
+    "dist": 4.5,
+    "height": 0.5,
+    "move": "pull"
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": 0,
+     "y": 4,
+     "z": 17,
+     "fall": 3
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "[shouting] Go!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -28,
+     "y": 1,
+     "face": "angry",
+     "action": "run",
+     "to": [
+      -23.18,
+      1.0
+     ]
+    },
+    {
+     "id": "jax",
+     "x": -28,
+     "y": 3,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -22.78,
+      3.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "snap",
+    "focus": [
+     -25,
+     2
+    ],
+    "angle": 10
+   },
+   "fx": [
+    "shake"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Everyone ran.",
+   "chars": [
+    {
+     "id": "kid2",
+     "x": -26,
+     "y": -1,
+     "face": "scared",
+     "action": "run",
+     "to": [
+      -16.9,
+      -1.0
+     ]
+    },
+    {
+     "id": "me",
+     "x": -27,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -16.6,
+      1.0
+     ]
+    },
+    {
+     "id": "jax",
+     "x": -26,
+     "y": 3,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -15.6,
+      3.0
+     ]
+    },
+    {
+     "id": "kid3",
+     "x": -29,
+     "y": 5,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      -19.9,
+      5.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "track",
+    "on": "me",
+    "angle": -15
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I was faster than ever.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -22,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -9.2,
+      1.0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me",
+    "height": 1.6
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I passed one kid...",
+   "chars": [
+    {
+     "id": "me",
+     "x": -20,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -8.98,
+      1.0
+     ]
+    },
+    {
+     "id": "kid2",
+     "x": -16,
+     "y": -1.5,
+     "face": "shocked",
+     "action": "run",
+     "to": [
+      -10.49,
+      -1.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": -8
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "...then another.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -18,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -10.27,
+      1.0
+     ]
+    },
+    {
+     "id": "kid3",
+     "x": -14,
+     "y": 3.5,
+     "face": "worried",
+     "action": "run",
+     "to": [
+      -10.69,
+      3.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "track",
+    "on": "me",
+    "angle": 12
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Only Jax was ahead of me.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": -16,
+     "y": 2,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -3,
+      2
+     ]
+    },
+    {
+     "id": "me",
+     "x": -20,
+     "y": 0,
+     "face": "angry",
+     "action": "run",
+     "to": [
+      -7,
+      0
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "jax",
+    "dist": 9
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "And then... I passed him too!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -16,
+     "y": 1,
+     "face": "grin",
+     "action": "run",
+     "to": [
+      -2,
+      1
+     ]
+    },
+    {
+     "id": "jax",
+     "x": -14,
+     "y": 3.5,
+     "face": "shocked",
+     "action": "run",
+     "to": [
+      -5,
+      3.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "track",
+    "on": "me",
+    "angle": 10
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "The leaf was right there.",
+   "chars": [],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0,
+     4,
+     6.5
+    ],
+    "dist": 3.5,
+    "height": 0.3,
+    "move": "push"
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": 0,
+     "y": 4,
+     "z": 8,
+     "fall": 1.5
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Then I heard it.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -3,
+     "y": 1,
+     "face": "shocked",
+     "action": "idle",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "snap",
+    "dutch": 8
+   },
+   "fx": [
+    "shake"
+   ],
+   "mood": "tense",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "[crying] Noah! My knee!",
+   "chars": [
+    {
+     "id": "lily",
+     "x": -22,
+     "y": 0,
+     "face": "crying",
+     "action": "cry"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "lily",
+    "move": "push",
+    "angle": -8
+   },
+   "speaker": "lily",
+   "grade": "cold",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Lily had fallen. Way behind everyone.",
+   "chars": [
+    {
+     "id": "lily",
+     "x": -22,
+     "y": 0,
+     "face": "crying",
+     "action": "cry"
+    }
+   ],
+   "camera": {
+    "shot": "top",
+    "on": "lily",
+    "height": 26
+   },
+   "mood": "sad",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I could win. Or I could go back.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -3,
+     "y": 1,
+     "face": "worried",
+     "action": "look"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push",
+    "dutch": -8
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I went back.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -4,
+     "y": 1,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      -17.71,
+      0.02
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me"
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Hey, I got you. You're okay.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -20,
+     "y": 0.5,
+     "face": "smile",
+     "action": "hug",
+     "look_at": "lily"
+    },
+    {
+     "id": "lily",
+     "x": -17.6,
+     "y": 0.8,
+     "face": "crying",
+     "action": "hug",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "focus": [
+     -18.8,
+     0.6
+    ],
+    "angle": 0
+   },
+   "speaker": "me",
+   "grade": "warm",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Behind me, everyone cheered.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 0,
+     "y": 1.5,
+     "face": "surprised",
+     "action": "arms_up"
+    },
+    {
+     "id": "kid2",
+     "x": -4,
+     "y": 1,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "kid3",
+     "x": 4,
+     "y": 2,
+     "face": "grin",
+     "action": "cheer"
+    },
+    {
+     "id": "kid4",
+     "x": -2,
+     "y": 4,
+     "face": "happy",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": -4
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": 0,
+     "y": 1.0,
+     "z": 7.4
+    }
+   ],
+   "fx": [
+    "confetti"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Jax caught the leaf. Again.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 0,
+     "y": 1,
+     "face": "neutral",
+     "action": "idle",
+     "look_at": "kid2"
+    },
+    {
+     "id": "kid2",
+     "x": -3,
+     "y": -1,
+     "face": "happy",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jax",
+    "move": "push",
+    "angle": 6
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Of course. You don't even need a wish!",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1,
+     "y": 1,
+     "face": "angry",
+     "action": "angry",
+     "look_at": "lily"
+    },
+    {
+     "id": "lily",
+     "x": 2,
+     "y": 2.5,
+     "face": "sad",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "snap",
+    "angle": -10
+   },
+   "speaker": "me",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "But Jax didn't make a wish.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 6,
+     "y": 2,
+     "face": "neutral",
+     "action": "walk",
+     "to": [
+      1.5,
+      1.5
+     ]
+    },
+    {
+     "id": "me",
+     "x": -2,
+     "y": 1,
+     "face": "annoyed",
+     "action": "idle",
+     "look_at": "jax"
+    },
+    {
+     "id": "lily",
+     "x": -4.5,
+     "y": 2.5,
+     "face": "sad",
+     "action": "idle",
+     "look_at": "jax"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 14
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "He walked right up to me...",
+   "chars": [
+    {
+     "id": "me",
+     "x": -2,
+     "y": 1,
+     "face": "surprised",
+     "action": "idle",
+     "look_at": "jax"
+    },
+    {
+     "id": "jax",
+     "x": 4,
+     "y": 1.5,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      1,
+      1.3
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "me",
+    "at": "jax"
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "...and put the leaf in my hand.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.2,
+     "y": 1,
+     "face": "surprised",
+     "action": "idle",
+     "look_at": "jax"
+    },
+    {
+     "id": "jax",
+     "x": 1.4,
+     "y": 1,
+     "face": "smile",
+     "action": "point",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0,
+     0.6,
+     3.6
+    ],
+    "dist": 3.2,
+    "height": 0.6,
+    "move": "push",
+    "angle": 20
+   },
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    },
+    {
+     "type": "leaf",
+     "x": 0,
+     "y": 0.6,
+     "z": 3.6
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "You stopped for her. That's the secret.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 0,
+     "y": 1,
+     "face": "smile",
+     "action": "talk",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "surprised",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jax",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "jax",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "The leaf only works if you give it away.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "shrug",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1,
+     "face": "surprised",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jax",
+    "move": "push",
+    "angle": -6
+   },
+   "speaker": "jax",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "I've been waiting three years for the right person.",
+   "chars": [
+    {
+     "id": "jax",
+     "x": 2,
+     "y": 2,
+     "face": "smile",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -1,
+     "y": 0,
+     "face": "relieved",
+     "action": "idle",
+     "look_at": "jax"
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "me",
+    "at": "jax"
+   },
+   "speaker": "jax",
+   "fx": [
+    "sparkles"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 4,
+   "grade": "night",
+   "text": "So I ran home to Grandma.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -14,
+     "y": 0.5,
+     "face": "determined",
+     "action": "run",
+     "to": [
+      0.57,
+      0.5
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me"
+   }
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "I held the leaf and made my wish.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0.5,
+     "y": 1.5,
+     "face": "closed",
+     "action": "idle",
+     "turn": 0
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 6
+   },
+   "props": [
+    {
+     "type": "leaf",
+     "x": 0.5,
+     "y": 0.5,
+     "z": 3.2
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "The leaf glowed... and floated away.",
+   "chars": [],
+   "camera": {
+    "shot": "insert",
+    "focus": [
+     0.5,
+     0.5,
+     5
+    ],
+    "dist": 4.5,
+    "height": -0.8,
+    "move": "pull"
+   },
+   "props": [
+    {
+     "type": "leaf",
+     "x": 0.5,
+     "y": 0.5,
+     "z": 3.2,
+     "fall": -4
+    }
+   ],
+   "fx": [
+    "sparkles"
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "Noah? Look how tall you've gotten!",
+   "chars": [
+    {
+     "id": "grandma",
+     "x": -1.5,
+     "y": 4.4,
+     "face": "happy",
+     "action": "sit",
+     "z": -0.4,
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 3,
+     "y": 1.5,
+     "face": "surprised",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "grandma",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "grandma"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "[crying] Hi, Grandma.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 1,
+     "y": 1.5,
+     "face": "crying",
+     "action": "idle",
+     "look_at": "grandma"
+    },
+    {
+     "id": "grandma",
+     "x": -2.5,
+     "y": 4.4,
+     "face": "happy",
+     "action": "sit",
+     "z": -0.4
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": -10
+   },
+   "speaker": "me"
+  },
+  {
+   "set": "room",
+   "variant": "living",
+   "time": "night",
+   "seed": 2,
+   "grade": "warm",
+   "text": "She remembered everything.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -0.8,
+     "y": 2,
+     "face": "relieved",
+     "action": "hug",
+     "look_at": "grandma"
+    },
+    {
+     "id": "grandma",
+     "x": 1.6,
+     "y": 2.2,
+     "face": "happy",
+     "action": "hug",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "focus": [
+     0.4,
+     2.1
+    ],
+    "angle": 0
+   },
+   "fx": [
+    "sparkles"
+   ],
+   "mood": "happy"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "Next autumn, I'm racing again.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -8,
+     "y": 0,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      -2,
+      0
+     ]
+    },
+    {
+     "id": "jax",
+     "x": -10,
+     "y": 2,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      -4,
+      2
+     ]
+    },
+    {
+     "id": "lily",
+     "x": -6,
+     "y": -1.8,
+     "face": "happy",
+     "action": "walk",
+     "to": [
+      0,
+      -1.8
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "track",
+    "on": "me",
+    "angle": 8
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "But not to win.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "smirk",
+     "action": "idle",
+     "look_at": "jax"
+    },
+    {
+     "id": "jax",
+     "x": 3,
+     "y": 2.5,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 8
+   },
+   "fx": [
+    "leaves"
+   ],
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 4,
+   "text": "This time, I'm giving my leaf away.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.5,
+     "y": 1,
+     "face": "happy",
+     "action": "wave"
+    },
+    {
+     "id": "jax",
+     "x": 1.5,
+     "y": 1.5,
+     "face": "grin",
+     "action": "wave"
+    },
+    {
+     "id": "lily",
+     "x": -4,
+     "y": 0.5,
+     "face": "happy",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "pull",
+    "angle": -6,
+    "focus": [
+     0,
+     2
+    ]
+   },
+   "fx": [
+    "leaves",
+    "sparkles"
+   ],
+   "mood": "happy",
+   "props": [
+    {
+     "type": "oak",
+     "x": 0,
+     "y": 5
+    }
+   ]
+  }
+ ]
+}

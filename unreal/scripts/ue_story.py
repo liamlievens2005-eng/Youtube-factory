@@ -330,9 +330,44 @@ def face_mi(name, glow=0.0):
 MESH = {}
 
 
+MESH_FIX = {}   # custom mesh name -> scale factor so it behaves like the 100 cm BasicShapes cube
+
+
+def custom_mesh(n):
+    """rounded part meshes from assets/mesh/<n>.obj (100 cm, centred); falls back to the plain Cube"""
+    p = BASE + "/Mesh/" + n
+    m = load_or_none(p)
+    if not m:
+        t = unreal.AssetImportTask()
+        for k, v in (("filename", os.path.join(ASSETS, "mesh", n + ".obj")), ("destination_path", BASE + "/Mesh"),
+                     ("destination_name", n), ("automated", True), ("replace_existing", True), ("save", True)):
+            setp(t, k, v, quiet=True)
+        try:
+            AT.import_asset_tasks([t])
+            m = load_or_none(p)
+            if not m:
+                for q in (t.get_editor_property("imported_object_paths") or []):
+                    a = EAL.load_asset(q)
+                    if isinstance(a, unreal.StaticMesh):
+                        m = a
+                        break
+        except Exception as e:
+            warn("mesh import %s: %s" % (n, e))
+    if not m:
+        warn("mesh %s missing - plain cube" % n)
+        MESH_FIX[n] = 1.0
+        return mesh("Cube")
+    try:
+        ext = m.get_bounds().box_extent
+        MESH_FIX[n] = 50.0 / max(ext.x, ext.y, ext.z, 0.01)
+    except Exception:
+        MESH_FIX[n] = 1.0
+    return m
+
+
 def mesh(n):
     if n not in MESH:
-        MESH[n] = EAL.load_asset("/Engine/BasicShapes/%s.%s" % (n, n))
+        MESH[n] = custom_mesh(n) if n.startswith("SM_") else EAL.load_asset("/Engine/BasicShapes/%s.%s" % (n, n))
     return MESH[n]
 
 
@@ -347,10 +382,11 @@ def block(shape, loc, size, mat, rot=(0, 0, 0), label=None, shadows=True, raw=Fa
         c.set_material(0, mat)
     if not shadows:
         c.set_editor_property("cast_shadow", False)
+    fx = MESH_FIX.get(shape, 1.0) / 100.0
     if raw:
-        a.set_actor_scale3d(unreal.Vector(size[0] / 100.0, size[1] / 100.0, size[2] / 100.0))
+        a.set_actor_scale3d(unreal.Vector(size[0] * fx, size[1] * fx, size[2] * fx))
     else:
-        a.set_actor_scale3d(unreal.Vector(size[1] * S / 100.0, size[0] * S / 100.0, size[2] * S / 100.0))
+        a.set_actor_scale3d(unreal.Vector(size[1] * S * fx, size[0] * S * fx, size[2] * S * fx))
     if label:
         a.set_actor_label(label)
     return a
@@ -413,11 +449,15 @@ def environment(time_of_day, indoor, dark=False, fog=None):
         setp(lc, "intensity", 0.35)
         setp(lc, "light_color", C8("9fb6ff"))
         setp(lc, "atmosphere_sun_light", False)
-    elif t == "sunset":
-        sun.set_actor_rotation(Rot(pitch=-9, yaw=40), False)
-        setp(lc, "intensity", 7.0)
-        setp(lc, "light_color", C8("ffc890"))
+    elif t in ("sunset", "golden"):   # golden hour: low warm sun from behind-left, light shafts
+        sun.set_actor_rotation(Rot(pitch=-12, yaw=110), False)
+        setp(lc, "intensity", 8.0)
+        setp(lc, "light_color", C8("ffb878"))
         setp(lc, "atmosphere_sun_light", True)
+        setp(lc, "enable_light_shaft_bloom", True, quiet=True)
+        setp(lc, "bloom_scale", 0.35, quiet=True)
+        setp(lc, "bloom_threshold", 4.0, quiet=True)
+        setp(lc, "volumetric_scattering_intensity", 2.5, quiet=True)
     else:
         sun.set_actor_rotation(Rot(pitch=-42, yaw=30), False)
         setp(lc, "intensity", 9.0)
@@ -448,6 +488,16 @@ def environment(time_of_day, indoor, dark=False, fog=None):
     fc = fogA.component
     setp(fc, "fog_density", (0.06 if fog else (0.012 if indoor else 0.02)))
     setp(fc, "fog_height_falloff", 0.2)
+    golden = t in ("sunset", "golden")
+    if golden and not indoor:
+        setp(fc, "fog_density", 0.035)
+        setp(fc, "fog_inscattering_luminance", unreal.LinearColor(0.55, 0.36, 0.22, 1), quiet=True)
+        setp(fc, "directional_inscattering_luminance", unreal.LinearColor(1.0, 0.6, 0.3, 1), quiet=True)
+        setp(fc, "directional_inscattering_exponent", 6.0, quiet=True)
+        try:
+            fc.set_volumetric_fog(True)
+        except Exception:
+            pass
     if t == "night":
         setp(fc, "fog_inscattering_luminance", unreal.LinearColor(0.004, 0.006, 0.015, 1), quiet=True)
     if fog:
@@ -458,10 +508,10 @@ def environment(time_of_day, indoor, dark=False, fog=None):
     ppv = EAS.spawn_actor_from_class(unreal.PostProcessVolume, V(0, 0, 0), Rot())
     setp(ppv, "unbound", True)
     st = ppv.get_editor_property("settings")
-    bias = {"night": -0.4, "sunset": 0.4}.get(t, 0.7)
+    bias = {"night": -0.4, "sunset": 0.5, "golden": 0.5}.get(t, 0.7)
     if dark:
         bias -= 1.3
-    for k, v in [("auto_exposure_bias", bias), ("bloom_intensity", 0.5), ("vignette_intensity", 0.45),
+    for k, v in [("auto_exposure_bias", bias), ("bloom_intensity", 1.1 if golden else 0.7), ("vignette_intensity", 0.45),
                  ("film_grain_intensity", 0.06), ("auto_exposure_speed_up", 20.0), ("auto_exposure_speed_down", 20.0)]:
         try:
             st.set_editor_property("override_" + k, True)
@@ -478,80 +528,129 @@ ROOFS = ["7a2e2a", "3d4250", "5a4636", "2f4a5e", "6b3b5a"]
 
 
 def house(x, y, rng, night):
-    w, d, h = rng.uniform(8.5, 10.5), 8.0, rng.uniform(5.5, 7.0)
+    """y = front wall. Scaled to the characters (5.3 studs tall): walls ~2.3x, door ~1.3x their height"""
+    w, d, h = rng.uniform(16, 20), 13.0, rng.uniform(11.5, 13.0)
     body = tcol(rng.choice(PASTEL), "siding", 320, 1, 0.85)
     roof = tcol(rng.choice(ROOFS), "shingles", 260, 1, 0.8)
     trim = col("f4f1ea", 0.6)
     box(x, y + d / 2, 0, w, d, h, body)
+    box(x, y + d / 2, 0, w + 0.4, d + 0.4, 0.8, col("b9b4aa", 0.9))           # foundation
+    box(x, y - 0.1, h - 0.4, w + 0.6, 0.5, 0.5, trim)                         # eave trim
     for side in (-1, 1):  # gable roof: two slabs pitched along depth
-        block("Cube", (x, y + d / 2 + side * d * 0.27, h + 1.25), (w + 1.0, d * 0.62, 0.45), roof, rot=(0, side * -33, 0))
-    box(x + w * 0.28, y + d * 0.6, h + 0.5, 1.0, 1.0, 2.6, col("8a5a44", 0.9))  # chimney
+        block("Cube", (x, y + d / 2 + side * d * 0.27, h + 2.3), (w + 1.6, d * 0.64, 0.7), roof, rot=(0, side * -33, 0))
+    box(x + w * 0.28, y + d * 0.6, h + 1.0, 1.8, 1.8, 5.0, col("8a5a44", 0.9))  # chimney
+    dx = x - w * 0.2
     door = col(rng.choice(["b03a2e", "2e5fa8", "3f7a3a", "f2c14e", "6b4a8a"]), 0.6)
-    box(x - w * 0.18, y - 0.06, 0, 1.7, 0.3, 3.4, door)
-    box(x - w * 0.18, y - 0.08, 3.4, 2.1, 0.32, 0.25, trim)
+    box(dx, y - 0.08, 0.8, 3.6, 0.35, 6.9, door)
+    box(dx + 1.2, y - 0.3, 3.9, 0.35, 0.3, 0.35, col("e8c15a", 0.3))          # knob
+    box(dx, y - 0.12, 7.7, 4.4, 0.4, 0.45, trim)
+    for sd in (-1, 1):
+        box(dx + sd * 2.0, y - 0.12, 0.8, 0.4, 0.4, 7.0, trim)
+    box(dx, y - 1.4, 0, 5.0, 2.8, 0.8, col("b9b4aa", 0.9))                    # step
     winc = "ffd27a" if night else "9cc8e8"
-    wm = col(winc, 0.15, emit=("ffc46a" if night else None), es=(6.0 if night else 0.0))
-    for wx in (x + w * 0.22, x - w * 0.42 + 0.2):
-        if abs(wx - (x - w * 0.18)) < 1.6:
-            continue
-        box(wx, y - 0.05, 1.8, 2.0, 0.25, 1.8, wm)
-        box(wx, y - 0.09, 1.65, 2.3, 0.3, 0.2, trim)
-    box(x + w * 0.22, y - 0.05, h - 2.3, 1.8, 0.25, 1.5, wm)
-    box(x - w * 0.18, y - 1.0, 0, 2.6, 2.0, 0.25, col("b9b4aa", 0.9))  # step
+    wm = col(winc, 0.15, emit=("ffc46a" if night else "ffe7b0"), es=(6.0 if night else 0.4))
+    wins = [(x + w * 0.22, 3.0), (x + w * 0.22, h - 4.6), (dx, h - 4.6), (x - w * 0.42 + 1.8, h - 4.6)]
+    if x - w * 0.42 + 1.8 < dx - 3.5:
+        wins.append((x - w * 0.42 + 1.8, 3.0))
+    for wx, wz in wins:
+        box(wx, y - 0.06, wz, 3.2, 0.25, 3.2, wm)
+        box(wx, y - 0.1, wz - 0.3, 3.8, 0.5, 0.3, trim)
+        box(wx, y - 0.1, wz + 3.2, 3.8, 0.4, 0.25, trim)
+        box(wx, y - 0.1, wz, 0.18, 0.3, 3.2, trim)
+        for sd in (-1, 1):   # shutters
+            box(wx + sd * 2.1, y - 0.1, wz, 0.7, 0.25, 3.2, col(shade(ROOFS[int(abs(x)) % len(ROOFS)], 1.2), 0.7))
     if night:
-        point_light(x - w * 0.18, y - 1.2, 4.2, 25, "ffc98a", radius=12)
+        point_light(dx, y - 1.6, 8.2, 30, "ffc98a", radius=16)
 
 
-def tree(x, y, s, rng):
-    cyl(x, y, 0, 0.7 * s, 3.2 * s, col("5a3f2a", 0.95))
-    g = col(rng.choice(["3f7a3a", "4d8a3f", "2f6a3a"]), 0.9)
-    block("Sphere", (x, y, 4.4 * s), (3.4 * s, 3.4 * s, 3.0 * s), g)
-    block("Sphere", (x + 0.8 * s, y + 0.3, 5.4 * s), (2.4 * s, 2.4 * s, 2.2 * s), g)
+AUTUMN = ["d9541e", "e8892a", "f2b33d", "c23b22", "e0a030", "b8452a"]
+SUMMER = ["3f7a3a", "4d8a3f", "2f6a3a", "5a9a48"]
+
+
+def tree(x, y, s, rng, season="autumn"):
+    cyl(x, y, 0, 1.1 * s, 7.0 * s, col("5a3f2a", 0.95))
+    pal = AUTUMN if season == "autumn" else SUMMER
+    for _ in range(6):
+        g = col(rng.choice(pal), 0.85)
+        r = rng.uniform(4.2, 6.0) * s
+        block("Sphere", (x + rng.uniform(-2.6, 2.6) * s, y + rng.uniform(-2.0, 2.0) * s, rng.uniform(8.5, 12.5) * s),
+              (r, r, r * 0.9), g)
 
 
 def lamppost(x, y, night):
-    cyl(x, y, 0, 0.3, 7.5, col("2b2e33", 0.5))
-    box(x, y, 7.4, 1.2, 0.6, 0.35, col("2b2e33", 0.5))
-    box(x, y, 7.1, 0.7, 0.5, 0.3, col("fff2c8", 0.2, emit="ffe3a0", es=(25.0 if night else 1.0)))
+    cyl(x, y, 0, 0.5, 12.0, col("2b2e33", 0.5))
+    box(x, y, 11.8, 1.8, 0.8, 0.5, col("2b2e33", 0.5))
+    box(x, y, 11.3, 1.1, 0.7, 0.5, col("fff2c8", 0.2, emit="ffe3a0", es=(25.0 if night else 1.0)))
     if night:
-        point_light(x, y, 6.6, 60, "ffd9a0", radius=22, shadows=True)
+        point_light(x, y, 10.8, 80, "ffd9a0", radius=30, shadows=True)
+
+
+def car(cx, cy, rng, k=1.45):
+    cc = col(rng.choice(["c0392b", "2e86c1", "f1c40f", "ecf0f1", "27ae60"]), 0.3)
+    box(cx, cy, 0.6 * k, 6.5 * k, 3.0 * k, 1.6 * k, cc)
+    box(cx - 0.4 * k, cy, 2.2 * k, 3.8 * k, 2.8 * k, 1.3 * k, cc)
+    box(cx - 0.4 * k, cy, 2.3 * k, 3.9 * k, 2.9 * k, 1.0 * k, col("2a3440", 0.1))
+    for wx in (-2.2, 2.2):
+        for wy in (-1.45, 1.45):
+            block("Cylinder", (cx + wx * k, cy + wy * k, 0.65 * k), (1.3 * k, 1.3 * k, 0.5 * k), col("1c1c1c", 0.9), rot=(90, 0, 0))
+
+
+def sky_dressing(rng, golden):
+    """puffy clouds, distant mountains"""
+    cm = col("fff4ea", 0.9, emit=("ffd2a8" if golden else "ffffff"), es=(0.5 if golden else 0.25))
+    for c in range(7):
+        cx, cy, cz = rng.uniform(-260, 260), rng.uniform(260, 420), rng.uniform(70, 130)
+        for _ in range(7):
+            r = rng.uniform(22, 42)
+            block("Sphere", (cx + rng.uniform(-35, 35), cy + rng.uniform(-10, 10), cz + rng.uniform(-8, 12)), (r * 1.4, r, r * 0.8), cm, shadows=False)
+    mm = col("8a6fa8" if golden else "7d8fb0", 0.95)
+    for m in range(9):
+        r = rng.uniform(120, 220)
+        block("Sphere", (-450 + m * 110 + rng.uniform(-30, 30), 600 + rng.uniform(0, 80), -r * 0.15), (r * 1.6, r, r * 0.75), mm, shadows=False)
 
 
 def set_town(spec, night):
     rng = random.Random(spec.get("seed", 1) * 31 + 7)
-    box(0, 0, -0.3, 400, 400, 0.3, tcol("7aa850", "grass", 520, 0, 0.95), label="Grass")
-    box(0, -7, -0.25, 400, 8, 0.3, tcol("46484d", "asphalt", 450, 0, 0.85), label="Road")
-    for k in range(-20, 21):
+    season = spec.get("season", "summer" if spec.get("time") in ("night",) else "autumn")
+    if "snow" in spec.get("fx", []):
+        season = "winter"
+    golden = spec.get("time") in ("sunset", "golden")
+    box(0, 0, -0.3, 600, 600, 0.3, tcol("7aa850" if season != "autumn" else "8aa84a", "grass", 520, 0, 0.95), label="Grass")
+    box(0, -7, -0.25, 600, 8, 0.3, tcol("46484d", "asphalt", 450, 0, 0.85), label="Road")
+    for k in range(-30, 31):
         box(k * 6.0, -7, 0.06, 2.6, 0.25, 0.02, col("f2d34a", 0.6))
-    box(0, -2.2, -0.15, 400, 2.4, 0.3, tcol("d6d2ca", "concrete", 560, 0, 0.9), label="Sidewalk")
-    box(0, -3.45, -0.1, 400, 0.3, 0.35, col("9e9a92", 0.9))
-    for k in range(-8, 9):  # low white fence in front of the houses
-        box(k * 6.5 + 3, 7.6, 0, 5.8, 0.25, 0.2, col("f4f1ea", 0.6))
-        for p in range(4):
-            box(k * 6.5 + 0.5 + p * 1.6, 7.6, 0, 0.25, 0.25, 1.4, col("f4f1ea", 0.6))
-        box(k * 6.5 + 3, 7.6, 1.1, 5.8, 0.2, 0.2, col("f4f1ea", 0.6))
-    off = rng.uniform(-3, 3)
-    for k in range(-4, 5):
-        hx = k * 13.5 + off
-        for bx in (-3.2, 3.6):
-            block("Sphere", (hx + bx, 8.6, 0.7), (2.2, 1.6, 1.6), col(rng.choice(["3f7a3a", "4d8a3f", "5a9a48"]), 0.9))
-        box(hx - 5.6, 7.1, 0, 0.25, 0.25, 2.2, col("5a3f2a", 0.8))
-        box(hx - 5.6, 7.1, 2.2, 0.9, 1.3, 0.7, col(rng.choice(["2e5fa8", "b03a2e", "2b2b2b"]), 0.4))
-        house(hx, 9.0, rng, night)
-        tree(k * 13.5 + off + 6.6, 11 + rng.uniform(-1, 2), rng.uniform(0.9, 1.25), rng)
-    for k in range(-6, 7):
-        tree(k * 9 + rng.uniform(-2, 2), 26 + rng.uniform(0, 8), rng.uniform(1.3, 2.0), rng)
-    for k in range(-3, 4):
-        lamppost(k * 14 + 5, -1.3, night)
-    for k in range(3):  # parked cars on the far side of the road
-        cx = [-27, -16, 16, 27][(k + spec.get("seed", 1)) % 4] + k * 1.5
-        cc = col(rng.choice(["c0392b", "2e86c1", "f1c40f", "ecf0f1", "27ae60"]), 0.3)
-        box(cx, -9.5, 0.4, 6.5, 3.0, 1.6, cc)
-        box(cx - 0.4, -9.5, 2.0, 3.8, 2.8, 1.3, cc)
-        box(cx - 0.4, -9.5, 2.1, 3.9, 2.9, 1.0, col("2a3440", 0.1))
-        for wx in (-2.2, 2.2):
-            for wy in (-1.45, 1.45):
-                block("Cylinder", (cx + wx, -9.5 + wy, 0.65), (1.3, 1.3, 0.5), col("1c1c1c", 0.9), rot=(90, 0, 0))
+    box(0, -2.2, -0.15, 600, 2.4, 0.3, tcol("d6d2ca", "concrete", 560, 0, 0.9), label="Sidewalk")
+    box(0, -3.45, -0.1, 600, 0.3, 0.35, col("9e9a92", 0.9))
+    fence = col("f4f1ea", 0.6)
+    for k in range(-12, 13):  # white picket fence in front of the yards (2 studs, knee/hip height)
+        fx = k * 8.0
+        box(fx + 4, 8.6, 0.6, 7.8, 0.25, 0.3, fence)
+        box(fx + 4, 8.6, 1.5, 7.8, 0.25, 0.3, fence)
+        for p in range(5):
+            box(fx + 0.8 + p * 1.6, 8.6, 0, 0.4, 0.3, 2.2, fence)
+    off = rng.uniform(-4, 4)
+    for kk in range(-5, 6):
+        hx = kk * 24.0 + off
+        for bx in (-6.5, 4.5, 8.0):
+            block("Sphere", (hx + bx, 11.2, 1.0), (3.2, 2.2, 2.4), col(rng.choice(["3f7a3a", "4d8a3f", "5a9a48"]), 0.9))
+        box(hx - 11, 7.6, 0, 0.35, 0.35, 3.6, col("5a3f2a", 0.8))          # mailbox
+        box(hx - 11, 7.6, 3.6, 1.2, 1.8, 1.0, col(rng.choice(["2e5fa8", "b03a2e", "2b2b2b"]), 0.4))
+        box(hx - 4.8, 4.4, -0.08, 3.4, 8.4, 0.2, tcol("d6d2ca", "concrete", 560, 0, 0.9))   # front path
+        house(hx, 13.0, rng, night)
+        tree(hx + 12, 9.5 + rng.uniform(-1, 1), rng.uniform(1.0, 1.25), rng, season)
+    for kk in range(-8, 9):
+        tree(kk * 14 + rng.uniform(-3, 3), 44 + rng.uniform(0, 14), rng.uniform(1.3, 1.8), rng, season)
+    for kk in range(-3, 4):
+        lamppost(kk * 28 + 6, -1.3, night)
+    for kk in range(3):  # parked cars on the far side of the road
+        cx = [-34, -18, 18, 34][(kk + spec.get("seed", 1)) % 4] + kk * 2.0
+        car(cx, -9.3, rng)
+    if season == "autumn":
+        leaf = [col(c, 0.8) for c in AUTUMN]
+        for _ in range(90):
+            box(rng.uniform(-60, 60), rng.uniform(-3.3, 11), 0.0, rng.uniform(0.4, 0.7), rng.uniform(0.3, 0.5), 0.06, rng.choice(leaf), shadows=False)
+    if not night:
+        sky_dressing(rng, golden)
 
 
 def room_shell(wall, floor, night, depth=6.0, half=10.0, hgt=12.0, window=True, backdrop=True):
@@ -774,7 +873,32 @@ def prop_boxes(x, y, n=6, **_):
 
 
 CUR = {}
-PROPS = {"truck": prop_truck, "boxes": prop_boxes, "cake": prop_cake, "table": prop_table, "phone": prop_phone}
+def prop_oak(x, y, s=1.0, **_):
+    """the giant old oak: thick trunk, roots, wide orange canopy"""
+    rng = random.Random(11)
+    bark = tcol("5a3f2a", "wood", 220, 1, 0.95)
+    cyl(x, y, 0, 3.4 * s, 13 * s, bark)
+    for a in range(5):
+        an = a * 1.256
+        block("Cube", (x + math.cos(an) * 2.0 * s, y + math.sin(an) * 2.0 * s, 0.4 * s), (3.0 * s, 1.0 * s, 0.9 * s), bark, rot=(0, 0, math.degrees(an)))
+    for sd in (-1, 1):
+        block("Cube", (x + sd * 3.5 * s, y, 13.5 * s), (8 * s, 1.4 * s, 1.4 * s), bark, rot=(sd * 30, 0, 0))
+    for _ in range(11):
+        r = rng.uniform(7, 10) * s
+        block("Sphere", (x + rng.uniform(-8, 8) * s, y + rng.uniform(-4, 4) * s, rng.uniform(15, 22) * s), (r, r, r * 0.85),
+              col(rng.choice(AUTUMN), 0.85))
+
+
+def prop_leaf(x, y, z=6.0, fall=0.0, **_):
+    """glowing golden leaf; fall = studs it drops over the shot (sways side to side)"""
+    a = block("Cube", (x, y, z), (0.9, 0.6, 0.08), col("ffc23a", 0.4, emit="ffb020", es=12.0), shadows=False)
+    if fall:
+        PROPS_ANIM.append(("fall", a, float(fall)))
+    return a
+
+
+PROPS = {"truck": prop_truck, "boxes": prop_boxes, "cake": prop_cake, "table": prop_table, "phone": prop_phone,
+         "oak": prop_oak, "leaf": prop_leaf}
 PROPS_ANIM = []
 
 
@@ -786,7 +910,22 @@ class Rig:
     pass
 
 
+PRINTS = ["volze", "dino", "star", "bolt", "heart", "stripe"]
+
+
+def part(shape, loc, size, mat, parent, label=None):
+    a = block(shape, loc, size, mat, raw=True, label=label)
+    attach(a, parent)
+    return a
+
+
+def shade(hexs, f):
+    h = (hexs or "888888").lstrip("#")
+    return "".join("%02x" % max(0, min(255, int(int(h[i:i + 2], 16) * f))) for i in (0, 2, 4))
+
+
 def build_char(cid, outfit, ch, k):
+    """R15-style rig: root > hips > knees, root > waist > shoulders > elbows, waist > neck. Rounded parts."""
     o = dict(outfit)
     o.update(ch.get("outfit", {}))
     if o.get("silhouette"):
@@ -795,110 +934,143 @@ def build_char(cid, outfit, ch, k):
             o[k_] = blk
         o["hair"] = blk if o.get("hair_style", "short") != "bald" else None
         o["top"] = "tshirt"
+        o["print"] = None
     rig = Rig()
     rig.id = cid
     sc = float(ch.get("scale", 1.0))
-    skin = col(o.get("skin", SKIN), 0.6)
     top = o.get("top", "tshirt")
-    shirt = col(o.get("shirt", "3b6fd6"), 0.8)
-    jacket = col(o.get("jacket", o.get("shirt", "3b6fd6")), 0.8) if top in ("jacket", "hoodie", "suit") else shirt
-    pants = col(o.get("pants", "333344"), 0.85)
-    shoes = col(o.get("shoes", "2a2a2a"), 0.6)
+    shirt_h = o.get("shirt", "3b6fd6")
+    jacket_h = o.get("jacket", shirt_h) if top in ("jacket", "hoodie", "suit") else shirt_h
+    pants_h = o.get("pants", "333344")
+    skin = col(o.get("skin", SKIN), 0.55)
+    shirt = col(shirt_h, 0.8)
+    jacket = col(jacket_h, 0.8)
+    pants = col(pants_h, 0.85)
+    cuff = col(shade(jacket_h, 0.72), 0.8)
+    pcuff = col(shade(pants_h, 0.7), 0.85)
+    shoes = col(o.get("shoes", "2a2a2a"), 0.55)
+    sole = col("f2f2f2", 0.6)
     L = "%s%d_" % (cid, k)
     root = empty(unreal.Vector(0, 0, 0), L + "Root")
     rig.root = root
-    U = S  # 1 stud
-    legs = {}
-    for side in (-1, 1):  # side -1 = character's right (screen left), side +1 = character's left
-        piv = empty(unreal.Vector(0, side * 0.5 * U, 2 * U), L + "Hip%d" % side)
-        attach(piv, root)
-        lg = block("Cube", (0, side * 0.5 * U, U), (U * 0.98, U * 0.98, 2 * U), pants, raw=True)
-        sh = block("Cube", (0, side * 0.5 * U, 0.12 * U), (U * 1.02, U * 1.0, 0.24 * U), shoes, raw=True)
-        attach(lg, piv)
-        attach(sh, piv)
-        legs[side] = piv
-    torso = block("Cube", (0, 0, 3 * U), (U, 2 * U, 2 * U), jacket, raw=True, label=L + "Torso")
-    attach(torso, root)
+    U = S
+    B, BS = "SM_Bevel", "SM_BevelSoft"
+    legs, knees = {}, {}
+    for side in (-1, 1):   # side -1 = character's right (screen left)
+        y = side * 0.5 * U
+        hip = empty(unreal.Vector(0, y, 2 * U), L + "Hip%d" % side)
+        attach(hip, root)
+        part(B, (0, y, 1.52 * U), (0.96 * U, 0.96 * U, 0.98 * U), pants, hip)
+        kn = empty(unreal.Vector(0, y, 1.05 * U), L + "Knee%d" % side)
+        attach(kn, hip)
+        part(B, (0, y, 0.66 * U), (0.92 * U, 0.92 * U, 0.82 * U), pants, kn)
+        part(B, (0, y, 0.3 * U), (0.98 * U, 0.98 * U, 0.12 * U), pcuff, kn)
+        part(BS, (-0.08 * U, y, 0.13 * U), (1.14 * U, 0.98 * U, 0.26 * U), shoes, kn)
+        part(B, (-0.08 * U, y, 0.03 * U), (1.16 * U, 1.0 * U, 0.07 * U), sole, kn)
+        legs[side], knees[side] = hip, kn
+    part(B, (0, 0, 2.2 * U), (1.0 * U, 2.0 * U, 0.45 * U), pants, root, L + "LowerTorso")
+    waist = empty(unreal.Vector(0, 0, 2.3 * U), L + "Waist")
+    attach(waist, root)
+    torso = part(B, (0, 0, 3.2 * U), (U, 2 * U, 1.65 * U), jacket, waist, L + "Torso")
+    part(B, (0, 0, 2.42 * U), (1.03 * U, 2.03 * U, 0.14 * U), cuff, waist)   # hem
     if top in ("jacket", "hoodie"):
-        stripe = block("Cube", (-0.52 * U, 0, 3 * U), (2, 0.5 * U if top == "jacket" else 0.12 * U, 1.96 * U),
-                       shirt if top == "jacket" else col("ffffff", 0.6), raw=True)
-        attach(stripe, torso)
+        part("Cube", (-0.52 * U, 0, 3.2 * U), (2, 0.5 * U if top == "jacket" else 0.1 * U, 1.6 * U),
+             shirt if top == "jacket" else col("ffffff", 0.6), waist)
         if top == "hoodie":
-            pocket = block("Cube", (-0.52 * U, 0, 2.45 * U), (2, 1.2 * U, 0.5 * U), col(o.get("jacket", o.get("shirt", "888888")), 0.9), raw=True)
-            attach(pocket, torso)
+            part(BS, (-0.52 * U, 0, 2.75 * U), (3, 1.2 * U, 0.45 * U), cuff, waist)
+            part(BS, (0.25 * U, 0, 3.95 * U), (0.6 * U, 1.7 * U, 0.35 * U), jacket, waist)   # hood on the back
     if o.get("tie"):
-        t_ = block("Cube", (-0.52 * U, 0, 3.2 * U), (2, 0.22 * U, 1.3 * U), col(o["tie"], 0.5), raw=True)
-        attach(t_, torso)
+        part("Cube", (-0.52 * U, 0, 3.35 * U), (2, 0.22 * U, 1.2 * U), col(o["tie"], 0.5), waist)
     if top == "dress":
-        sk = block("Cube", (0, 0, 1.6 * U), (1.3 * U, 2.3 * U, 0.9 * U), shirt, raw=True)
-        attach(sk, root)
-    arms = {}
+        part(BS, (0, 0, 1.75 * U), (1.3 * U, 2.3 * U, 0.95 * U), shirt, root)
+    pr = o.get("print", "auto")
+    if pr == "auto" and top in ("tshirt", "hoodie"):
+        pr = PRINTS[(sum(map(ord, cid)) + k * 0) % len(PRINTS)]
+    if pr and pr != "auto" and os.path.exists(os.path.join(ASSETS, "prints_rot", pr + ".png")):
+        a = EAS.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(-0.515 * U, 0, 3.3 * U), Rot(pitch=90))
+        c = a.static_mesh_component
+        c.set_mobility(unreal.ComponentMobility.MOVABLE)
+        c.set_static_mesh(mesh("Plane"))
+        c.set_material(0, mi(M["face"], "P_" + pr, scalars={"Glow": 0.0},
+                             textures={"Face": import_tex(os.path.join(ASSETS, "prints_rot", pr + ".png"), BASE + "/Prints")}))
+        c.set_editor_property("cast_shadow", False)
+        a.set_actor_scale3d(unreal.Vector(1.25 * U / 100.0, 1.25 * U / 100.0, 1))
+        attach(a, waist)
+    arms, elbows = {}, {}
+    sleeve = jacket if top != "tshirt" else shirt
     for side in (-1, 1):
-        piv = empty(unreal.Vector(0, side * 1.5 * U, 3.85 * U), L + "Shoulder%d" % side)
-        attach(piv, root)
-        arm = block("Cube", (0, side * 1.5 * U, 3 * U), (U * 0.98, U * 0.98, 2 * U), jacket if top != "tshirt" else shirt, raw=True)
-        attach(arm, piv)
-        if top in ("tshirt", "dress", "overalls"):  # skin forearm
-            fa = block("Cube", (0, side * 1.5 * U, 2.45 * U), (U * 1.0, U * 1.0, 0.9 * U), skin, raw=True)
-            attach(fa, piv)
-        hand = block("Cube", (0, side * 1.5 * U, 2.06 * U), (U * 1.01, U * 1.01, 0.14 * U), skin, raw=True)
-        attach(hand, piv)
-        arms[side] = piv
+        y = side * 1.5 * U
+        sh = empty(unreal.Vector(0, y, 3.85 * U), L + "Shoulder%d" % side)
+        attach(sh, waist)
+        short = top in ("tshirt", "dress", "overalls")
+        part(B, (0, y, 3.45 * U), (0.96 * U, 0.96 * U, 0.9 * U), sleeve, sh)
+        el = empty(unreal.Vector(0, y, 3.0 * U), L + "Elbow%d" % side)
+        attach(el, sh)
+        if short:
+            part(B, (0, y, 3.08 * U), (1.02 * U, 1.02 * U, 0.16 * U), cuff, sh)
+            part(B, (0, y, 2.6 * U), (0.9 * U, 0.9 * U, 0.85 * U), skin, el)
+        else:
+            part(B, (0, y, 2.6 * U), (0.94 * U, 0.94 * U, 0.85 * U), sleeve, el)
+            part(B, (0, y, 2.24 * U), (0.98 * U, 0.98 * U, 0.14 * U), cuff, el)
+        part(BS, (0, y, 2.0 * U), (0.86 * U, 0.86 * U, 0.42 * U), skin, el)
+        arms[side], elbows[side] = sh, el
     neck = empty(unreal.Vector(0, 0, 4 * U), L + "Neck")
-    attach(neck, root)
+    attach(neck, waist)
+    part(B, (0, 0, 4.05 * U), (0.55 * U, 0.6 * U, 0.2 * U), skin, neck)
     hs = 1.2 * U
     hz = 4 * U + hs / 2 + 0.5
-    head = block("Cube", (0, 0, hz), (hs, hs * 1.05, hs), skin, raw=True, label=L + "Head")
-    attach(head, neck)
+    head = part("SM_Head", (0, 0, hz), (hs, hs * 1.05, hs), skin, neck, L + "Head")
     rig.head = head
     hair = o.get("hair")
     hstyle = o.get("hair_style", "short")
     if hair and hstyle != "bald" and not o.get("hood"):
-        hm = col(hair, 0.85)
-        parts = [((2, 0, hz + hs / 2 + 2.5), (hs * 1.08, hs * 1.12, 6)),               # top
-                 ((-hs / 2 + 1.5, 0, hz + hs / 2 - 3), (5, hs * 1.12, 8)),              # fringe
-                 ((hs * 0.2, 0, hz + 2), (hs * 0.7, hs * 1.14, hs * 0.75))]             # sides/back
+        hm = col(hair, 0.7)
+        hd = col(shade(hair, 0.8), 0.75)
+        parts = [((2, 0, hz + hs / 2 + 1.5), (hs * 1.1, hs * 1.14, 7), hm),
+                 ((-hs / 2 + 1.5, -hs * 0.12, hz + hs / 2 - 3.5), (5, hs * 0.75, 8), hm),      # swept fringe
+                 ((-hs / 2 + 1.8, hs * 0.3, hz + hs / 2 - 2.0), (5, hs * 0.45, 5), hd),
+                 ((hs * 0.2, 0, hz + 2), (hs * 0.72, hs * 1.15, hs * 0.78), hm),
+                 ((hs * 0.05, 0, hz + hs / 2 + 4.5), (hs * 0.7, hs * 0.8, 3.5), hd)]              # top tuft
+        for sd in (-1, 1):
+            parts.append(((-hs * 0.18, sd * hs * 0.55, hz + 1.5), (hs * 0.35, 4, hs * 0.5), hm))   # sideburns
         if hstyle in ("long", "ponytail"):
-            parts.append(((hs * 0.38, 0, hz - hs * 0.55), (hs * 0.35, hs * 1.12, hs * 1.3)))
+            parts.append(((hs * 0.4, 0, hz - hs * 0.5), (hs * 0.35, hs * 1.12, hs * 1.3), hm))
         if hstyle == "long":
             for sd in (-1, 1):
-                parts.append(((0, sd * hs * 0.56, hz - hs * 0.25), (hs * 0.75, 5, hs * 1.05)))
+                parts.append(((0, sd * hs * 0.57, hz - hs * 0.25), (hs * 0.78, 5, hs * 1.05), hm))
         if hstyle == "bun":
-            parts.append(((hs * 0.62, 0, hz + hs * 0.32), (hs * 0.36, hs * 0.38, hs * 0.38)))
+            parts.append(((hs * 0.62, 0, hz + hs * 0.32), (hs * 0.4, hs * 0.42, hs * 0.42), hm))
         if hstyle == "ponytail":
-            parts.append(((hs * 0.62, 0, hz - hs * 0.1), (hs * 0.3, hs * 0.3, hs * 0.9)))
+            parts.append(((hs * 0.66, 0, hz - hs * 0.15), (hs * 0.34, hs * 0.32, hs * 0.95), hm))
+            parts.append(((hs * 0.6, 0, hz + hs * 0.25), (hs * 0.22, hs * 0.36, hs * 0.16), col("e84a8a", 0.5)))
         if hstyle == "spiky":
             for sx in (-1, 0, 1):
-                parts.append(((0, sx * hs * 0.3, hz + hs * 0.7), (hs * 0.3, hs * 0.25, hs * 0.35)))
-        for (px, py, pz), sz in parts:
-            hb = block("Cube", (px, py, pz), sz, hm, raw=True)
-            attach(hb, neck)
+                parts.append(((0, sx * hs * 0.3, hz + hs * 0.72), (hs * 0.32, hs * 0.26, hs * 0.38), hm))
+        for (px, py, pz), sz, m_ in parts:
+            part(BS, (px, py, pz), sz, m_, neck)
     if o.get("hood"):
         hm = col(o.get("jacket", o.get("shirt", "333333")), 0.9)
         for (px, py, pz), sz in [((hs * 0.15, 0, hz + hs * 0.56), (hs * 1.2, hs * 1.25, 6)),
                                  ((hs * 0.56, 0, hz), (6, hs * 1.25, hs * 1.15)),
                                  ((0, hs * 0.58, hz), (hs * 1.15, 5, hs * 1.15)),
                                  ((0, -hs * 0.58, hz), (hs * 1.15, 5, hs * 1.15))]:
-            hb = block("Cube", (px, py, pz), sz, hm, raw=True)
-            attach(hb, neck)
+            part(BS, (px, py, pz), sz, hm, neck)
     hat = o.get("hat")
     if hat == "cap":
         hc = col(o.get("hat_color", "d64545"), 0.8)
-        for (px, py, pz), sz in [((1, 0, hz + hs / 2 + 3), (hs * 1.1, hs * 1.12, 7)), ((-hs * 0.62, 0, hz + hs / 2 + 0.5), (hs * 0.55, hs * 0.9, 2))]:
-            hb = block("Cube", (px, py, pz), sz, hc, raw=True)
-            attach(hb, neck)
+        part(BS, (1, 0, hz + hs / 2 + 3), (hs * 1.12, hs * 1.14, 8), hc, neck)
+        part(BS, (-hs * 0.62, 0, hz + hs / 2 + 0.5), (hs * 0.55, hs * 0.9, 2), hc, neck)
     elif hat == "beanie":
-        hb = block("Cube", (1, 0, hz + hs / 2 + 3), (hs * 1.1, hs * 1.12, 10), col(o.get("hat_color", "222222"), 0.9), raw=True)
-        attach(hb, neck)
+        part(BS, (1, 0, hz + hs / 2 + 3), (hs * 1.12, hs * 1.14, 11), col(o.get("hat_color", "222222"), 0.9), neck)
     if o.get("glasses"):
-        g = block("Cube", (-hs / 2 - 0.8, 0, hz + 3), (1, hs * 0.85, 4), col("111111", 0.3), raw=True)
-        attach(g, neck)
+        part("Cube", (-hs / 2 - 0.8, 0, hz + 3), (1, hs * 0.85, 4), col("111111", 0.3), neck)
     # face planes (one per expression variant, hidden ones pushed inside the head)
     rig.face_front = unreal.Vector(-hs / 2 - 0.35, 0, hs / 2 + 0.5)   # relative to neck
     rig.face_hidden = unreal.Vector(-hs / 2 + 4.0, 0, hs / 2 + 0.5)
     rig.faces = {}
     rig.face_size = hs * 0.96
     rig.neck, rig.arms, rig.legs, rig.torso, rig.scale = neck, arms, legs, torso, sc
+    rig.waist, rig.elbows, rig.knees = waist, elbows, knees
     rig.glow = 1.2 if ch.get("glow") else 0.0
     rig.silhouette = bool(o.get("silhouette"))
     return rig
@@ -959,25 +1131,44 @@ class Track:
 
 
 def rest_tracks(rig):
+    """locations relative to each pivot's parent (see build_char)"""
     U = S
-    t = {"root": Track(rig.root, None), "neck": Track(rig.neck, (0, 0, 4 * U))}
+    t = {"root": Track(rig.root, None), "waist": Track(rig.waist, (0, 0, 2.3 * U)), "neck": Track(rig.neck, (0, 0, 1.7 * U))}
     for sd in (-1, 1):
-        t["arm%d" % sd] = Track(rig.arms[sd], (0, sd * 1.5 * U, 3.85 * U))
+        t["arm%d" % sd] = Track(rig.arms[sd], (0, sd * 1.5 * U, 1.55 * U))
+        t["elbow%d" % sd] = Track(rig.elbows[sd], (0, 0, -0.85 * U))
         t["leg%d" % sd] = Track(rig.legs[sd], (0, sd * 0.5 * U, 2 * U))
+        t["knee%d" % sd] = Track(rig.knees[sd], (0, 0, -0.95 * U))
     return t
 
 
 def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
     """keyframe one action between frames f0..f1 (60 fps). Rotations are (roll, pitch, yaw) degrees.
-    Arm/leg pivots: pitch -90 = forward, roll -90*side = sideways out; neck pitch + = look down."""
+    Shoulder/hip pivots: pitch -90 = forward, roll -90*side = sideways out; elbow pitch - = forearm forward,
+    knee pitch + = shin back; neck pitch + = look down; waist yaw = torso twist. Sequencer auto tangents ease between keys."""
     U = S
     R_, Lf = T["arm-1"], T["arm1"]   # character's right / left arm
     rnd = random.Random(k * 31 + f0)
     span = max(1, f1 - f0)
 
-    def arms(f, r, l):
+    def arms(f, r, l, er=None, el=None):
         R_.key(f, rot=r)
         Lf.key(f, rot=l)
+        if er is not None:
+            elbows(f, er, el if el is not None else er)
+
+    def elbows(f, r, l):
+        T["elbow-1"].key(f, rot=r if isinstance(r, tuple) else (0, r, 0))
+        T["elbow1"].key(f, rot=l if isinstance(l, tuple) else (0, l, 0))
+
+    def legs(f, hr, hl, kr=0, kl=0):
+        T["leg-1"].key(f, rot=(0, hr, 0))
+        T["leg1"].key(f, rot=(0, hl, 0))
+        T["knee-1"].key(f, rot=(0, kr, 0))
+        T["knee1"].key(f, rot=(0, kl, 0))
+
+    def waist(f, twist=0, bend=0, roll=0):
+        T["waist"].key(f, rot=(roll, bend, twist))
 
     def head(f, pitch=0, yaw_=0, roll=0):
         T["neck"].key(f, rot=(roll, pitch, yaw_))
@@ -985,69 +1176,82 @@ def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
     def bob(f, dz, dx=0.0, pitch=0.0, dy=0.0):
         T["root"].key(f, loc=(start[0] + dx, start[1] + dy, start[2] + dz), rot=(0, pitch, yaw))
 
+    def rest(f, x=None):
+        loc = x or start
+        T["root"].key(f, loc=(loc[0], loc[1], start[2]), rot=(0, 0, yaw))
+        legs(f, 0, 0, 0, 0)
+        arms(f, (0, 0, 0), (0, 0, 0), -8, -8)
+        waist(f)
+        head(f)
+
     if name in ("walk", "run"):
-        # gait matched to ground speed so feet don't slide: stride from leg length L=2 studs and swing angle
+        # stride matched to ground speed (leg length 2 studs) so feet don't slide; knees fold on the swing
         run = name == "run"
         tgt = to or start
         dist_u = math.hypot(tgt[0] - start[0], tgt[1] - start[1]) / U
         secs = max(span / 60.0, 0.05)
         v = dist_u / secs
         Lg = 2.0
-        A = 38.0 if run else 24.0
+        A = 40.0 if run else 26.0
         per = 4 * Lg * math.sin(math.radians(A)) / max(v, 0.3) * 60.0
-        lo, hi = (22.0, 40.0) if run else (34.0, 72.0)
+        lo, hi = (24.0, 38.0) if run else (40.0, 70.0)
         per = min(hi, max(lo, per))
         A = math.degrees(math.asin(min(0.95, v * per / 60.0 / (4 * Lg))))
-        A = max(18.0 if run else 10.0, min(55.0, A))
-        lean = 10.0 if run else 3.0
-        step = max(2, int(per / 8))
+        A = max(22.0 if run else 14.0, min(50.0, A))
+        Kn = 95.0 if run else 45.0
+        lean = 12.0 if run else 3.0
+        step = max(2, int(per / 12))
         f = f0
         while True:
-            ph = math.sin(2 * math.pi * (f - f0) / per)
+            th = 2 * math.pi * (f - f0) / per
+            sn, cs = math.sin(th), math.cos(th)
             u = min(1.0, (f - f0) / span)
-            bounce = abs(math.sin(2 * math.pi * (f - f0) / per))
+            bounce = abs(math.sin(th))
             T["root"].key(f, loc=(start[0] + (tgt[0] - start[0]) * u, start[1] + (tgt[1] - start[1]) * u,
-                                  start[2] + bounce * (0.22 if run else 0.06) * U), rot=(0, lean, yaw))
-            T["leg-1"].key(f, rot=(0, A * ph, 0))
-            T["leg1"].key(f, rot=(0, -A * ph, 0))
-            ar = A * (1.25 if run else 0.9)
-            arms(f, ((6 if run else 2), -ar * ph - (12 if run else 0), 0), (-(6 if run else 2), ar * ph - (12 if run else 0), 0))
-            T["neck"].key(f, rot=(0, -lean * 0.6, 0))
+                                  start[2] + (0.12 + 0.3 * bounce if run else 0.07 * bounce) * U - (0.12 * U if run else 0)),
+                          rot=(0, lean, yaw))
+            legs(f, A * sn - (8 if run else 0), -A * sn - (8 if run else 0),
+                 Kn * max(0.0, -cs) + (18 if run else 6), Kn * max(0.0, cs) + (18 if run else 6))
+            if run:   # pumping arms, elbows ~90 degrees
+                arms(f, (8, -A * 1.35 * sn - 10, 0), (-8, A * 1.35 * sn - 10, 0),
+                     (0, -88 - 12 * max(0.0, -sn), 0), (0, -88 - 12 * max(0.0, sn), 0))
+            else:
+                arms(f, (3, -A * 0.9 * sn, 0), (-3, A * 0.9 * sn, 0),
+                     (0, -14 - 16 * max(0.0, -sn), 0), (0, -14 - 16 * max(0.0, sn), 0))
+            waist(f, (9 if run else 5) * sn)
+            head(f, -lean * 0.6 + (2.5 if run else 1.0) * bounce, -(4 if run else 2) * sn)
             if f >= f1:
                 break
             f = min(f1, f + step)
         if f1 < nf:   # settle into a standing pose after arriving
-            e = min(nf, f1 + 12)
-            T["root"].key(e, loc=(tgt[0], tgt[1], start[2]), rot=(0, 0, yaw))
-            for sd in (-1, 1):
-                T["leg%d" % sd].key(e, rot=(0, 0, 0))
-            arms(e, (0, 0, 0), (0, 0, 0))
-            T["neck"].key(e, rot=(0, 0, 0))
+            e = min(nf, f1 + 14)
+            rest(e, tgt)
         return
     if name == "wave":
-        arms(f0, (0, 0, 0), (0, 0, 0))
+        rest(f0)
         f = f0 + 10
         i = 0
-        while f < f1:
-            arms(f, (150 + (12 if i % 2 else -12), 0, 0), (0, 0, 0))   # right arm (side -1) out: roll +
-            f += 12
+        while f < f1:   # right arm raised out to the side, forearm swinging in the frontal plane
+            arms(f, (125, -10, 0), (0, 0, 0), (12 if i % 2 else -28, -15, 0), -8)
+            f += 11
             i += 1
-        head(f0, 0, 0, -6)
-        bob(f0, 0)
+        head(f0 + 6, 0, 0, -6)
+        waist(f0 + 6, 0, 0, 3)
         return
     if name == "point":
-        arms(f0, (0, 0, 0), (0, 0, 0))
-        arms(f0 + 10, (0, -88, -8), (0, -5, 0))
-        arms(f1, (0, -86, -8), (0, -5, 0))
-        head(f0 + 10, -3, 0)
+        rest(f0)
+        arms(f0 + 10, (0, -88, -8), (0, -5, 0), -4, -10)
+        arms(f1, (0, -86, -8), (0, -5, 0), -4, -10)
+        waist(f0 + 10, -8)
+        head(f0 + 10, -3, 6)
         return
     if name == "arms_up":
-        arms(f0, (0, 0, 0), (0, 0, 0))
+        rest(f0)
         f = f0 + 10
         i = 0
         while f <= f1:
             w = 8 if i % 2 else -8
-            arms(f, (160 + w, 0, 0), (-160 + w, 0, 0))
+            arms(f, (160 + w, 0, 0), (-160 + w, 0, 0), -15, -15)
             f += 14
             i += 1
         head(f0 + 10, -12)
@@ -1057,119 +1261,144 @@ def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
         i = 0
         while f <= f1:
             up = i % 2 == 0
-            arms(f, (165 if up else 140, 0, 0), (-165 if up else -140, 0, 0))
+            arms(f, (165 if up else 135, 0, 0), (-165 if up else -135, 0, 0), -10 if up else -45, -10 if up else -45)
             bob(f, 0.45 * U if up else 0)
+            legs(f, 0 if up else -25, 0 if up else -25, 0 if up else 45, 0 if up else 45)
             f += 10
             i += 1
         head(f0, -10)
         return
-    if name in ("jump",):
+    if name == "jump":
         f = f0
-        while f + 40 <= f1 + 1:
+        while f + 48 <= f1 + 1:
             bob(f, 0)
-            bob(f + 20, 1.6 * U)
-            bob(f + 40, 0)
-            arms(f + 20, (150, 0, 0), (-150, 0, 0))
-            arms(f + 40, (20, 0, 0), (-20, 0, 0))
-            f += 44
+            legs(f, 0, 0, 0, 0)
+            bob(f + 10, -0.35 * U, pitch=10)                  # crouch
+            legs(f + 10, -40, -40, 70, 70)
+            arms(f + 10, (10, 30, 0), (-10, 30, 0), -20, -20)
+            bob(f + 24, 1.7 * U)                              # up
+            legs(f + 24, -10, -10, 25, 25)
+            arms(f + 24, (150, 0, 0), (-150, 0, 0), -10, -10)
+            bob(f + 38, -0.25 * U, pitch=6)                   # land
+            legs(f + 38, -30, -30, 55, 55)
+            arms(f + 38, (25, -20, 0), (-25, -20, 0), -30, -30)
+            rest(f + 48)
+            f += 52
         return
     if name in ("scared", "nervous"):
         a = 1.2 if name == "scared" else 0.6
         f = f0
         i = 0
         while f <= f1:
-            bob(f, 0, dy=(a if i % 2 else -a))
+            bob(f, -0.1 * U if name == "scared" else 0, dy=(a if i % 2 else -a))
             f += 3
             i += 1
         if name == "scared":
-            arms(f0 + 8, (25, -120, 0), (-25, -120, 0))
-            arms(f1, (25, -125, 0), (-25, -125, 0))
+            arms(f0 + 8, (25, -75, 0), (-25, -75, 0), -70, -70)
+            arms(f1, (28, -80, 0), (-28, -80, 0), -75, -75)
+            legs(f0 + 8, -12, -12, 22, 22)
+            waist(f0 + 8, 0, 8)
             head(f0 + 8, 8)
         else:
-            arms(f0 + 8, (8, -35, 10), (-8, -35, -10))
+            arms(f0 + 8, (8, -30, 10), (-8, -30, -10), -60, -60)
             for j, f in enumerate(range(f0 + 8, f1, 24)):
                 head(f, 4, (12 if j % 2 else -12))
         return
     if name == "sit":
         bob(f0, -0.05 * U)
-        for sd in (-1, 1):
-            T["leg%d" % sd].key(f0, rot=(0, -88, 0))
-        arms(f0, (0, -22, 0), (0, -22, 0))
+        legs(f0, -88, -88, 88, 88)
+        arms(f0, (0, -30, 0), (0, -30, 0), -40, -40)
+        for j, f in enumerate(range(f0 + 40, f1, 70)):   # breathing while seated
+            waist(f, 0, 3 if j % 2 else 0)
         return
     if name == "look":
         head(f0, 0, 0)
         head(f0 + span * 0.3, -2, 35)
+        waist(f0 + span * 0.3, 10)
         head(f0 + span * 0.65, -2, -35)
+        waist(f0 + span * 0.65, -10)
         head(f1, 0, 0)
+        waist(f1, 0)
         return
     if name == "fall":
         bob(f0, 0)
         T["root"].key(min(f1, f0 + 20), loc=(start[0], start[1] + 0.5 * U, start[2]), rot=(0, -80, yaw))
+        arms(min(f1, f0 + 20), (40, -150, 0), (-40, -150, 0), -20, -20)
+        legs(min(f1, f0 + 20), -15, 10, 30, 10)
         return
     if name in ("sad", "cry"):
         bob(f0, 0, pitch=4)
         head(f0, 22)
-        if name == "cry":
-            arms(f0 + 10, (-20, -150, 0), (20, -150, 0))
+        waist(f0, 0, 6)
+        if name == "cry":   # hands to face
+            arms(f0 + 10, (-18, -48, 0), (18, -48, 0), -125, -125)
             for j, f in enumerate(range(f0 + 10, f1, 8)):
                 bob(f, (0.03 * U if j % 2 else 0), pitch=6)
         else:
-            arms(f0, (0, 4, 0), (0, 4, 0))
+            arms(f0, (0, 4, 0), (0, 4, 0), -6, -6)
         return
     if name == "shocked":
         bob(f0, 0)
         bob(f0 + 8, 0.35 * U, dx=0.25 * U, pitch=-6)
         bob(f0 + 18, 0, dx=0.3 * U, pitch=-3)
-        arms(f0, (0, 0, 0), (0, 0, 0))
-        arms(f0 + 8, (60, -30, 0), (-60, -30, 0))
-        arms(f1, (55, -25, 0), (-55, -25, 0))
+        arms(f0, (0, 0, 0), (0, 0, 0), -8, -8)
+        arms(f0 + 8, (55, -30, 0), (-55, -30, 0), -55, -55)
+        arms(f1, (50, -25, 0), (-50, -25, 0), -50, -50)
+        waist(f0 + 8, 0, -6)
         head(f0 + 8, -12)
         return
     if name == "facepalm":
-        arms(f0 + 10, (-25, -150, 0), (0, 0, 0))
+        arms(f0 + 10, (-15, -55, 0), (0, 0, 0), (0, -120, 0), -8)
         head(f0 + 10, 20)
+        waist(f0 + 10, 0, 6)
         return
     if name == "shrug":
         for j, f in enumerate(range(f0, f1, 30)):
             up = j % 2 == 0
-            arms(f, (30 if up else 12, -40 if up else -10, 0), (-30 if up else -12, -40 if up else -10, 0))
+            arms(f, (22 if up else 8, -8, 0), (-22 if up else -8, -8, 0), (0, -85 if up else -20, 25 if up else 0), (0, -85 if up else -20, -25 if up else 0))
             head(f, 0, 0, 10 if up else 0)
         return
     if name == "angry":
         bob(f0, 0, pitch=5)
         for j, f in enumerate(range(f0, f1, 6)):
-            arms(f, (12 + (4 if j % 2 else 0), 0, 0), (-12 - (4 if j % 2 else 0), 0, 0))
+            arms(f, (14 + (4 if j % 2 else 0), -10, 0), (-14 - (4 if j % 2 else 0), -10, 0), -75, -75)
+        legs(f0, -5, 8, 10, 0)
         head(f0, 6)
         return
     if name == "think":
-        arms(f0 + 10, (-20, -140, 0), (0, -30, 0))
+        arms(f0 + 10, (-10, -35, 0), (5, -25, 0), (0, -120, 0), (0, -95, 0))   # hand to chin, other arm across
         head(f0 + 10, -6, 12, 8)
         head(f1, -8, 8, 10)
+        waist(f0 + 10, 5, 0, -2)
         return
     if name == "laugh":
-        arms(f0, (0, -35, 0), (0, -35, 0))
+        arms(f0, (0, -25, 0), (0, -25, 0), -70, -70)
         for j, f in enumerate(range(f0, f1, 8)):
             head(f, -14 if j % 2 else -6)
             bob(f, 0.05 * U if j % 2 else 0)
+            waist(f, 0, -6 if j % 2 else 4)
         return
     if name == "hug":
-        arms(f0, (0, 0, 0), (0, 0, 0))
-        arms(f0 + 14, (-32, -68, 0), (32, -68, 0))
-        arms(f1, (-34, -70, 0), (34, -70, 0))
+        rest(f0)
+        arms(f0 + 14, (-30, -70, 0), (30, -70, 0), (0, -35, -25), (0, -35, 25))
+        arms(f1, (-32, -72, 0), (32, -72, 0), (0, -38, -28), (0, -38, 28))
         return
     if name == "talk":
         for j, f in enumerate(range(f0, f1, 20)):
             a = -25 - 25 * rnd.random()
             if j % 2:
-                arms(f, (0, a, 0), (0, -5, 0))
+                arms(f, (0, a, 0), (0, -5, 0), -45 - 20 * rnd.random(), -8)
             else:
-                arms(f, (0, -5, 0), (0, a, 0))
+                arms(f, (0, -5, 0), (0, a, 0), -8, -45 - 20 * rnd.random())
             head(f, (4 if j % 2 else -2), rnd.uniform(-8, 8))
+            waist(f, rnd.uniform(-4, 4))
         return
-    # idle
+    # idle: breathing + slow weight shift
     for j, f in enumerate(range(f0, f1 + 1, 45)):
         bob(f, (0.02 * U if j % 2 else 0))
-        arms(f, (0, (3 if j % 2 else -2), 0), (0, (-2 if j % 2 else 3), 0))
+        arms(f, (2, (3 if j % 2 else -2), 0), (-2, (-2 if j % 2 else 3), 0), -10 if j % 2 else -6, -6 if j % 2 else -10)
+        waist(f, 0, 0, 1.5 if (j // 2) % 2 else -1.5)
+        legs(f, 0, 0, 4 if (j // 2) % 2 else 0, 0 if (j // 2) % 2 else 4)
 
 
 def face_states(nf, face, face_to, face_at, talk, blink, seed):
@@ -1323,6 +1552,44 @@ def build_camera(spec, nf, chars, indoor, paths):
             r = random.Random(5)
             keys = [(f_, tuple(frm[i] + (frm1[i] - frm[i]) * f_ / nf + (r.uniform(-0.05, 0.05) if i != 1 else 0) for i in range(3)), to)
                     for f_ in range(0, nf + 1, 12)]
+    elif kind in ("track_front", "ots", "top"):
+        on = c.get("on")
+        p = paths.get(on, ((0, 0, 0), (0, 0, 0)))
+        sc_ = chars[on].scale if on in chars else 1.0
+        fstop = 2.8
+        if kind == "track_front":   # camera runs backwards in front of the subject, low, looking back at them
+            (x0, y0, _), (x1, y1, _) = p
+            dx, dy = x1 - x0, y1 - y0
+            Ln = math.hypot(dx, dy)
+            ux, uy = (dx / Ln, dy / Ln) if Ln > 0.01 else (0.0, -1.0)
+            d = float(c.get("dist", 7.5))
+            hh = float(c.get("height", 2.2))
+            side = float(c.get("side", 0.8))
+            for j in range(13):
+                u = j / 12.0
+                px, py = x0 + dx * u, y0 + dy * u
+                keys.append((int(round(u * nf)), (px + ux * d - uy * side, py + uy * d + ux * side, hh), (px, py, 3.4 * sc_)))
+            lens = c.get("lens", 28)
+        elif kind == "ots":   # over the subject's shoulder onto the person they look at
+            tb = c.get("at") or (chars[on].spec.get("look_at") if on in chars else None)
+            pa = p[0]
+            pb = paths[tb][0] if tb in paths else (pa[0], pa[1] - 4, 0)
+            vx, vy = pa[0] - pb[0], pa[1] - pb[1]
+            Ln = math.hypot(vx, vy) or 1.0
+            vx, vy = vx / Ln, vy / Ln
+            sd = float(c.get("side", 1))
+            back = 2.6
+            for j, b_ in ((0, back), (nf, back * 0.85)):
+                keys.append((j, (pa[0] + vx * b_ + vy * 1.4 * sd, pa[1] + vy * b_ - vx * 1.4 * sd, 5.3 * sc_), (pb[0], pb[1], 4.5)))
+            lens = c.get("lens", 35)
+            fstop = 2.0
+        else:   # straight down
+            fx, fy = p[0][0], p[0][1]
+            hh = float(c.get("height", 24))
+            for j, hz_ in ((0, hh), (nf, hh * 0.85)):
+                keys.append((j, (fx, fy - 0.4, hz_), (fx, fy, 0)))
+            lens = c.get("lens", 28)
+            fstop = 8.0
     else:
         dist, h, lens, tz = SHOTS.get(kind, SHOTS["medium"])
         fx, fy = (c.get("focus", [0, 0]) + [0, 0])[:2]
@@ -1394,6 +1661,7 @@ def build_camera(spec, nf, chars, indoor, paths):
         cc.set_editor_property("focus_settings", fs)
     except Exception as e:
         warn("focus: %s" % e)
+    keys = handheld(keys, nf, float(c.get("shake", 0.07)), sum(map(ord, str(spec.get("text", "")))) % 1000)
     ct = Track(cam, None)
     ft = Track(focus, None)
     for fr, cp, tp in keys:
@@ -1405,6 +1673,28 @@ def build_camera(spec, nf, chars, indoor, paths):
     r0 = unreal.MathLibrary.find_look_at_rotation(V(*cp0), V(*tp0))
     cam.set_actor_rotation(Rot(dutch, r0.pitch, r0.yaw), False)
     return cam, ct, ft, r0
+
+
+def handheld(keys, nf, amp, seed):
+    """resample camera keys every 6 frames and add a slow handheld sway (story units)"""
+    if amp <= 0 or len(keys) < 2:
+        return keys
+    keys = sorted(keys, key=lambda k_: k_[0])
+    ph = [seed * 0.37 + i * 1.7 for i in range(6)]
+    out = []
+    j = 0
+    for f in list(range(0, nf, 6)) + [nf]:
+        while j < len(keys) - 2 and keys[j + 1][0] <= f:
+            j += 1
+        (fa, ca, ta), (fb, cb, tb) = keys[j], keys[j + 1]
+        u = 0.0 if fb == fa else max(0.0, min(1.0, (f - fa) / float(fb - fa)))
+        cp = [ca[i] + (cb[i] - ca[i]) * u for i in range(3)]
+        tp = [ta[i] + (tb[i] - ta[i]) * u for i in range(3)]
+        w = lambda i: math.sin(f * 0.043 + ph[i]) + 0.45 * math.sin(f * 0.117 + ph[i] * 2.1)
+        cp = (cp[0] + amp * w(0), cp[1] + amp * 0.5 * w(1), cp[2] + amp * w(2))
+        tp = (tp[0] + amp * 0.7 * w(3), tp[1], tp[2] + amp * 0.7 * w(4))
+        out.append((f, cp, tp))
+    return out
 
 
 def fill_light(rot, t, indoor):
@@ -1421,7 +1711,8 @@ def fill_light(rot, t, indoor):
 
 CARD_FX = {"snow": ("snowflakes", [(110, 1.0, 0.55, 0.75), (300, 1.8, 0.4, 0.8), (900, 3.0, 0.3, 0.7)], 1.5),
            "confetti": ("confetti", [(120, 1.2, 0.45, 1.0), (350, 2.0, 0.32, 0.95)], 1.2),
-           "sparkles": ("sparkles", [(130, 0.8, 0.10, 0.55), (380, 1.3, 0.07, 0.45)], 2.2)}
+           "sparkles": ("sparkles", [(130, 0.7, 0.10, 0.3), (380, 1.1, 0.07, 0.22)], 2.0),
+           "leaves": ("leaves", [(160, 0.55, 0.16, 0.9), (450, 0.9, 0.11, 0.7)], 1.0)}
 
 
 def card_fx(cam, rot0, name):
@@ -1430,7 +1721,7 @@ def card_fx(cam, rot0, name):
     cl = cam.get_actor_location()
     fwd = unreal.MathLibrary.get_forward_vector(rot0)
     for i, (d, til, speed, op) in enumerate(layers):
-        inst = mi(M["card"], "FX_%s_%d" % (name, i),
+        inst = mi(M["card"], "FX2_%s_%d" % (name, i),
                   {"Tiling": unreal.LinearColor(til, til * H / W, 0, 0),
                    "Pan": unreal.LinearColor(0.02 * (1 if i % 2 else -1), -speed, 0, 0)},
                   {"Opacity": op, "Brightness": bright}, {"Tex": tex})
@@ -1609,7 +1900,7 @@ def build_shot(story, i, nf):
             tr = ch["talk"] if isinstance(ch["talk"], list) else [0.05, 0.92]
             act(rig, T, "talk", int(tr[0] * nf), int(tr[1] * nf), nf, k + 7, start, rig.yaw)
         if cid == close_on:   # keep raised arms from swinging across the lens in close shots
-            for nm_ in ("arm-1", "arm1"):
+            for nm_ in ("arm-1", "arm1", "elbow-1", "elbow1"):
                 tr_ = T[nm_]
                 tr_.keys = {f: (lo, tuple(v * 0.4 for v in ro) if ro else ro) for f, (lo, ro) in tr_.keys.items()}
         states = face_states(nf, ch.get("face", "smile"), ch.get("face_to"), ch.get("face_at", 0.5),
@@ -1660,6 +1951,15 @@ def build_shot(story, i, nf):
                 tr.key(f, loc=(L0.x, L0.y + it[2] * S * u * u, L0.z), rot=(0, 0, 0))
             tr.key(nf, loc=(L0.x, L0.y + it[2] * S, L0.z), rot=(0, 0, 0))
             write_track(seq, tr, nf)
+        if kind == "fall":
+            tr = Track(a, None)
+            L0 = a.get_actor_location()
+            for f in range(0, nf + 1, 6):
+                u = f / float(nf)
+                tr.key(f, loc=(L0.x + math.sin(u * 9) * 0.6 * S, L0.y + math.sin(u * 4.5) * 1.5 * S, L0.z - it[2] * S * u),
+                       rot=(math.sin(u * 9) * 35, 0, u * 200))
+            sc3 = a.get_actor_scale3d()
+            write_track(seq, tr, nf, (sc3.x, sc3.y, sc3.z))
         if kind == "buzz":
             tr = Track(a, None)
             L0 = a.get_actor_location()
