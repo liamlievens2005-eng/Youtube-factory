@@ -1,7 +1,8 @@
 # Render a story job with Unreal: jobs\<Job>\story.json + timing.json -> renders\<Job>\shot_###.mov (or PNG frames)
 # Usage: run_story.bat              (job named in jobs\NEXT.txt)
 #        run_story.bat -Job name -Shots "0,4,7"   (only some shots)   -NoRender (build levels only)   -Resume (keep finished shots)
-param([string]$Job = '', [string]$Shots = '', [switch]$NoRender, [switch]$Resume, [int]$TimeoutMin = 60)
+#        -Batch 15: Unreal renders at most this many shots per session, then restarts (frees RAM; output identical)
+param([string]$Job = '', [string]$Shots = '', [switch]$NoRender, [switch]$Resume, [int]$TimeoutMin = 60, [int]$Batch = 15)
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 if (-not $Job) { $Job = (Get-Content (Join-Path $Root 'jobs\NEXT.txt') -Raw).Trim() }
@@ -37,6 +38,11 @@ $want = if ($Shots) { $Shots.Split(',') | ForEach-Object { [int]$_ } } else { 0.
 $ueLog = Join-Path $Logs 'story_unreal.log'
 $sw = [Diagnostics.Stopwatch]::StartNew()
 $codecs = @('prores', 'prores', 'dnx', 'dnx', 'png')
+$batches = @(); for ($b = 0; $b -lt $want.Count; $b += $Batch) { $batches += ,@($want[$b..([Math]::Min($b + $Batch, $want.Count) - 1)]) }
+$allWant = $want
+foreach ($want in $batches) {
+$env:VF_SHOTS = ($want -join ',')
+Say "batch: shots $($env:VF_SHOTS)"
 for ($attempt = 0; $attempt -lt $codecs.Count; $attempt++) {
   $env:VF_CODEC = $codecs[$attempt]
   Say "Attempt $($attempt + 1) ($($env:VF_CODEC)): starting Unreal for job $Job (don't close the editor window)..."
@@ -50,6 +56,10 @@ for ($attempt = 0; $attempt -lt $codecs.Count; $attempt++) {
   if ($missing.Count -eq 0) { Say 'ALL_SHOTS_DONE'; break }
   Copy-Item $ueLog (Join-Path $Logs "story_unreal_attempt$($attempt + 1).log") -Force -ErrorAction SilentlyContinue
 }
+Select-String -Path $ueLog -Pattern 'mem \d+MB' -ErrorAction SilentlyContinue | ForEach-Object { Say $_.Line }
+if ($NoRender) { break }
+}
+$want = $allWant
 Get-ChildItem (Join-Path $Root "renders\$Job") | ForEach-Object { Say ("{0}  {1:N1} MB" -f $_.Name, ($_.Length/1MB)) }
 Select-String -Path $ueLog -Pattern '\[VF\]' -ErrorAction SilentlyContinue | Select-Object -Last 80 | ForEach-Object { Say $_.Line }
 Say '=== done'

@@ -30,6 +30,25 @@ T0 = time.time()
 KEEP = []
 
 
+def mem_mb():
+    """(this process MB, whole PC % used) via Win32; (0, 0) elsewhere."""
+    try:
+        import ctypes, ctypes.wintypes as wt
+        class PMC(ctypes.Structure):
+            _fields_ = [("cb", wt.DWORD), ("PageFaultCount", wt.DWORD)] + [(n, ctypes.c_size_t) for n in (
+                "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+        class MS(ctypes.Structure):
+            _fields_ = [("dwLength", wt.DWORD), ("dwMemoryLoad", wt.DWORD)] + [(n, ctypes.c_ulonglong) for n in (
+                "ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual", "ullAvailExtendedVirtual")]
+        pmc = PMC(); pmc.cb = ctypes.sizeof(pmc)
+        ctypes.windll.kernel32.K32GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
+        ms = MS(); ms.dwLength = ctypes.sizeof(ms); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms))
+        return int(pmc.WorkingSetSize / 2**20), int(ms.dwMemoryLoad)
+    except Exception:
+        return 0, 0
+
+
 def save():
     os.makedirs(LOGS, exist_ok=True)
     with open(RESULT, "w") as f:
@@ -212,11 +231,14 @@ def mat_worldtex():
     return m
 
 
+COLOR_TEX = ("checker", "subway", "wallpaper", "brick")   # full-colour textures (sRGB), used with a white tint
+
+
 def tcol(hexs, tex, scale=400, proj=0, rough=0.8):
     """textured colour material (tex = name in assets/tex)"""
     hexs = (hexs or "888888").lstrip("#").lower()
     name = "T_%s_%s_%d_%d_r%d" % (tex, hexs, int(scale), int(proj), int(rough * 100))
-    t = import_tex(os.path.join(ASSETS, "tex", tex + ".png"), BASE + "/Tex", linear=True)
+    t = import_tex(os.path.join(ASSETS, "tex", tex + ".png"), BASE + "/Tex", linear=tex not in COLOR_TEX)
     return mi(M["wtex"], name, {"Color": LC(hexs)}, {"Scale": float(scale), "Proj": float(proj), "Roughness": rough}, {"Tex": t})
 
 
@@ -240,6 +262,40 @@ def mat_face():
     MEL.connect_material_property(me, "", MP.MP_EMISSIVE_COLOR)
     MEL.recompile_material(m)
     return m
+
+
+def mat_hair():
+    """strand texture (grey, along mesh UVs) x hair colour; a bit glossy so locks catch the light"""
+    m = load_or_none(BASE + "/M_Hair")
+    if m:
+        return m
+    m = new_mat("M_Hair")
+    t = expr(m, unreal.MaterialExpressionTextureSampleParameter2D, -450, 0, parameter_name="Tex",
+             texture=import_tex(os.path.join(ASSETS, "tex", "hair_strands.png"), BASE + "/Tex", linear=True))
+    colp = expr(m, unreal.MaterialExpressionVectorParameter, -450, -200, parameter_name="Color", default_value=unreal.LinearColor(1, 1, 1, 1))
+    gain = expr(m, unreal.MaterialExpressionScalarParameter, -450, 250, parameter_name="Gain", default_value=1.25)
+    mul = expr(m, unreal.MaterialExpressionMultiply, -250, 0)
+    con(t, "RGB", mul, "A")
+    con(colp, "", mul, "B")
+    mul2 = expr(m, unreal.MaterialExpressionMultiply, -100, 50)
+    con(mul, "", mul2, "A")
+    con(gain, "", mul2, "B")
+    MEL.connect_material_property(mul2, "", MP.MP_BASE_COLOR)
+    rough = expr(m, unreal.MaterialExpressionScalarParameter, -450, 400, parameter_name="Roughness", default_value=0.5)
+    MEL.connect_material_property(rough, "", MP.MP_ROUGHNESS)
+    spec = expr(m, unreal.MaterialExpressionConstant, -450, 500, r=0.55)
+    MEL.connect_material_property(spec, "", MP.MP_SPECULAR)
+    MEL.recompile_material(m)
+    return m
+
+
+def hair_mat(hexs):
+    hexs = (hexs or "6b3a1e").lstrip("#").lower()
+    t = import_tex(os.path.join(ASSETS, "tex", "hair_strands.png"), BASE + "/Tex", linear=True)
+    return mi(M["hair"], "H1_%s" % hexs, {"Color": LC(hexs)}, {"Roughness": 0.5}, {"Tex": t})
+
+
+HAIR_MESHES = ("short", "spiky", "messy_bun", "bun", "ponytail", "long", "curly", "messy", "braids")
 
 
 def mat_sky():
@@ -357,9 +413,23 @@ def col(hexs, rough=0.7, emit=None, es=0.0):
     return mi(M["solid"], name, v, s)
 
 
+FACEDIR = "faces_rot2"
+
+
+def unpack_faces():
+    """faces ship as one zip (faces_rot2.zip); unpack next to it when the zip is newer than the folder"""
+    import zipfile
+    z = os.path.join(ASSETS, FACEDIR + ".zip"); d = os.path.join(ASSETS, FACEDIR)
+    if os.path.exists(z) and (not os.path.isdir(d) or os.path.getmtime(z) > os.path.getmtime(d)):
+        with zipfile.ZipFile(z) as f:
+            f.extractall(d)
+        os.utime(d, None)
+        log("faces unpacked: %d files" % len(os.listdir(d)))
+
+
 def face_mi(name, glow=0.0):
-    key = "F2_%s_g%d" % (name, int(glow * 10))
-    tex = import_tex(os.path.join(ASSETS, "faces_rot", name + ".png"), BASE + "/Faces2")   # big-eye set
+    key = "F3_%s_g%d" % (name, int(glow * 10))
+    tex = import_tex(os.path.join(ASSETS, FACEDIR, name + ".png"), BASE + "/Faces3")   # hand-drawn set (make_faces2.py)
     return mi(M["face"], key, scalars={"Glow": glow}, textures={"Face": tex})
 
 
@@ -395,8 +465,11 @@ def custom_mesh(n):
         MESH_FIX[n] = 1.0
         return mesh("Cube")
     try:
-        ext = m.get_bounds().box_extent
-        MESH_FIX[n] = 50.0 / max(ext.x, ext.y, ext.z, 0.01)
+        b = m.get_bounds()
+        ext = b.box_extent
+        MESH_FIX[n] = 1.0 if n.startswith("SM_Hair") else 50.0 / max(ext.x, ext.y, ext.z, 0.01)
+        if n.startswith("SM_Hair"):   # axis check: authored front=-X, up=+Z (ponytail/long hang to -Z)
+            log("mesh %s origin %.0f %.0f %.0f extent %.0f %.0f %.0f" % (n, b.origin.x, b.origin.y, b.origin.z, ext.x, ext.y, ext.z))
     except Exception:
         MESH_FIX[n] = 1.0
     return m
@@ -587,6 +660,10 @@ def house(x, y, rng, night):
     for sd in (-1, 1):
         box(dx + sd * 2.0, y - 0.12, 0.8, 0.4, 0.4, 7.0, trim)
     box(dx, y - 1.4, 0, 5.0, 2.8, 0.8, col("b9b4aa", 0.9))                    # step
+    if rng.random() < 0.6:   # porch roof on two columns
+        box(dx, y - 1.6, 8.6, 6.4, 3.2, 0.45, roof)
+        for sd in (-1, 1):
+            cyl(dx + sd * 2.8, y - 3.0, 0.8, 0.6, 7.8, trim)
     winc = "ffd27a" if night else "9cc8e8"
     wm = col(winc, 0.15, emit=("ffc46a" if night else "ffe7b0"), es=(6.0 if night else 0.4))
     wins = [(x + w * 0.22, 3.0), (x + w * 0.22, h - 4.6), (dx, h - 4.6), (x - w * 0.42 + 1.8, h - 4.6)]
@@ -677,11 +754,13 @@ def set_town(spec, night):
         box(hx - 11, 7.6, 3.6, 1.2, 1.8, 1.0, col(rng.choice(["2e5fa8", "b03a2e", "2b2b2b"]), 0.4))
         box(hx - 4.8, 4.4, -0.08, 3.4, 8.4, 0.2, tcol("d6d2ca", "concrete", 560, 0, 0.9))   # front path
         house(hx, 13.0, rng, night)
+        town_detail(rng, hx, night)
         tree(hx + 12, 9.5 + rng.uniform(-1, 1), rng.uniform(1.0, 1.25), rng, season)
     for kk in range(-8, 9):
         tree(kk * 14 + rng.uniform(-3, 3), 44 + rng.uniform(0, 14), rng.uniform(1.3, 1.8), rng, season)
     for kk in range(-3, 4):
         lamppost(kk * 28 + 6, -1.3, night)
+    street_props(rng, night)
     for kk in range(0 if spec.get("nocars") else 3):  # parked cars on the far side of the road
         cx = [-34, -18, 18, 34][(kk + spec.get("seed", 1)) % 4] + kk * 2.0
         car(cx, -9.3, rng)
@@ -732,8 +811,8 @@ def set_room(spec, night, dark):
         wall = tcol("cdb8e6", "paint", 400, 1, 0.9)
         floor = tcol("b8916a", "wood", 420, 0, 0.55)
     elif v == "kitchen":
-        wall = tcol("cfe8dc", "paint", 400, 1, 0.9)
-        floor = tcol("e2dccf", "tiles", 300, 0, 0.35)
+        wall = tcol("ffffff", "wallpaper", 260, 1, 0.9)
+        floor = tcol("ffffff", "checker", 260, 0, 0.35)
     else:
         wall = tcol("ead9b8", "paint", 400, 1, 0.9)
         floor = tcol("a3774f", "wood", 420, 0, 0.5)
@@ -754,13 +833,9 @@ def set_room(spec, night, dark):
         box(8.5, 4.8, 4.5, 1.6, 1.6, 1.2, col("fff3c8", 0.5, emit="ffd890", es=(8.0 if lamp_on else 0.3)))
         if lamp_on:
             point_light(8.0, 4.2, 5.2, 14 if dark else 35, "ffcf8f", radius=18, shadows=True)
+        bedroom_detail(rng, night)
     elif v == "kitchen":
-        box(0, 5.0, 0, 18, 1.8, 3.0, col("f4f1ea", 0.5))  # counters
-        box(0, 5.0, 3.0, 18.4, 2.0, 0.25, col("3a3d44", 0.3))
-        box(-7.5, 4.6, 0, 3.0, 2.4, 9.0, col("dfe5ea", 0.25))  # fridge
-        for k in range(-3, 4):
-            box(k * 2.4 + 1, 5.6, 7.5, 2.2, 0.8, 2.5, col("a8d4c0", 0.6))  # cabinets
-        box(3.0, 1.5, 0, 4.0, 2.4, 2.4, col("8a6448", 0.6))  # table
+        kitchen_detail(rng, night, lamp_on)
     else:  # living room
         sofa = col(rng.choice(["3f6fb5", "b5533f", "4f8a5a", "7a5ab5"]), 0.9)
         box(-1.5, 4.6, 0, 7.0, 2.2, 1.6, sofa)
@@ -778,6 +853,7 @@ def set_room(spec, night, dark):
         box(8.4, 3.0, 5.0, 1.8, 1.8, 1.0, col("fff3c8", 0.5, emit="ffd890", es=(8.0 if lamp_on else 0.5)))
         if lamp_on:
             point_light(8.0, 2.6, 5.4, 30, "ffcf8f", radius=18)
+        living_detail(rng, night)
     if night:
         rect_light(0, 5.4, 5.5, 18 if not dark else 8, 4, 4, "8fa8ff", pitch=-15, yaw=180)
     # ceiling lights
@@ -823,6 +899,241 @@ def set_void(spec, night, dark):
     setp(a.light_component, "intensity", 600)
     setp(a.light_component, "light_color", C8("ff6a5a" if v == "red" else "ffffff"))
     setp(a.light_component, "outer_cone_angle", 28, quiet=True)
+
+
+
+# ============================================================ set dressing (detail kits)
+def books_row(x0, x1, y, z, rng, depth=0.9, hmax=1.5):
+    x = x0
+    while x < x1 - 0.3:
+        w = rng.uniform(0.22, 0.42); h = rng.uniform(0.9, hmax)
+        lean = rng.random() < 0.08
+        block("Cube", (x + w / 2, y, z + h / 2), (w, depth * rng.uniform(0.75, 1.0), h),
+              col(rng.choice(["b03a2e", "2e5fa8", "3f7a3a", "e0a020", "6b4a8a", "e8e2d8", "2b2b2b", "d9541e", "4ac8c0"]), 0.7),
+              rot=((8 if lean else 0), 0, 0), shadows=False)
+        x += w + (0.05 if rng.random() < 0.85 else 0.5)
+
+
+def bookshelf(x, y, rng, w=4.0, h=8.0, d=1.4):
+    wood = tcol("8a6448", "wood", 160, 1, 0.6)
+    box(x, y, 0, w, d, 0.3, wood); box(x, y, h - 0.3, w, d, 0.3, wood)
+    for sd in (-1, 1):
+        box(x + sd * (w / 2 - 0.15), y, 0, 0.3, d, h, wood)
+    box(x, y + d / 2 - 0.08, 0, w, 0.12, h, wood)
+    for k in range(1, 4):
+        z = k * h / 4
+        box(x, y, z - 0.12, w - 0.3, d, 0.18, wood)
+        if rng.random() < 0.8:
+            books_row(x - w / 2 + 0.35, x + w / 2 - 0.35, y, z + 0.06, rng, d * 0.8)
+        else:
+            block("Sphere", (x - 0.8, y, z + 0.55), (0.9, 0.9, 0.9), col(rng.choice(["e84a8a", "4ac8ff", "ffcf4a"]), 0.4))
+            box(x + 0.6, y, z + 0.06, 1.0, 0.8, 0.9, col("d6c2a0", 0.8))
+    books_row(x - w / 2 + 0.35, x + w / 2 - 0.35, y, 0.35, rng, d * 0.8, 1.4)
+
+
+def curtains(x0, x1, y, z0, z1, color):
+    c = tcol(color, "carpet", 60, 1, 0.98)
+    box((x0 + x1) / 2, y - 0.3, z1 + 0.25, x1 - x0 + 3.2, 0.2, 0.2, col("6b4a3a", 0.6))   # rod
+    for sd, xx in ((-1, x0 - 0.7), (1, x1 + 0.7)):
+        for k in range(4):   # folds
+            box(xx + sd * (k * 0.3 - 0.45), y - 0.45 - (k % 2) * 0.15, z0 - 1.0, 0.45, 0.35, z1 - z0 + 1.2, c, shadows=False)
+
+
+def frame(x, y, z, w, h, rng, wall_y_side=-1):
+    box(x, y + wall_y_side * 0.05, z, w, 0.15, h, col(rng.choice(["2b2b2b", "c9a26a", "f4f1ea"]), 0.4), shadows=False)
+    box(x, y + wall_y_side * 0.12, z + 0.25, w - 0.5, 0.05, h - 0.5,
+        col(rng.choice(["7fb2e8", "f2c14e", "8ac07a", "e88a8a", "c9b6e6"]), 0.8), shadows=False)
+
+
+def plant(x, y, z, rng, s=1.0):
+    box(x, y, z, 1.1 * s, 1.1 * s, 1.1 * s, col(rng.choice(["b5683f", "e8e2d8", "4a6b8a"]), 0.7))
+    for _ in range(6):
+        r = rng.uniform(0.6, 0.95) * s
+        block("Sphere", (x + rng.uniform(-0.5, 0.5) * s, y + rng.uniform(-0.4, 0.4) * s, z + 1.4 * s + rng.uniform(0, 1.0) * s),
+              (r, r, r * 1.2), tcol(rng.choice(["3f7a3a", "4d8a3f", "5a9a48"]), "grass", 40, 0, 1.0), shadows=False)
+
+
+def clock(x, y, z, facing=-1):
+    block("Cylinder", (x, y, z), (1.7, 1.7, 0.25), col("f4f1ea", 0.5), rot=(0, 90, 0))
+    block("Cylinder", (x, y + facing * 0.1, z), (1.9, 1.9, 0.12), col("2b2b2b", 0.4), rot=(0, 90, 0))
+    box(x, y + facing * 0.2, z, 0.08, 0.05, 0.6, col("1c1c1c", 0.5), shadows=False)
+    box(x + 0.22, y + facing * 0.2, z - 0.02, 0.45, 0.05, 0.08, col("1c1c1c", 0.5), shadows=False)
+
+
+def mug(x, y, z, rng):
+    block("Cylinder", (x, y, z + 0.3), (0.5, 0.5, 0.6), col(rng.choice(["e84a4a", "4a8ae8", "f4f1ea", "f2c14e"]), 0.4), shadows=False)
+
+
+def clutter_floor(rng, xs, ys, n=6):
+    for _ in range(n):
+        x, y = rng.uniform(*xs), rng.uniform(*ys)
+        k = rng.random()
+        if k < 0.35:   # toy blocks
+            for j in range(rng.randint(2, 4)):
+                box(x + j * 0.55, y, 0, 0.5, 0.5, 0.5, col(rng.choice(["e84a4a", "4a8ae8", "f2c14e", "4ac06a"]), 0.6), shadows=False)
+        elif k < 0.55:
+            block("Sphere", (x, y, 0.5), (1.0, 1.0, 1.0), col(rng.choice(["e84a4a", "4a8ae8", "ff8a3d"]), 0.4))
+        elif k < 0.8:   # shoes
+            for j in (-0.3, 0.3):
+                box(x + j, y, 0, 0.45, 1.0, 0.4, col(rng.choice(["f2f2f2", "2b2b2b", "e84a4a"]), 0.6), shadows=False)
+        else:   # backpack
+            box(x, y, 0, 1.3, 0.8, 1.6, col(rng.choice(["2e5fa8", "e84a8a", "3f7a3a"]), 0.8))
+            box(x, y - 0.45, 0.3, 1.0, 0.15, 0.8, col("1c1c1c", 0.8), shadows=False)
+
+
+def pendant_lamp(x, y, z_ceiling, on):
+    cyl(x, y, z_ceiling - 2.6, 0.08, 2.6, col("2b2b2b", 0.5))
+    block("Cone", (x, y, z_ceiling - 3.0), (2.2, 2.2, 1.2), col("3f8a7a", 0.5))
+    block("Sphere", (x, y, z_ceiling - 3.5), (0.6, 0.6, 0.6), col("fff3c8", 0.2, emit="ffe0a0", es=(12.0 if on else 2.0)), shadows=False)
+
+
+def kitchen_detail(rng, night, lamp_on):
+    wood = tcol("f4f1ea", "wood", 220, 1, 0.5)
+    top = tcol("3a3d44", "concrete", 120, 0, 0.25)
+    # back-wall counter run with sink under the window, stove on the left
+    box(-1.0, 5.0, 0, 13.0, 1.9, 3.0, col("e9eef0", 0.5))
+    box(-1.0, 4.95, 3.0, 13.4, 2.1, 0.25, top)
+    for k in range(-3, 3):   # cabinet doors + handles
+        dx = k * 2.15 + 0.1
+        box(dx, 4.02, 0.35, 1.95, 0.08, 2.4, col("dfe6e8", 0.45), shadows=False)
+        box(dx + 0.7, 3.94, 2.2, 0.12, 0.1, 0.6, col("b8b8b8", 0.2), shadows=False)
+    box(-1.0, 5.85, 3.25, 13.4, 0.1, 3.6, tcol("ffffff", "subway", 90, 1, 0.3), shadows=False)   # backsplash
+    box(0, 4.9, 3.0, 3.2, 1.5, 0.3, col("c8ccd0", 0.15))                     # sink
+    box(0, 4.9, 3.05, 2.8, 1.2, 0.3, col("2a2e33", 0.2))
+    cyl(0, 5.6, 3.2, 0.25, 1.6, col("d0d4d8", 0.1)); box(0, 5.25, 4.6, 0.25, 0.9, 0.2, col("d0d4d8", 0.1))   # faucet
+    for k in range(4):   # dish rack with plates
+        block("Cylinder", (2.4 + k * 0.32, 4.8, 4.0), (1.3, 1.3, 0.08), col(rng.choice(["f4f1ea", "e8c8a0", "a8c8e8"]), 0.3), rot=(90, 0, 0))
+    box(2.9, 4.8, 3.25, 1.8, 1.2, 0.15, col("c0c0c0", 0.3))
+    box(-5.4, 4.6, 3.25, 3.0, 1.9, 0.12, col("1c1c1c", 0.2))                  # stove top
+    for bx in (-6.1, -4.7):
+        for by in (4.1, 5.1):
+            block("Cylinder", (bx, by, 3.4), (0.8, 0.8, 0.06), col("3a3a3a", 0.3), shadows=False)
+    box(-5.4, 4.0, 0.5, 2.6, 0.1, 2.0, col("2a2e33", 0.1), shadows=False)     # oven door glass
+    box(-5.4, 3.92, 2.3, 2.0, 0.12, 0.15, col("b8b8b8", 0.2), shadows=False)
+    box(-5.0, 4.6, 3.5, 1.3, 1.3, 1.0, col("c0392b", 0.3))                    # pot on the stove
+    # upper cabinets
+    for k in (-6.2, -4.0, 2.0, 4.2):
+        box(k, 5.4, 7.6, 2.1, 1.0, 2.8, wood)
+        box(k, 4.88, 7.75, 1.8, 0.05, 2.5, col("e9e2d6", 0.4), shadows=False)
+        box(k + 0.7, 4.82, 8.0, 0.1, 0.08, 0.5, col("b8b8b8", 0.2), shadows=False)
+    # open shelf with jars over the sink side
+    box(-1.0, 5.6, 7.2, 3.0, 0.8, 0.15, wood)
+    for k in range(5):
+        block("Cylinder", (-2.2 + k * 0.6, 5.6, 7.65), (0.45, 0.45, 0.8 + rng.uniform(-0.2, 0.3)),
+              col(rng.choice(["f2c14e", "e84a4a", "8ac07a", "f4f1ea", "c98a5a"]), 0.3), shadows=False)
+    # fridge with magnets + photos
+    box(8.0, 4.4, 0, 3.0, 2.6, 9.0, col("e8ecef", 0.2))
+    box(8.0, 3.08, 6.0, 2.9, 0.05, 0.06, col("9aa0a6", 0.3), shadows=False)
+    for hz in (4.0, 7.0):
+        box(6.9, 3.0, hz - 1.0, 0.15, 0.15, 1.8, col("b8b8b8", 0.2), shadows=False)
+    for _ in range(7):
+        box(8.0 + rng.uniform(-1.1, 1.1), 3.06, rng.uniform(3.0, 8.4), rng.uniform(0.3, 0.9), 0.06, rng.uniform(0.3, 0.9),
+            col(rng.choice(["e84a4a", "4a8ae8", "f2c14e", "ffffff", "8ac07a"]), 0.6), shadows=False)
+    # washing machine (round door)
+    box(-8.6, 4.6, 0, 2.6, 2.4, 3.2, col("f2f2f2", 0.3))
+    block("Cylinder", (-8.6, 3.38, 1.5), (1.9, 1.9, 0.12), col("9aa0a6", 0.2), rot=(0, 90, 0))
+    block("Cylinder", (-8.6, 3.33, 1.5), (1.4, 1.4, 0.1), col("33465a", 0.05), rot=(0, 90, 0))
+    box(-8.6, 3.38, 2.8, 2.2, 0.06, 0.35, col("d0d0d0", 0.3), shadows=False)
+    box(-8.6, 4.6, 3.2, 2.4, 2.0, 1.2, col("e8c8a0", 0.9))                    # laundry basket on top
+    # walls: clock, frames, plant, curtains
+    clock(-6.5, 5.75, 10.2)
+    curtains(-2.0, 2.0, 5.9, 3.0, 7.0, "e8a0a0")
+    plant(5.6, 4.9, 3.25, rng, 0.7)
+    for k in range(3):
+        mug(-2.6 + k * 0.6, 4.6, 3.25, rng)
+    # small table + chairs on the right, pendant light over it
+    box(6.0, -0.5, 0, 0.4, 0.4, 2.6, col("6b4a3a", 0.6)); box(6.0, -0.5, 2.6, 3.6, 3.0, 0.25, tcol("a3774f", "wood", 140, 0, 0.5))
+    for cxy in ((4.0, -0.5), (8.0, -0.5)):
+        box(cxy[0], cxy[1], 0, 1.3, 1.3, 1.6, tcol("8a6448", "wood", 140, 0, 0.6))
+        box(cxy[0] + (0.55 if cxy[0] > 6 else -0.55), cxy[1], 1.6, 0.2, 1.3, 2.0, tcol("8a6448", "wood", 140, 0, 0.6))
+    block("Sphere", (6.0, -0.5, 3.1), (1.4, 1.4, 0.6), col("e8e2d8", 0.4))
+    for k in range(3):
+        block("Sphere", (5.6 + k * 0.4, -0.5 + (k % 2) * 0.3, 3.4), (0.5, 0.5, 0.5), col(rng.choice(["e84a4a", "f2c14e", "8ac07a"]), 0.3), shadows=False)
+    pendant_lamp(6.0, -0.5, 12.0, lamp_on)
+    box(0, 2.6, -0.05, 4.0, 1.6, 0.08, tcol("6f8aa8", "carpet", 60, 0, 0.98), shadows=False)   # mat at the sink
+
+
+def bedroom_detail(rng, night):
+    bookshelf(-9.0, 2.5, rng, 2.2, 7.5, 1.3)
+    box(-1.7, 4.4, 0, 1.6, 1.4, 2.0, tcol("7a5642", "wood", 120, 1, 0.6))       # nightstand
+    box(-1.7, 4.4, 2.0, 0.8, 0.5, 0.6, col("e84a4a", 0.4))                       # alarm clock
+    block("Sphere", (-1.6, 4.5, 2.9), (0.4, 0.4, 0.4), col("fff3c8", 0.2, emit="ffd890", es=(6 if night else 0.5)), shadows=False)
+    block("Sphere", (-4.2, 3.6, 2.6), (1.1, 0.9, 1.1), col("b07a4a", 0.95))      # teddy on the bed
+    for sx in (-0.35, 0.35):
+        block("Sphere", (-4.2 + sx, 3.6, 3.25), (0.35, 0.3, 0.35), col("b07a4a", 0.95), shadows=False)
+    box(5.5, 5.7, 4.2, 4.0, 0.6, 0.15, tcol("8a6448", "wood", 120, 1, 0.6))     # shelf over the desk
+    books_row(3.7, 6.2, 5.7, 4.3, rng, 0.5, 1.2)
+    plant(7.0, 5.6, 4.35, rng, 0.5)
+    for k in range(4):   # pencils / notebook on the desk
+        box(4.2 + k * 0.25, 4.4, 2.6, 0.12, 1.1, 0.12, col(rng.choice(["f2c14e", "e84a4a", "4a8ae8"]), 0.5), shadows=False)
+    box(6.6, 4.4, 2.6, 1.4, 1.0, 0.1, col("f4f1ea", 0.8), shadows=False)
+    curtains(-2.0, 2.0, 5.9, 3.0, 7.0, "7fa8d8")
+    for k in range(12):   # fairy lights along the top of the back wall
+        block("Sphere", (-9 + k * 1.6, 5.8, 10.6 - 0.35 * math.sin(k * 0.9)), (0.25, 0.25, 0.25),
+              col("fff0c0", 0.2, emit=rng.choice(["ffd890", "ff9ac0", "9ad8ff"]), es=(20 if night else 4)), shadows=False)
+    box(0, 1.0, -0.05, 7.0, 5.0, 0.08, tcol(rng.choice(["c9a2d8", "a2c8d8", "e8c0a0"]), "carpet", 120, 0, 0.98), shadows=False)
+    clutter_floor(rng, (-1.5, 3.0), (2.4, 3.4), 3)
+    box(8.6, 1.5, 0, 1.6, 1.6, 1.8, col("e8c8a0", 0.9))                           # laundry basket
+    frame(-6.5, 5.85, 8.6, 1.8, 1.4, rng)
+
+
+def living_detail(rng, night):
+    bookshelf(-9.0, 2.0, rng, 2.4, 8.0, 1.4)
+    for k, c in enumerate(("f2c14e", "e8e2d8")):   # cushions
+        box(-3.6 + k * 4.0, 4.9, 1.6, 1.6, 0.6, 1.4, col(c, 0.95), rot=(0, 0, 8 - k * 16))
+    box(-1.5, 2.2, 0, 3.6, 1.8, 1.2, tcol("6b4a3a", "wood", 120, 0, 0.5))          # coffee table
+    mug(-2.4, 2.0, 1.2, rng); mug(-0.6, 2.4, 1.2, rng)
+    box(-1.4, 1.9, 1.2, 1.0, 0.4, 0.15, col("1c1c1c", 0.4), shadows=False)          # remote
+    books_row(-1.0, 0.0, 2.2, 1.2, rng, 1.0, 0.3)
+    for k in range(3):
+        frame(-6.0 + k * 2.3, 5.85, 7.6 + (k % 2) * 0.8, 1.8, 1.4, rng)
+    curtains(-2.0, 2.0, 5.9, 3.0, 7.0, "c98a5a")
+    plant(8.6, 5.0, 0, rng, 1.0)
+    clock(4.2, 5.75, 9.6)
+    clutter_floor(rng, (3.0, 7.0), (0.0, 2.0), 2)
+
+
+def town_detail(rng, hx, night, house_w=18.0):
+    """per-house yard dressing: flower bed, bins, bike or hoop, porch light, window boxes"""
+    for k in range(7):
+        block("Sphere", (hx + 0.6 + k * 1.0 + rng.uniform(-0.2, 0.2), 12.3, 0.4), (0.8, 0.8, 0.7),
+              col(rng.choice(["e84a8a", "f2c14e", "ffffff", "c04ae8", "e8443a"]), 0.6), shadows=False)
+    box(hx + 3.6, 12.3, 0, 7.4, 1.2, 0.3, tcol("6b4a3a", "concrete", 80, 0, 0.95), shadows=False)   # soil
+    k = rng.random()
+    if k < 0.4:   # wheelie bins at the curb
+        for j, c in enumerate(("2f6a3a", "2b2b2b")):
+            bx = hx + 7.0 + j * 1.9
+            box(bx, 7.0, 0, 1.6, 1.6, 2.8, col(c, 0.6))
+            box(bx, 7.0, 2.8, 1.8, 1.8, 0.25, col(c, 0.5))
+    elif k < 0.7:   # bike on its stand
+        for wx in (-1.1, 1.1):
+            block("Cylinder", (hx + 6.0 + wx, 9.8, 0.95), (1.8, 1.8, 0.15), col("1c1c1c", 0.7), rot=(0, 90, 0))
+        bc = col(rng.choice(["e84a4a", "4a8ae8", "4ac06a"]), 0.3)
+        block("Cube", (hx + 6.0, 9.8, 1.5), (2.4, 0.15, 0.15), bc, rot=(0, -20, 0))
+        box(hx + 6.8, 9.8, 1.0, 0.15, 0.15, 1.6, bc)
+        box(hx + 5.2, 9.8, 2.0, 0.6, 0.3, 0.15, col("2b2b2b", 0.6))
+    else:   # basketball hoop on a pole
+        cyl(hx + 9.5, 10.5, 0, 0.35, 9.0, col("6a6a6a", 0.4))
+        box(hx + 9.5, 10.2, 8.5, 3.0, 0.2, 2.0, col("f4f1ea", 0.4))
+        block("Cylinder", (hx + 9.5, 9.6, 8.6), (1.4, 1.4, 0.1), col("e8742c", 0.4))
+    if rng.random() < 0.6:   # window flower box on the ground-floor window
+        box(hx + house_w * 0.22, 12.6, 2.3, 3.6, 0.8, 0.6, col("8a5a44", 0.8))
+        for j in range(5):
+            block("Sphere", (hx + house_w * 0.22 - 1.4 + j * 0.7, 12.6, 3.0), (0.6, 0.6, 0.5),
+                  col(rng.choice(["e84a8a", "f2c14e", "c04ae8"]), 0.6), shadows=False)
+    if rng.random() < 0.5:   # chalk drawing on the sidewalk
+        for j in range(4):
+            box(hx + rng.uniform(-6, 6), -2.2 + rng.uniform(-0.7, 0.7), 0.0, rng.uniform(0.8, 2.0), 0.12, 0.02,
+                col(rng.choice(["ff9ac0", "9ad8ff", "fff08a", "b0ff9a"]), 0.9), rot=(0, 0, rng.uniform(0, 180)), shadows=False)
+
+
+def street_props(rng, night):
+    for x in (-20.0, 22.0):   # hydrants
+        cyl(x, -1.6, 0, 0.9, 1.8, col("d0342c", 0.4)); block("Sphere", (x, -1.6, 1.9), (0.9, 0.9, 0.7), col("d0342c", 0.4))
+        box(x, -1.6, 1.0, 1.4, 0.4, 0.3, col("d0342c", 0.4))
+    cyl(-30, -1.2, 0, 0.25, 8.0, col("8a8a8a", 0.3))   # street sign
+    box(-30, -1.2, 7.6, 3.2, 0.12, 0.8, col("2f6a3a", 0.4))
+    box(-30, -1.2, 6.6, 0.12, 3.2, 0.8, col("2f6a3a", 0.4))
 
 
 def build_set(spec):
@@ -1105,7 +1416,9 @@ def build_char(cid, outfit, ch, k):
     rig.head = head
     hair = o.get("hair")
     hstyle = o.get("hair_style", "short")
-    if hair and hstyle != "bald" and not o.get("hood"):
+    if hair and hstyle in HAIR_MESHES and not o.get("hood") and not o.get("hat"):
+        part("SM_Hair3_" + hstyle, (0, 0, hz), (hs, hs * 1.05, hs), hair_mat(hair), neck, L + "Hair")
+    elif hair and hstyle != "bald" and not o.get("hood"):
         hm = col(hair, 0.7)
         hd = col(shade(hair, 0.8), 0.75)
         parts = [((2, 0, hz + hs / 2 + 1.5), (hs * 1.1, hs * 1.14, 7), hm),
@@ -1161,8 +1474,8 @@ def build_char(cid, outfit, ch, k):
 def face_plane(rig, name):
     if name in rig.faces:
         return rig.faces[name]
-    if not os.path.exists(os.path.join(ASSETS, "faces_rot", name + ".png")):
-        base = name.replace("_blink", "").replace("_talk", "")
+    if not os.path.exists(os.path.join(ASSETS, FACEDIR, name + ".png")):
+        base = re.sub(r"_(blink|talk2|talk|lookl|lookr)$", "", name)
         if name != base:
             return face_plane(rig, base)
         warn("face %s missing - using smile" % name)
@@ -1179,7 +1492,7 @@ def face_plane(rig, name):
                       unreal.AttachmentRule.KEEP_WORLD, False)
     a.set_actor_relative_location(rig.face_hidden, False, False)
     a.set_actor_relative_rotation(Rot(pitch=90), False, False)
-    if name.split("_blink")[0].split("_talk")[0] in ("blank", "creepy_blank", "angry_glow"):
+    if re.sub(r"_(blink|talk2|talk|lookl|lookr)$", "", name) in ("blank", "creepy_blank", "angry_glow"):
         gh = (rig.spec.get("glow") or ("ff3030" if name.startswith("angry") else ("e8fbff" if getattr(rig, "silhouette", False) else "7ffcff"))).lstrip("#")
         sc = rig.face_size / 100.0
         for sd in (-1, 1):
@@ -1483,7 +1796,7 @@ def act(rig, T, name, f0, f1, nf, k, start, yaw, to=None):
         legs(f, 0, 0, 4 if (j // 2) % 2 else 0, 0 if (j // 2) % 2 else 4)
 
 
-def face_states(nf, face, face_to, face_at, talk, blink, seed):
+def face_states(nf, face, face_to, face_at, talk, blink, seed, look=None):
     r = random.Random(seed)
     sw = int(nf * face_at) if face_to else nf + 1
     if talk is True:
@@ -1499,10 +1812,12 @@ def face_states(nf, face, face_to, face_at, talk, blink, seed):
     for fr in range(nf):
         base = face if fr < sw else face_to
         v = base
-        if talk and talk[0] * nf <= fr <= talk[1] * nf and ((fr // 8) % 2 == 0):
-            v = base + "_talk"
+        if talk and talk[0] * nf <= fr <= talk[1] * nf and (fr // 6) % 4 != 3:
+            v = base + ("_talk", "_talk2", "_talk")[(fr // 6) % 4 % 3]   # varied mouth shapes, short closes
         elif blink and fr in blinks and base not in glowy:
             v = base + "_blink"
+        elif look in ("l", "r") or (look == "around" and (fr // 70) % 3):
+            v = base + ("_lookl" if look == "l" or (look == "around" and (fr // 70) % 3 == 1) else "_lookr")
         out.append(v)
     return out
 
@@ -1988,7 +2303,7 @@ def build_shot(story, i, nf):
                 tr_ = T[nm_]
                 tr_.keys = {f: (lo, tuple(v * 0.4 for v in ro) if ro else ro) for f, (lo, ro) in tr_.keys.items()}
         states = face_states(nf, ch.get("face", "smile"), ch.get("face_to"), ch.get("face_at", 0.5),
-                             ch.get("talk"), ch.get("blink", True), seed=k * 17 + nf)
+                             ch.get("talk"), ch.get("blink", True), seed=k * 17 + nf, look=ch.get("look"))
         names = sorted(set(states))
         planes = {n_: face_plane(rig, n_) for n_ in names}
         vis = {}
@@ -2108,7 +2423,7 @@ def render(jobs):
     for i, lvl, seq in jobs:
         job = q.allocate_new_job(unreal.MoviePipelineExecutorJob)
         job.set_editor_property("job_name", "shot_%03d" % i)
-        job.set_editor_property("sequence", unreal.SoftObjectPath(seq.get_path_name()))
+        job.set_editor_property("sequence", unreal.SoftObjectPath(seq))
         job.set_editor_property("map", unreal.SoftObjectPath(lvl + "." + lvl.split("/")[-1]))
         cfg = job.get_configuration()
         out = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
@@ -2155,7 +2470,7 @@ def render(jobs):
             with open(DONE, "a") as f:
                 f.write(nm.split("_")[-1] + "\n")
             R["shots_done"] = R.get("shots_done", 0) + 1
-            log("job done %s (%d/%d)" % (job.get_editor_property("job_name"), R["shots_done"], len(jobs)))
+            log("job done %s (%d/%d) mem %dMB pc %d%%" % ((job.get_editor_property("job_name"), R["shots_done"], len(jobs)) + mem_mb()))
         except Exception:
             pass
 
@@ -2190,7 +2505,9 @@ def main():
         if EAL.does_directory_exist(PKG):
             EAL.delete_directory(PKG)
         M["solid"] = mat_solid()
+        unpack_faces()
         M["face"] = mat_face()
+        M["hair"] = mat_hair()
         M["card"] = mat_card()
         M["sky"] = mat_sky()
         M["wtex"] = mat_worldtex()
@@ -2205,9 +2522,11 @@ def main():
             nf = fr[i][1] - fr[i][0]
             try:
                 lvl, seq = build_shot(story, i, nf)
-                jobs.append((i, lvl, seq))
+                jobs.append((i, lvl, seq.get_path_name()))
+                del seq
+                unreal.SystemLibrary.collect_garbage()   # drop the previous shot's world before building the next
                 R["shots"][str(i)] = {"frames": nf, "built": True}
-                log("built shot %d (%d frames)" % (i, nf))
+                log("built shot %d (%d frames) mem %dMB pc %d%%" % ((i, nf) + mem_mb()))
             except Exception:
                 fail("shot %d: %s" % (i, traceback.format_exc()))
         EAL.save_directory(BASE, only_if_is_dirty=True, recursive=True)

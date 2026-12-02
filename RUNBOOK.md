@@ -58,7 +58,7 @@ The story must be *acted*, not read. For every shot decide the emotion first, th
   is wrong or creepy, slow `push` on sad/heartfelt moments, `orbit` on wonder, `fx: shake`/`flash` on big hits (they get an impact sound).
 - **Dialogue in character voices**: when a character speaks, set `"speaker": "<cast id>"` on that shot and give the cast member a
   `"voice"`. The shot text is then only their line (no "she said"), voiced by them, and their mouth/arms animate automatically.
-  Aim for 6–10 dialogue shots per video, alternating with narration. Narration stays Brady.
+  Aim for 6–10 dialogue shots per video, alternating with narration. **Every story is told by a male main character ("me", a boy/young man); narration and his lines use Max `wjSx1htPXMhP5clAfXOT`** (owner's choice, 2026-12-02).
 - **Voice acting tags** (eleven_v3) in `text`, 1 per emotional shot, not every shot: `[whispers]`, `[nervous laugh]`, `[laughs]`,
   `[sighs]`, `[gasps]`, `[crying]`, `[excited]`, `[shouting]`, `[sarcastic]`, `[sad]`, `[angry]`, `[scared]`. Use "…" for pauses.
   Tags are stripped from captions automatically.
@@ -74,7 +74,8 @@ kid girl Claire `B4wUDSZmHFnxqY60nxXm` (sassy: Fena `BlgEcC0TfWpBak7FmvHW`) · k
 little boy Teddy `XjGYkUkzth8BPs29fmcV` · teen boy Aaron `B6uUx2p7cRgxseOUyP6P` · mom Jordan `mtV3PLomLvma8XKmZIju` ·
 dad `gfRt6Z3Z8aTbpLfexQ7N` · grandma Carol `5u41aNhyCU6hXOcjPPv0` / Rachel `0rEo3eAjssGDUCXHYENf` ·
 villain man Silas `WzVKtqQpTUUQ2JNx8YxI` · villain woman Juliet `Zcmn5ok6KSaf2Tikziif` · monster Lord Nyx `KjuWmOt9t4c5YfNrJTvn`.
-The narrator "me" has no voice key (Brady). Never give two characters the same voice.
+The narrator "me" is always male and uses Max `wjSx1htPXMhP5clAfXOT` (set it as cast me.voice too). Aaron sounds close to Max, so prefer
+another voice for other teen boys. Never give two characters the same voice.
 
 Style reference (owner's request): cinematic Roblox-machinima look — use the eyebrow faces, colour `grade`s, insert/pov
 shots and moody lighting; see `stories/example-winter-style.json` for all of them in five shots.
@@ -126,11 +127,11 @@ shots and moody lighting; see `stories/example-winter-style.json` for all of the
 
 Change set/time/camera often (every 1–3 shots) so the video never feels static. Re-use the same cast look throughout.
 
-## 2. Voice (Speko) — narrator "Brady J" + character voices
+## 2. Voice (Speko) — narrator "Max" + character voices
 For every shot, in order, call `mcp__Speko__audio_synthesize` with:
 ```
 {"text": <shot text incl. [tags]>, "intent": {"language": "en-US", "optimizeFor": "accuracy"},
- "voice": <cast[speaker].voice if the shot has "speaker", else "eVbXsk380msCd98VvvmQ" (Brady)>, "model": "eleven_v3",
+ "voice": <cast[speaker].voice if the shot has "speaker", else "wjSx1htPXMhP5clAfXOT" (Max)>, "model": "eleven_v3",
  "constraints": {"allowedProviders": {"tts": ["elevenlabs:eleven_v3"]}}}
 ```
 If eleven_v3 fails, retry that shot once, then fall back to `eleven_multilingual_v2` (same constraint form) with the [tags] removed. Each result says `saved to <path>.wav` — note the
