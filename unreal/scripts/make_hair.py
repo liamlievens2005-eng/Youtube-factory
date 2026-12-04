@@ -1,6 +1,6 @@
 """Detailed hair meshes + strand texture for the R15 rig.
 Coordinates are head-local Unreal cm: the head is the 100 cm cube centred at 0, front = -X, side = Y, up = +Z.
-OBJ axes: written through to_obj() (UE -> OBJ), see AXES below.  Output: assets/mesh/SM_Hair3_<style>.obj, assets/tex/hair_strands.png
+OBJ axes: written through to_obj() (UE -> OBJ), see AXES below.  Output: assets/mesh/SM_Hair4_<style>.obj, assets/tex/hair_strands.png
 Each style = a closed lumpy cap (locks + jagged hairline, sunk inside the head where there is no hair) + tube pieces
 (curls, flyaways, ponytail, braids, spikes). UV v runs along the strands so the strand texture follows the hair flow."""
 import numpy as np, os, sys
@@ -260,6 +260,49 @@ def curls_cover(n=60, seed=13):
     return merge(*ms)
 
 
+
+def side_sweep(n=9, part_y=-18.0, seed=41, length=1.0):
+    """locks from a side part sweeping across the forehead to the other side (side part / emo fringe)"""
+    r_ = np.random.default_rng(seed); ms = []
+    for k in range(n):
+        t = np.linspace(0, 1, 24)
+        x0 = -30 + k * 5.5
+        P = np.stack([x0 - 28 * t - 4 * t ** 2, part_y + (-part_y * 2 + 30) * t * length + r_.uniform(-3, 3), 58 - 22 * t ** 1.5 * length], -1)
+        ms.append(tube(P, taper(24, 4.5, 0.6, 0.75), sides=7, flat=0.45, uv_rep=2))
+    return merge(*ms)
+
+
+def middle_part(n=6, seed=43):
+    ms = []
+    for sd in (-1, 1):
+        for k in range(n):
+            t = np.linspace(0, 1, 24)
+            x0 = -44 + k * 6
+            P = np.stack([x0 - 12 * t, sd * (4 + 50 * t ** 0.8), 58 - 40 * t ** 1.4], -1)
+            ms.append(tube(P, taper(24, 4.2, 0.6, 0.75), sides=7, flat=0.45, uv_rep=2))
+    return merge(*ms)
+
+
+def quiff_tuft(n=7, seed=47):
+    r_ = np.random.default_rng(seed); ms = []
+    for k in range(n):
+        y0 = -24 + k * 8 + r_.uniform(-2, 2)
+        t = np.linspace(0, 1, 22)
+        P = np.stack([-46 + 34 * t ** 1.3, y0 * (1 - 0.3 * t), 50 + 26 * np.sin(t * np.pi * 0.75)], -1)
+        ms.append(tube(P, taper(22, 7.5, 1.0, 0.7), sides=8, uv_rep=2))
+    return merge(*ms)
+
+
+def top_curls(n=40, seed=53, el_min=0.55, size=4.0, r_out=54):
+    r_ = np.random.default_rng(seed); ms = []
+    for k in range(n):
+        az = r_.uniform(0, 2 * np.pi); el = r_.uniform(el_min, 1.45)
+        d = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
+        P = curl_path(d * r_out, d, turns=1.4, r=size, length=size * 1.5, n=24)
+        ms.append(tube(P, size * 0.65, sides=7, uv_rep=1))
+    return merge(*ms)
+
+
 STYLES = {
     # cov(front_z, side_z, back_z) in sin(el): front higher = more forehead visible
     "short":    lambda: merge(cap(hairline(0.50, 0.05, -0.30, 9, 0.18), lock_n=26, lock_a=2.4, puff=1.07),
@@ -274,10 +317,25 @@ STYLES = {
     "long":     lambda: merge(cap(hairline(0.42, -0.10, -0.40, 11, 0.24), lock_n=30, lock_a=2.0, puff=1.08),
                               lock_curtain(10, -95, -np.pi * 0.62, np.pi * 0.62, 26, thick=9.0), face_frame_locks(2)),
     "curly":    lambda: merge(cap(hairline(0.48, -0.05, -0.35, 0, 0), lock_n=40, lock_a=3.0, puff=1.12), curls_cover()),
-    "messy":    lambda: merge(cap(hairline(0.40, 0.0, -0.30, 13, 0.30), lock_n=22, lock_a=3.6, puff=1.10),
+    "messy":    lambda: merge(cap(hairline(0.52, 0.0, -0.30, 13, 0.20), lock_n=22, lock_a=3.6, puff=1.10),
                               flyaways([0, 0, 52], 10, [0, 0, 0.8], (8, 16), 31)),
     "braids":   lambda: merge(cap(hairline(0.48, -0.05, -0.35, 0, 0), lock_n=34, lock_a=1.4, puff=1.05),
                               braid(-1), braid(1)),
+    "buzz":     lambda: cap(hairline(0.62, 0.15, -0.25, 0, 0), lock_n=70, lock_a=0.5, puff=1.025),
+    "side_part": lambda: merge(cap(hairline(0.55, 0.05, -0.30, 0, 0), lock_n=34, lock_a=1.6, puff=1.07), side_sweep(),
+                               flyaways([-20, -10, 56], 3, [0, 0, 1], (5, 9), 61)),
+    "quiff":    lambda: merge(cap(hairline(0.58, 0.20, -0.25, 0, 0), lock_n=40, lock_a=1.0, puff=1.04), quiff_tuft()),
+    "curtains": lambda: merge(cap(hairline(0.45, -0.05, -0.35, 0, 0), lock_n=34, lock_a=1.8, puff=1.08), middle_part()),
+    "wavy":     lambda: merge(cap(hairline(0.48, -0.15, -0.45, 9, 0.18), lock_n=26, lock_a=3.0, puff=1.10),
+                              lock_curtain(5, -40, -np.pi * 0.55, np.pi * 0.55, 14, thick=7.0, curl=4.0, seed=71),
+                              flyaways([0, 0, 50], 6, [0, 0, 0.8], (8, 14), 73)),
+    "curly_top": lambda: merge(cap(hairline(0.50, 0.25, -0.20, 0, 0), lock_n=50, lock_a=1.0, puff=1.04), top_curls()),
+    "slick":    lambda: cap(hairline(0.62, 0.10, -0.30, 0, 0), lock_n=44, lock_a=1.2, puff=1.06),
+    "afro":     lambda: merge(cap(hairline(0.50, -0.10, -0.40, 0, 0), lock_n=60, lock_a=3.0, puff=1.32),
+                              top_curls(160, 59, 0.0, 5.0, 64)),
+    "long_framed": lambda: merge(cap(hairline(0.47, -0.10, -0.40, 0, 0), lock_n=36, lock_a=2.2, puff=1.08),
+                                 lock_curtain(10, -100, -np.pi * 0.6, np.pi * 0.6, 28, thick=9.0), face_frame_locks(3),
+                                 middle_part(4, 45)),
 }
 
 
@@ -286,14 +344,14 @@ def strand_texture(path, w=512, h=1024):
     r_ = np.random.default_rng(2)
     x = np.arange(w)
     img = np.zeros((h, w))
-    for k in range(700):   # strands = thin vertical lines with slight waviness, varied brightness
+    for k in range(1400):   # strands = thin vertical lines with slight waviness, varied brightness
         x0 = r_.uniform(0, w); amp = r_.uniform(0, 3); fr = r_.uniform(1, 4); b = r_.uniform(-0.35, 0.35)
         wdt = r_.uniform(0.6, 2.2)
         yy = np.arange(h)
         xs = (x0 + amp * np.sin(yy / h * 2 * np.pi * fr + k)) % w
         dx = np.minimum(np.abs(x[None, :] - xs[:, None]), w - np.abs(x[None, :] - xs[:, None]))
         img += b * np.exp(-(dx / wdt) ** 2)
-    img = 0.78 + img * 0.55
+    img = 0.74 + img * 0.62
     noise = Image.fromarray((r_.random((h // 16, w // 16)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
     img *= 0.85 + 0.3 * (np.asarray(noise) / 255.0)
     v = np.linspace(0, 1, h)[:, None]
@@ -308,8 +366,8 @@ if __name__ == "__main__":
         m = fn()
         V = np.array(m.V)
         assert np.isfinite(V).all() and len(m.F) > 100, name
-        nv, nf = m.write(os.path.join(OUT, "mesh", "SM_Hair3_%s.obj" % name))
+        nv, nf = m.write(os.path.join(OUT, "mesh", "SM_Hair4_%s.obj" % name))
         lo, hi = V.min(0), V.max(0)
         print("%-10s %6d verts %6d faces  x %.0f..%.0f  y %.0f..%.0f  z %.0f..%.0f" % (name, nv, nf, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]))
-    strand_texture(os.path.join(OUT, "tex", "hair_strands.png"))
+    strand_texture(os.path.join(OUT, "tex", "hair_strands2.png"))
     print("HAIR_OK")

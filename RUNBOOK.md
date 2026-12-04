@@ -69,6 +69,12 @@ The story must be *acted*, not read. For every shot decide the emotion first, th
 - **Emotional arc** (see project doc story-craft.md): a want, a cost/bad person, a low point (sad music, cry, slow push)
   ~70% in, then the payoff (wonder/happy, cheer/hug, confetti). Give the audience one warm moment to care about someone.
 
+Character looks (2026-12-04, owner): girls get `"female": true` (slim waist, lashes + blush face set). Hair styles: short, spiky,
+messy, curly, buzz, side_part, quiff, curtains, wavy, curly_top, slick, afro (guys) / long, long_framed, ponytail, bun, messy_bun,
+braids (girls). Natural hair colours only, vary them: 151212 black, 2b1d14 dark brown, 4a2e1c brown, 6b4226 chestnut, 8a5a3a light
+brown, b5552a ginger, 7a3b2a auburn, c9a46a dirty blonde, e0c282 blonde, b8b0a0 ash. Skin default is light (f5d6bc); vary with
+e.g. e8bf9a, c98f66, 8d5a3b for diversity.
+
 Character voice palette (ElevenLabs library ids, use as cast `"voice"`):
 kid girl Claire `B4wUDSZmHFnxqY60nxXm` (sassy: Fena `BlgEcC0TfWpBak7FmvHW`) · kid boy Valf `loY1uopAz31XyhAEhNSa` ·
 little boy Teddy `XjGYkUkzth8BPs29fmcV` · teen boy Aaron `B6uUx2p7cRgxseOUyP6P` · mom Jordan `mtV3PLomLvma8XKmZIju` ·

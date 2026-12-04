@@ -291,11 +291,12 @@ def mat_hair():
 
 def hair_mat(hexs):
     hexs = (hexs or "6b3a1e").lstrip("#").lower()
-    t = import_tex(os.path.join(ASSETS, "tex", "hair_strands.png"), BASE + "/Tex", linear=True)
-    return mi(M["hair"], "H1_%s" % hexs, {"Color": LC(hexs)}, {"Roughness": 0.5}, {"Tex": t})
+    t = import_tex(os.path.join(ASSETS, "tex", "hair_strands2.png"), BASE + "/Tex", linear=True)
+    return mi(M["hair"], "H2_%s" % hexs, {"Color": LC(hexs)}, {"Roughness": 0.5}, {"Tex": t})
 
 
-HAIR_MESHES = ("short", "spiky", "messy_bun", "bun", "ponytail", "long", "curly", "messy", "braids")
+HAIR_MESHES = ("short", "spiky", "messy_bun", "bun", "ponytail", "long", "curly", "messy", "braids", "buzz", "side_part", "quiff",
+               "curtains", "wavy", "curly_top", "slick", "afro", "long_framed")
 
 
 def mat_sky():
@@ -413,7 +414,7 @@ def col(hexs, rough=0.7, emit=None, es=0.0):
     return mi(M["solid"], name, v, s)
 
 
-FACEDIR = "faces_rot2"
+FACEDIR = "faces_rot3"
 
 
 def unpack_faces():
@@ -428,8 +429,8 @@ def unpack_faces():
 
 
 def face_mi(name, glow=0.0):
-    key = "F3_%s_g%d" % (name, int(glow * 10))
-    tex = import_tex(os.path.join(ASSETS, FACEDIR, name + ".png"), BASE + "/Faces3")   # hand-drawn set (make_faces2.py)
+    key = "F4_%s_g%d" % (name, int(glow * 10))
+    tex = import_tex(os.path.join(ASSETS, FACEDIR, name + ".png"), BASE + "/Faces4")   # Roblox set (engine/make_faces3.py)
     return mi(M["face"], key, scalars={"Glow": glow}, textures={"Face": tex})
 
 
@@ -1296,7 +1297,7 @@ PROPS_ANIM = []
 
 
 # ============================================================ characters
-SKIN = "f2c49a"
+SKIN = "f5d6bc"   # light, slightly pink (owner reference 2026-12-02)
 
 
 class Rig:
@@ -1364,8 +1365,16 @@ def build_char(cid, outfit, ch, k):
     part(B, (0, 0, 2.2 * U), (1.0 * U, 2.0 * U, 0.45 * U), pants, root, L + "LowerTorso")
     waist = empty(unreal.Vector(0, 0, 2.3 * U), L + "Waist")
     attach(waist, root)
-    torso = part(B, (0, 0, 3.2 * U), (U, 2 * U, 1.65 * U), jacket, waist, L + "Torso")
-    part(B, (0, 0, 2.42 * U), (1.03 * U, 2.03 * U, 0.14 * U), cuff, waist)   # hem
+    female = bool(o.get("female"))
+    rig.female = female
+    if female:   # chest + narrow waist over the normal hips (slimmer silhouette than the guys)
+        torso = part(B, (0, 0, 3.55 * U), (0.95 * U, 1.9 * U, 0.95 * U), jacket, waist, L + "Torso")
+        part(B, (0, 0, 2.85 * U), (0.82 * U, 1.45 * U, 0.75 * U), jacket, waist)
+        part(B, (0, 0, 2.42 * U), (0.86 * U, 1.5 * U, 0.14 * U), cuff, waist)
+        part("Cube", (-0.47 * U, 0, 3.98 * U), (2, 0.75 * U, 0.12 * U), skin, waist)   # neckline
+    else:
+        torso = part(B, (0, 0, 3.2 * U), (U, 2 * U, 1.65 * U), jacket, waist, L + "Torso")
+        part(B, (0, 0, 2.42 * U), (1.03 * U, 2.03 * U, 0.14 * U), cuff, waist)   # hem
     if top in ("jacket", "hoodie"):
         part("Cube", (-0.52 * U, 0, 3.2 * U), (2, 0.5 * U if top == "jacket" else 0.1 * U, 1.6 * U),
              shirt if top == "jacket" else col("ffffff", 0.6), waist)
@@ -1387,8 +1396,10 @@ def build_char(cid, outfit, ch, k):
         c.set_material(0, mi(M["face"], "P_" + pr, scalars={"Glow": 0.0},
                              textures={"Face": import_tex(os.path.join(ASSETS, "prints_rot", pr + ".png"), BASE + "/Prints")}))
         c.set_editor_property("cast_shadow", False)
-        a.set_actor_scale3d(unreal.Vector(1.25 * U / 100.0, 1.25 * U / 100.0, 1))
+        a.set_actor_scale3d(unreal.Vector((0.95 if female else 1.25) * U / 100.0, (0.95 if female else 1.25) * U / 100.0, 1))
         attach(a, waist)
+        if female:
+            a.set_actor_relative_location(unreal.Vector(-0.49 * U, 0, 3.5 * U), False, False)
     arms, elbows = {}, {}
     sleeve = jacket if top != "tshirt" else shirt
     for side in (-1, 1):
@@ -1412,12 +1423,12 @@ def build_char(cid, outfit, ch, k):
     part(B, (0, 0, 4.05 * U), (0.55 * U, 0.6 * U, 0.2 * U), skin, neck)
     hs = 1.2 * U
     hz = 4 * U + hs / 2 + 0.5
-    head = part("SM_Head", (0, 0, hz), (hs, hs * 1.05, hs), skin, neck, L + "Head")
+    head = part("SM_Head", (0, 0, hz), (hs, hs * 0.92, hs), skin, neck, L + "Head")   # narrower head (owner 2026-12-02)
     rig.head = head
     hair = o.get("hair")
     hstyle = o.get("hair_style", "short")
     if hair and hstyle in HAIR_MESHES and not o.get("hood") and not o.get("hat"):
-        part("SM_Hair3_" + hstyle, (0, 0, hz), (hs, hs * 1.05, hs), hair_mat(hair), neck, L + "Hair")
+        part("SM_Hair4_" + hstyle, (0, 0, hz), (hs, hs * 0.92, hs), hair_mat(hair), neck, L + "Hair")
     elif hair and hstyle != "bald" and not o.get("hood"):
         hm = col(hair, 0.7)
         hd = col(shade(hair, 0.8), 0.75)
@@ -1472,6 +1483,8 @@ def build_char(cid, outfit, ch, k):
 
 
 def face_plane(rig, name):
+    if getattr(rig, "female", False) and not name.startswith("f_") and os.path.exists(os.path.join(ASSETS, FACEDIR, "f_" + name + ".png")):
+        name = "f_" + name   # girls: lashes + blush set
     if name in rig.faces:
         return rig.faces[name]
     if not os.path.exists(os.path.join(ASSETS, FACEDIR, name + ".png")):

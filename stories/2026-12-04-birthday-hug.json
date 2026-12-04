@@ -1,0 +1,1619 @@
+{
+ "title": "In My Town, Your First Birthday Hug Picks Your Best Friend\u2026 I Hugged The Wrong Girl #shorts",
+ "slug": "birthday-hug",
+ "description": "In my town, the first person you hug on your birthday becomes your best friend forever. I tripped into the new girl\u2026 #shorts #story #roblox",
+ "tags": [
+  "shorts",
+  "story",
+  "roblox",
+  "animation",
+  "friendship"
+ ],
+ "mood": "wonder",
+ "grade": "golden",
+ "tempo": 1.0,
+ "gap": 0.3,
+ "cast": {
+  "me": {
+   "top": "hoodie",
+   "jacket": "2f6fb5",
+   "shirt": "2f6fb5",
+   "pants": "2b2b33",
+   "hair": "4a2e1c",
+   "hair_style": "side_part",
+   "shoes": "f2f2f2",
+   "voice": "wjSx1htPXMhP5clAfXOT"
+  },
+  "ava": {
+   "female": true,
+   "top": "jacket",
+   "jacket": "4a3228",
+   "shirt": "f4efe6",
+   "pants": "2b2b33",
+   "hair": "151212",
+   "hair_style": "long_framed",
+   "shoes": "2b2b2b",
+   "voice": "RVdyKCVrUbml5wWND689"
+  },
+  "mom": {
+   "female": true,
+   "top": "tshirt",
+   "shirt": "3fae8a",
+   "print": null,
+   "pants": "4a5468",
+   "hair": "6b4226",
+   "hair_style": "messy_bun",
+   "voice": "N0jieEJqw6VqtLxcLm5e"
+  },
+  "jake": {
+   "top": "jacket",
+   "jacket": "c0392b",
+   "shirt": "f2f2f2",
+   "pants": "3a3a44",
+   "hair": "1e1a18",
+   "hair_style": "curly_top",
+   "shoes": "e8742c",
+   "voice": "tYNoiqSphbOJEvRj6Fuu"
+  },
+  "lily": {
+   "female": true,
+   "top": "dress",
+   "shirt": "ffcf4a",
+   "print": "heart",
+   "pants": "ffcf4a",
+   "hair": "b5552a",
+   "hair_style": "ponytail"
+  },
+  "kid1": {
+   "shirt": "35b34a",
+   "print": "star",
+   "pants": "2f4a7a",
+   "hair": "c9a46a",
+   "hair_style": "quiff"
+  },
+  "kid2": {
+   "female": true,
+   "shirt": "e84a8a",
+   "pants": "2b2b33",
+   "hair": "8a5a3a",
+   "hair_style": "braids"
+  },
+  "kid3": {
+   "shirt": "8a5ac8",
+   "pants": "2b2b33",
+   "hair": "2b1d14",
+   "hair_style": "afro",
+   "skin": "b47a52"
+  }
+ },
+ "shots": [
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[excited] In my town, the first person you hug on your birthday... becomes your best friend. Forever.",
+   "chars": [
+    {
+     "id": "kid1",
+     "x": -2.2,
+     "y": 1,
+     "face": "happy",
+     "action": "hug"
+    },
+    {
+     "id": "kid3",
+     "x": -0.8,
+     "y": 1,
+     "face": "laughing",
+     "action": "hug"
+    },
+    {
+     "id": "kid2",
+     "x": 3,
+     "y": 2,
+     "face": "cute",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": -12
+   },
+   "fx": [
+    "sparkles",
+    "leaves"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[excited] In my town, the first person you hug on your birthday... becomes your best friend. Forever.",
+   "chars": [
+    {
+     "id": "kid1",
+     "x": -2.2,
+     "y": 1,
+     "face": "happy",
+     "action": "hug"
+    },
+    {
+     "id": "kid3",
+     "x": -0.8,
+     "y": 1,
+     "face": "laughing",
+     "action": "hug"
+    },
+    {
+     "id": "kid2",
+     "x": 3,
+     "y": 2,
+     "face": "cute",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "kid1",
+    "move": "push",
+    "angle": 10
+   },
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 2,
+   "text": "[warmly] That's how my mom met her best friend. Thirty years ago.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0.5,
+     "y": 1.5,
+     "face": "laughing",
+     "action": "laugh",
+     "look": "r"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 2,
+   "text": "[warmly] That's how my mom met her best friend. Thirty years ago.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0.5,
+     "y": 1.5,
+     "face": "laughing",
+     "action": "laugh",
+     "look": "r"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 10
+   },
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "So everybody plans their birthday hug for weeks.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 1,
+     "face": "grin",
+     "action": "idle",
+     "look_at": "jake"
+    },
+    {
+     "id": "jake",
+     "x": 1.6,
+     "y": 1,
+     "face": "grin",
+     "action": "talk",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 8
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Mine was going to be Jake. We'd planned it since we were six.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "proud",
+     "action": "point",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3.5,
+     "y": -1,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jake",
+    "move": "push",
+    "angle": -8
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Mine was going to be Jake. We'd planned it since we were six.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "proud",
+     "action": "point",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": -3.5,
+     "y": -1,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 8,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[confident] Birthday hug. Seven A.M. Don't be late!",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "wink",
+     "action": "point",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "jake",
+    "move": "snap"
+   },
+   "speaker": "jake"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[nervous] But on the morning of my birthday... I tripped on my own front steps.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -3,
+     "y": 1,
+     "face": "shocked",
+     "action": "run",
+     "to": [
+      1,
+      1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "track",
+    "on": "me",
+    "angle": 0
+   },
+   "mood": "funny"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[nervous] But on the morning of my birthday... I tripped on my own front steps.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.0,
+     "y": 1.0,
+     "face": "shocked",
+     "action": "run",
+     "to": [
+      1,
+      1
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "me"
+   },
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[panicked] And fell straight into the new girl walking past my house.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.0,
+     "y": 1,
+     "face": "terrified",
+     "action": "hug"
+    },
+    {
+     "id": "ava",
+     "x": 0.0,
+     "y": 1,
+     "face": "shocked",
+     "action": "hug"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap",
+    "angle": 6
+   },
+   "fx": [
+    "shake"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[disgusted] Ew! Did you just... HUG me?!",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "angry",
+     "action": "angry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "ava",
+    "move": "snap",
+    "angle": -10
+   },
+   "speaker": "ava"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[disgusted] Ew! Did you just... HUG me?!",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "angry",
+     "action": "angry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 10,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "speaker": "ava",
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "Then a golden light wrapped around us.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.2,
+     "y": 1,
+     "face": "shocked",
+     "action": "shocked",
+     "look_at": "ava"
+    },
+    {
+     "id": "ava",
+     "x": 1.2,
+     "y": 1,
+     "face": "shocked",
+     "action": "shocked",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "orbit",
+    "angle": 10
+   },
+   "fx": [
+    "sparkles",
+    "flash"
+   ],
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "My stomach dropped.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "terrified",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "snap"
+   }
+  },
+  {
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 2,
+   "text": "[shocked] Oh no. Sweetie... that counts.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 1.5,
+     "face": "shocked",
+     "action": "facepalm",
+     "look_at": "me",
+     "talk": true
+    },
+    {
+     "id": "me",
+     "x": -3.6,
+     "y": -0.5,
+     "face": "worried",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 10
+   },
+   "speaker": "mom",
+   "mood": "funny"
+  },
+  {
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 2,
+   "text": "[shocked] Oh no. Sweetie... that counts.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 1.5,
+     "face": "shocked",
+     "action": "facepalm",
+     "look_at": "me",
+     "talk": true
+    },
+    {
+     "id": "me",
+     "x": -3.6,
+     "y": -0.5,
+     "face": "worried",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -10,
+    "focus": [
+     0,
+     1.5
+    ]
+   },
+   "speaker": "mom",
+   "fx": []
+  },
+  {
+   "set": "room",
+   "variant": "kitchen",
+   "time": "day",
+   "seed": 2,
+   "text": "[desperate] No no no! It was an accident!",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "terrified",
+     "action": "nervous",
+     "look_at": "mom",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "snap",
+    "angle": -8
+   },
+   "speaker": "me"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "Now wherever Ava went... I got pulled along. Like a magnet.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": -6,
+     "y": 1,
+     "face": "annoyed",
+     "action": "walk",
+     "to": [
+      4,
+      1
+     ]
+    },
+    {
+     "id": "me",
+     "x": -8.5,
+     "y": 1.4,
+     "face": "nervous_smile",
+     "action": "walk",
+     "to": [
+      1.5,
+      1.4
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "track",
+    "on": "ava",
+    "angle": -8
+   }
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "Now wherever Ava went... I got pulled along. Like a magnet.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": -1.0,
+     "y": 1.0,
+     "face": "annoyed",
+     "action": "walk",
+     "to": [
+      4,
+      1
+     ]
+    },
+    {
+     "id": "me",
+     "x": -3.5,
+     "y": 1.4,
+     "face": "nervous_smile",
+     "action": "walk",
+     "to": [
+      1.5,
+      1.4
+     ]
+    }
+   ],
+   "camera": {
+    "shot": "track_front",
+    "on": "ava"
+   },
+   "fx": []
+  },
+  {
+   "set": "school",
+   "time": "day",
+   "seed": 4,
+   "text": "At school.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 0.5,
+     "face": "annoyed",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "me",
+     "x": 1.4,
+     "y": 0.8,
+     "face": "nervous_smile",
+     "action": "idle",
+     "look_at": "ava"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push"
+   }
+  },
+  {
+   "set": "school",
+   "time": "day",
+   "seed": 4,
+   "text": "At lunch.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": -1,
+     "y": 0.5,
+     "face": "disgusted",
+     "action": "idle",
+     "look": "r"
+    },
+    {
+     "id": "me",
+     "x": 0.6,
+     "y": 0.6,
+     "face": "embarrassed",
+     "action": "shrug"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "snap",
+    "angle": 10
+   }
+  },
+  {
+   "set": "school",
+   "time": "day",
+   "seed": 4,
+   "text": "[annoyed] Stop following me!",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "furious",
+     "action": "angry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "ava",
+    "move": "snap"
+   },
+   "speaker": "ava"
+  },
+  {
+   "set": "school",
+   "time": "day",
+   "seed": 4,
+   "text": "[frustrated] I'm literally trying!",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "annoyed",
+     "action": "shrug",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "snap",
+    "angle": 8
+   },
+   "speaker": "me"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[sad] And Jake wouldn't even look at me.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "sad",
+     "action": "sad",
+     "turn": 160
+    },
+    {
+     "id": "me",
+     "x": -3,
+     "y": -1.5,
+     "face": "sad",
+     "action": "idle",
+     "look_at": "jake"
+    }
+   ],
+   "camera": {
+    "shot": "ots",
+    "on": "me",
+    "at": "jake"
+   },
+   "mood": "sad"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[hurt] Seven years of planning... and you hug HER?",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "crying",
+     "action": "cry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jake",
+    "move": "push",
+    "angle": -6
+   },
+   "speaker": "jake",
+   "grade": "cold"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[hurt] Seven years of planning... and you hug HER?",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "crying",
+     "action": "cry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "speaker": "jake",
+   "grade": "cold",
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "That hurt more than the fall.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "sad",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "me",
+    "move": "push"
+   },
+   "grade": "cold"
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 3,
+   "text": "[quietly] That night, I sat alone in my room.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -5.5,
+     "y": 2.5,
+     "face": "sad",
+     "action": "sit",
+     "z": -0.05
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "set": "room",
+   "variant": "bedroom",
+   "time": "night",
+   "seed": 3,
+   "text": "Then I heard crying outside.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "worried",
+     "action": "idle",
+     "look": "l"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   },
+   "mood": "tense"
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "It was Ava. Sitting on the curb, all by herself.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": -1.2,
+     "face": "sobbing",
+     "action": "sit",
+     "z": -0.6,
+     "turn": -20
+    }
+   ],
+   "camera": {
+    "shot": "high",
+    "move": "push",
+    "angle": 8,
+    "focus": [
+     0,
+     -1.2
+    ]
+   },
+   "mood": "sad"
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "It was Ava. Sitting on the curb, all by herself.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": -1.2,
+     "face": "sobbing",
+     "action": "sit",
+     "z": -0.6,
+     "turn": -20
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "ava",
+    "move": "push",
+    "angle": 10
+   },
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "[softly] Are you... okay?",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "worried",
+     "action": "idle",
+     "look_at": "ava",
+     "talk": true
+    },
+    {
+     "id": "ava",
+     "x": 2,
+     "y": -0.6,
+     "face": "crying",
+     "action": "sit",
+     "z": -0.6
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": -8
+   },
+   "speaker": "me"
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "[crying] I've moved three times this year. I never get to keep a friend.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "crying",
+     "action": "cry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "ava",
+    "move": "push",
+    "angle": 8
+   },
+   "speaker": "ava"
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "[crying] I've moved three times this year. I never get to keep a friend.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "crying",
+     "action": "cry",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -8,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "speaker": "ava",
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "[tearful] Then you hugged me... and for one second, I thought... maybe this time.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "teary_smile",
+     "action": "sad",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "extreme_closeup",
+    "on": "ava",
+    "move": "push"
+   },
+   "speaker": "ava"
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "[tearful] Then you hugged me... and for one second, I thought... maybe this time.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "teary_smile",
+     "action": "sad",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -8,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "speaker": "ava",
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "night",
+   "seed": 6,
+   "nocars": true,
+   "text": "I didn't know what to say. So I just sat next to her.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -0.9,
+     "y": -0.6,
+     "face": "sad",
+     "action": "sit",
+     "z": -0.6,
+     "look_at": "ava"
+    },
+    {
+     "id": "ava",
+     "x": 0.9,
+     "y": -0.6,
+     "face": "teary_smile",
+     "action": "sit",
+     "z": -0.6,
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": -6,
+    "focus": [
+     0,
+     -0.6
+    ]
+   }
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[hopeful] The next morning, Jake was waiting at my door.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "guilty",
+     "action": "nervous",
+     "look_at": "me"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 8
+   },
+   "mood": "wonder"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[sincere] I'm sorry, dude. The hug doesn't decide who your friends are. You do.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "hopeful",
+     "action": "talk",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jake",
+    "move": "push",
+    "angle": -8
+   },
+   "speaker": "jake"
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "[sincere] I'm sorry, dude. The hug doesn't decide who your friends are. You do.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": 0,
+     "y": 1,
+     "face": "hopeful",
+     "action": "talk",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 8,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "speaker": "jake",
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "Then he did something nobody in my town had ever done.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": -1.5,
+     "y": 1,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      0.4,
+      1
+     ],
+     "look_at": "ava"
+    },
+    {
+     "id": "ava",
+     "x": 1.6,
+     "y": 1,
+     "face": "confused",
+     "action": "idle",
+     "look_at": "jake"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": 6
+   }
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "Then he did something nobody in my town had ever done.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": -0.55,
+     "y": 1.0,
+     "face": "smile",
+     "action": "walk",
+     "to": [
+      0.4,
+      1
+     ],
+     "look_at": "ava"
+    },
+    {
+     "id": "ava",
+     "x": 1.6,
+     "y": 1,
+     "face": "confused",
+     "action": "idle",
+     "look_at": "jake"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "jake",
+    "move": "push",
+    "angle": -8
+   },
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "day",
+   "seed": 11,
+   "nocars": true,
+   "text": "He hugged Ava too.",
+   "chars": [
+    {
+     "id": "jake",
+     "x": -0.5,
+     "y": 1,
+     "face": "happy",
+     "action": "hug"
+    },
+    {
+     "id": "ava",
+     "x": 0.5,
+     "y": 1,
+     "face": "happy_surprised",
+     "action": "hug"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "ava",
+    "move": "snap"
+   }
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[amazed] And the golden light came back. Brighter than ever.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -2.2,
+     "y": 1,
+     "face": "starstruck",
+     "action": "cheer"
+    },
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "jake",
+     "x": 2.2,
+     "y": 1,
+     "face": "laughing",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "low",
+    "move": "orbit",
+    "angle": -14
+   },
+   "fx": [
+    "sparkles",
+    "flash"
+   ],
+   "mood": "happy"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[amazed] And the golden light came back. Brighter than ever.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -2.2,
+     "y": 1,
+     "face": "starstruck",
+     "action": "cheer"
+    },
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "happy",
+     "action": "cheer"
+    },
+    {
+     "id": "jake",
+     "x": 2.2,
+     "y": 1,
+     "face": "laughing",
+     "action": "cheer"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   },
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[amazed] In thirty years... I've never seen it glow like that.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 1,
+     "face": "teary_smile",
+     "action": "idle",
+     "talk": true,
+     "look": "around"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "mom",
+    "move": "push",
+    "angle": 8
+   },
+   "speaker": "mom"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[amazed] In thirty years... I've never seen it glow like that.",
+   "chars": [
+    {
+     "id": "mom",
+     "x": 0,
+     "y": 1,
+     "face": "teary_smile",
+     "action": "idle",
+     "talk": true,
+     "look": "around"
+    }
+   ],
+   "camera": {
+    "shot": "medium",
+    "move": "push",
+    "angle": -8,
+    "focus": [
+     0,
+     1
+    ]
+   },
+   "speaker": "mom",
+   "fx": []
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Turns out the hug doesn't pick your best friend. It just shows you who needs one.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 1,
+     "face": "relieved",
+     "action": "idle",
+     "look_at": "ava"
+    },
+    {
+     "id": "ava",
+     "x": 0.2,
+     "y": 1,
+     "face": "cute",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "jake",
+     "x": 2,
+     "y": 1.2,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "wide",
+    "move": "pull",
+    "angle": -8
+   },
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "Turns out the hug doesn't pick your best friend. It just shows you who needs one.",
+   "chars": [
+    {
+     "id": "me",
+     "x": -1.6,
+     "y": 1,
+     "face": "relieved",
+     "action": "idle",
+     "look_at": "ava"
+    },
+    {
+     "id": "ava",
+     "x": 0.2,
+     "y": 1,
+     "face": "cute",
+     "action": "idle",
+     "look_at": "me"
+    },
+    {
+     "id": "jake",
+     "x": 2,
+     "y": 1.2,
+     "face": "smile",
+     "action": "idle"
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 10
+   },
+   "fx": [
+    "leaves"
+   ]
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[smug] Still hate you, though.",
+   "chars": [
+    {
+     "id": "ava",
+     "x": 0,
+     "y": 1,
+     "face": "smirk",
+     "action": "idle",
+     "look_at": "me",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "ava",
+    "move": "push",
+    "angle": -10
+   },
+   "speaker": "ava"
+  },
+  {
+   "set": "town",
+   "time": "golden",
+   "seed": 6,
+   "nocars": true,
+   "text": "[laughs] Yeah. I know.",
+   "chars": [
+    {
+     "id": "me",
+     "x": 0,
+     "y": 1,
+     "face": "laughing",
+     "action": "laugh",
+     "talk": true
+    }
+   ],
+   "camera": {
+    "shot": "closeup",
+    "on": "me",
+    "move": "push",
+    "angle": 8
+   },
+   "speaker": "me",
+   "fx": [
+    "sparkles"
+   ]
+  }
+ ]
+}
